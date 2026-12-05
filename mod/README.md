@@ -198,14 +198,13 @@ again, start the game.
 
 ### Building on Linux or the Steam Deck
 
-`mod/build-linux.sh` builds the plugin on Linux, for example on the Steam Deck itself, and
-copies it into the game. No Windows PC is needed. It has not been run on a Steam Deck yet.
+`mod/build-linux.sh` sets the game up, builds the plugin on Linux, for example on the Steam
+Deck itself, and copies it into the game. No Windows PC is needed.
 
-1. Set up the game first: steps 1 to 4 under "Steam Deck and Linux with Proton" (BepInEx
-   installed, launch option set, game started once).
-2. Download the project from GitHub (Code → Download ZIP) and extract it, for example into
+1. Download the project from GitHub (Code → Download ZIP) and extract it, for example into
    `Downloads`.
-3. Open a terminal (on the Steam Deck in Desktop Mode: Konsole) and run:
+2. Close the game. Open a terminal (on the Steam Deck in Desktop Mode: Konsole) and run the
+   commands below. Answer its questions with Enter (yes); when it asks, close the game.
 
    ```bash
    cd ~/Downloads/vampire-survivors-cheatsheet-main
@@ -213,8 +212,20 @@ copies it into the game. No Windows PC is needed. It has not been run on a Steam
    ```
 
 The script finds the game in your Steam libraries, also on an SD card. Otherwise pass the game
-folder: `bash mod/build-linux.sh "/path/to/Vampire Survivors"`. Before building it checks that
-BepInEx is set up and says what is missing.
+folder: `bash mod/build-linux.sh "/path/to/Vampire Survivors"`. Before building it sets up what
+is missing, each step after asking:
+
+- **BepInEx** missing (or extracted into a subfolder, or `winhttp.dll` missing): it installs
+  BepInEx 6.0.0-be.788 from builds.bepinex.dev, checked against a fixed checksum. Files already
+  there are replaced, except `doorstop_config.ini`; plugins and settings stay.
+- **Proton doesn't load BepInEx**: Proton needs `winhttp=native,builtin`. If neither the launch
+  option is set in Steam nor the game's Proton prefix has it, the script can add it to the
+  prefix (`steamapps/compatdata/1794680/pfx/user.reg`, as winecfg or protontricks would; the old
+  file is kept as `user.reg.vs-cheatsheet.bak`). Otherwise set the launch option yourself (see
+  "Steam Deck and Linux with Proton").
+- **The game never ran with BepInEx**: it starts the game once through Steam, waits until
+  BepInEx has prepared it (a few minutes) and asks you to close it; it never closes the game
+  itself.
 
 It needs an internet connection. If the .NET SDK or Node.js are not installed, it downloads them
 into `~/.cache/vs-cheatsheet-build`: the .NET SDK with Microsoft's install script, Node.js from
@@ -244,6 +255,9 @@ game. Whether every step below fits every setup is not confirmed, and `mod/build
 still need fixes. The steps assume that Steam runs the Windows version of the game through
 Proton, which is the case if the game folder contains `VampireSurvivors.exe`. Then the
 same `win-x64` BepInEx package and the same plugin files are used as on Windows.
+
+`mod/build-linux.sh` can do steps 2 to 4 for you, see "Building on Linux or the Steam Deck".
+By hand:
 
 1. On the Steam Deck, switch to Desktop Mode. In Steam, right-click the game → Manage → Browse
    local files to open the game folder.
