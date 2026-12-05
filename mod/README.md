@@ -1,11 +1,57 @@
 # Vampire Survivors mod: evolution overlay, level-up grades and minimap
 
 **VS Cheatsheet Bridge** is a free, open-source BepInEx 6 (IL2CPP) mod for Vampire Survivors on
-Steam, for Windows and the Steam Deck (Proton). Overview page:
+Steam, for Windows and Linux, including the Steam Deck (through Proton). Overview page:
 https://brombeerstrauss.github.io/vampire-survivors-cheatsheet/mod/ (German:
 [mod/de/](https://brombeerstrauss.github.io/vampire-survivors-cheatsheet/mod/de/)).
 
-During a run it reads the character, weapons and passive items of every player and
+## Installation
+
+You need Vampire Survivors 1.16 from Steam (on Linux and the Steam Deck its Windows version
+through Proton; the script tells you if Steam uses another one) and an internet connection. A
+script sets everything up: BepInEx (the mod loader), the build tools, and the plugin itself. It
+asks before each step that changes something, and Enter means yes.
+
+### Windows
+
+1. Download the project from GitHub: [Code → Download ZIP](https://github.com/Brombeerstrauss/vampire-survivors-cheatsheet/archive/refs/heads/main.zip),
+   and extract it.
+2. Close the game. In the extracted folder, double-click `mod\build-windows.cmd`. If Windows
+   warns about a file from the internet, choose "More info" → "Run anyway" (or "Run").
+3. Answer the questions with Enter. If BepInEx is new, the script starts the game once and asks
+   you to close it when BepInEx is ready (a few minutes).
+4. Start the game and begin a run: the overlay and the minimap appear.
+
+### Linux (also Steam Deck)
+
+For Linux PCs with Steam (x86_64) and the Steam Deck, whose SteamOS 3 is a Linux based on Arch
+Linux. On the Steam Deck, do steps 1 and 2 in Desktop Mode.
+
+1. Download the project: [Code → Download ZIP](https://github.com/Brombeerstrauss/vampire-survivors-cheatsheet/archive/refs/heads/main.zip),
+   and extract it, for example into `Downloads`.
+2. Close the game. Open a terminal (on the Steam Deck: Konsole) and run:
+
+   ```bash
+   cd ~/Downloads/vampire-survivors-cheatsheet-main
+   bash mod/build-linux.sh
+   ```
+
+3. Answer the questions with Enter. If BepInEx is new, the script starts the game once and asks
+   you to close it when BepInEx is ready (a few minutes).
+4. Start the game and begin a run (on the Steam Deck in Game Mode). On the Steam Deck, bind the
+   keys F7, F8 and F9 to back buttons in Steam Input (e.g. L4, R4, L5).
+
+**Update:** download the ZIP again and run the script again, with the game closed.
+**Remove the plugin:** delete the folder `BepInEx/plugins/VSCheatsheetBridge/` in the game
+folder. **Remove BepInEx too:** also delete `BepInEx/`, `dotnet/`, `winhttp.dll`,
+`doorstop_config.ini`, `.doorstop_version` and `changelog.txt`.
+
+What the scripts do in detail, and how to do it by hand, is under "Building" and "Linux and
+Steam Deck with Proton" below. Settings: see "Settings".
+
+## What it does
+
+During a run the mod reads the character, weapons and passive items of every player and
 
 - shows an **in-game** overlay with the game's own images. Per weapon: the ingredients of the
   next evolution (faded = missing) and the result. The weapon name is red (ingredients
@@ -71,15 +117,16 @@ During a run it reads the character, weapons and passive items of every player a
   stage items, relics, chests and other pickups around you, with their own sprites from the game
   (coloured squares if a sprite can't be read: chests gold, relics violet, others blue). Enemies
   are small red dots, bosses have their own sprite and are drawn larger. In co-op the other
-  players appear with their character on a green square (setting `Friends`, default on). A faint frame marks the visible screen. Items, bosses and other players beyond
-  the map's range sit at its edge, so their direction stays visible; enemies there are left out.
-  Experience gems are left out too. Like the game's own pause map (relic Milky Way Map), it shows
-  no walls or paths. The items come from the game's
+  players appear with their character on a green square (setting `Friends`, default on). A
+  faint frame marks the visible screen. Items, bosses and other players beyond the map's range
+  sit at its edge, so their direction stays visible; enemies there are left out. Experience gems
+  are left out too. Apart from the stage map image (below), it shows no walls or paths, like the
+  game's own pause map (relic Milky Way Map). The items come from the game's
   `MapManager.GetAllWorldItems()`, the treasure chests in the scene and, searched every three
   seconds, all other pickups lying in the scene: the items a stage starts with and portals are
   not in that list. Where the pause map has its own symbol for a pickup (e.g. portals), that
-  symbol is drawn. The enemies come from the stage's list of spawned enemies. Drag the map with the mouse like the overlay (the position is
-  saved), F9 puts both back. F8 shows and hides it (see above). **F7** opens and closes its menu below
+  symbol is drawn. The enemies come from the stage's list of spawned enemies. Drag the map with
+  the mouse like the overlay (the position is saved), F9 puts both back. F8 shows and hides it (see above). **F7** opens and closes its menu below
   the map (and shows the map if F8 had hidden it). A click on a button (mouse, touch or
   trackpad) changes the setting right away and saves it:
   `Gegner: alle/Bosse/aus` (enemies: all, only bosses, none), `Truhen` (chests), `Relikte/Items`
@@ -97,9 +144,9 @@ During a run it reads the character, weapons and passive items of every player a
   where the game puts your marker on the picture. This also works in online co-op, where the game
   keeps running behind the menu; if you move while the map is open, that opening doesn't count.
   In online co-op the minimap follows your own character (the one the camera follows), not
-  player 1. The
-  samples are saved per picture in `BepInEx/config/de.cheatsheet.vs.bridge.stagemaps.json`, so
-  each stage is learned only once; more pauses make it more precise, a wrong sample is left out.
+  player 1. The samples are saved per picture in
+  `BepInEx/config/de.cheatsheet.vs.bridge.stagemaps.json`, so each stage is learned only once;
+  more openings make it more precise, a wrong sample is left out.
   In the F7 menu the button says `Kartenbild (lernt)` while learning and `Kartenbild (keins)` if
   the stage has no picture (yet). Delete the file to learn again. Section `Minimap` in the
   settings. The minimap shows even without the Milky Way Map relic; turn it off with
@@ -115,11 +162,12 @@ so it cannot be reached from outside. Websites in your browser can only read the
 are on the `AllowedOrigins` list (by default the published app) or are served by this PC, such
 as the app's dev server.
 
-*Prototype: the field names come from community documentation and other mods and have not yet
-been confirmed in the game. This applies above all to the level-up screen (`LevelUpPage`,
-`LevelUpItemUI`), whose names come from the decompiled code used by the mods
+*Prototype: the plugin finds the game's objects by the names of their fields, taken from
+community documentation and the decompiled code used by the mods
 [VSEvolutionHelperEx](https://github.com/n3rdyguy/VSEvolutionHelperEx) and
-[jev_vampire_survivors](https://github.com/oldmoldycake/jev_vampire_survivors).*
+[jev_vampire_survivors](https://github.com/oldmoldycake/jev_vampire_survivors). The overlay and
+the minimap work in the game (game version 1.16, Steam Deck). A game update can rename fields;
+then something stays empty, and `/debug` shows the current names (see "Testing").*
 
 ## Requirements
 
@@ -127,24 +175,25 @@ been confirmed in the game. This applies above all to the level-up screen (`Leve
 - [BepInEx 6.0.0-be.788](https://builds.bepinex.dev/projects/bepinex_be), package
   `BepInEx-Unity.IL2CPP-win-x64`. Older MelonLoader guides no longer apply since game version
   1.16.
-- .NET SDK 6 or newer and Node.js (only if you build the plugin yourself; on Linux the build
-  script downloads them if they are missing)
+- .NET SDK 6 or newer and Node.js, only if you build the plugin yourself. The build scripts for
+  Windows and Linux download them if they are missing.
 
 ## Installing BepInEx
 
-On Windows, `mod\build-windows.cmd` does this for you (see "Building on Windows"). By hand:
+The build scripts do this for you: `mod\build-windows.cmd` on Windows, `mod/build-linux.sh` on
+Linux and the Steam Deck (see "Building"). By hand:
 
 1. Extract the ZIP into the game folder (where `VampireSurvivors.exe` is).
 2. Start the game once. The first start takes a few minutes because BepInEx generates the
    interop files in `BepInEx/interop`. Then close the game.
 
-**Uninstall:** delete `BepInEx/`, `dotnet/`, `winhttp.dll`, `doorstop_config.ini`,
-`.doorstop_version` and `changelog.txt` from the game folder.
+**Uninstall:** see "Installation" at the top.
 
 ## Installing the plugin from a release
 
 No build tools needed. Releases are on the project's
-[Releases page](https://github.com/Brombeerstrauss/vampire-survivors-cheatsheet/releases).
+[Releases page](https://github.com/Brombeerstrauss/vampire-survivors-cheatsheet/releases);
+there is none yet, so for now build the plugin with the script for your system (below).
 
 1. Download `VSCheatsheetBridge-<version>.zip` from the newest release. Its notes say which
    game version it was built for.
@@ -159,8 +208,8 @@ If there is no release for your game version, build the plugin yourself as descr
 
 ## Building
 
-On Linux and the Steam Deck, use the build script, see "Building on Linux or the Steam Deck"
-below. On Windows, use `mod\build-windows.cmd`, see "Building on Windows".
+On Linux, including the Steam Deck, use the build script, see "Building on Linux (also Steam
+Deck)" below. On Windows, use `mod\build-windows.cmd`, see "Building on Windows".
 
 ### Building on Windows
 
@@ -196,7 +245,7 @@ Alternatively set the environment variable `VS_GAME_DIR`. The build copies the D
 game is running the DLL is locked, and the build only reports a warning. Close the game, build
 again, start the game.
 
-### Building on Linux or the Steam Deck
+### Building on Linux (also Steam Deck)
 
 `mod/build-linux.sh` sets the game up, builds the plugin on Linux, for example on the Steam
 Deck itself, and copies it into the game. No Windows PC is needed.
@@ -222,7 +271,7 @@ is missing, each step after asking:
   option is set in Steam nor the game's Proton prefix has it, the script can add it to the
   prefix (`steamapps/compatdata/1794680/pfx/user.reg`, as winecfg or protontricks would; the old
   file is kept as `user.reg.vs-cheatsheet.bak`). Otherwise set the launch option yourself (see
-  "Steam Deck and Linux with Proton").
+  "Linux and Steam Deck with Proton").
 - **The game never ran with BepInEx**: it starts the game once through Steam, waits until
   BepInEx has prepared it (a few minutes) and asks you to close it; it never closes the game
   itself.
@@ -242,25 +291,28 @@ A release is built on a PC with the game and uploaded by hand:
 
 1. Set the new version in `<Version>` in `VSCheatsheetBridge.csproj`. The plugin and the name
    of the ZIP take it from there.
-2. Build with `-c Release` as shown above, or with `mod/build-linux.sh` on Linux. Besides
-   copying the plugin into the game, this writes `mod/release/VSCheatsheetBridge-<version>.zip`.
+2. Build with `mod\build-windows.cmd` on Windows, `mod/build-linux.sh` on Linux, or
+   `dotnet build` with `-c Release` as shown above. Besides copying the plugin into the game, this
+   writes `mod/release/VSCheatsheetBridge-<version>.zip`.
 3. Start the game and check that the overlay works.
 4. On GitHub, open Releases → Draft a new release. Create the tag `mod-v<version>`, upload the
    ZIP, name the game version in the notes and publish.
 
-## Steam Deck and Linux with Proton
+## Linux and Steam Deck with Proton
 
-The plugin runs on the Steam Deck: overlay, minimap and stage map image were used there in the
-game. Whether every step below fits every setup is not confirmed, and `mod/build-linux.sh` may
-still need fixes. The steps assume that Steam runs the Windows version of the game through
+The plugin runs on the Steam Deck (SteamOS 3, a Linux based on Arch Linux): overlay, minimap and
+stage map image were used there in the game. Other Linux systems with Steam and Proton work the
+same way, but have not been tried. Whether every step below fits every setup is not confirmed,
+and `mod/build-linux.sh` may still need fixes. The steps assume that Steam runs the Windows version of the game through
 Proton, which is the case if the game folder contains `VampireSurvivors.exe`. Then the
 same `win-x64` BepInEx package and the same plugin files are used as on Windows.
 
-`mod/build-linux.sh` can do steps 2 to 4 for you, see "Building on Linux or the Steam Deck".
+`mod/build-linux.sh` can do steps 2 to 4 for you, step 3 by putting the same setting into the
+game's Proton prefix instead of the launch option; see "Building on Linux (also Steam Deck)".
 By hand:
 
-1. On the Steam Deck, switch to Desktop Mode. In Steam, right-click the game → Manage → Browse
-   local files to open the game folder.
+1. In Steam (on the Steam Deck in Desktop Mode), right-click the game → Manage → Browse local
+   files to open the game folder.
 2. Extract the BepInEx ZIP into the game folder, as on Windows.
 3. Let Proton load BepInEx: right-click the game → Properties → General → Launch Options, and
    enter `WINEDLLOVERRIDES="winhttp=n,b" %command%`
@@ -276,19 +328,21 @@ By hand:
 Things to know:
 
 - The overlay is visible by default, so it needs no key. F7, F8 and F9 need a keyboard, or a
-  button bound to these keys in Steam's controller settings (e.g. the back buttons L4, R4, L5). The position can also be set with `X` and
-  `Y` in the config file.
+  button bound to these keys in Steam's controller settings (e.g. the back buttons L4, R4, L5).
+  The positions can also be set with `X` and `Y` in the config file.
 - Keys, clicking and dragging use Windows functions (`user32.dll`). Proton provides them, but
-  whether they behave the same there is not confirmed. If they fail, the overlay and the server
-  keep working and only F8, F9, collapsing and dragging stop. `Collapsed` in the config file
-  collapses the overlay without a mouse.
+  whether they behave the same there is not confirmed. If they fail, the overlay, the minimap
+  and the server keep working and only the keys, collapsing, dragging and the clicks in the
+  minimap's menu stop. The config file has every setting (`Collapsed` collapses the overlay
+  without a mouse).
 - The app can only take the run from the game in a browser on the same device, because the
   plugin only listens on `127.0.0.1`.
 
 ## Testing
 
 Without the game: `mod/harness/` compiles the plugin against stand-ins and tests the minimap
-reader and the level-up grades on any PC, see [`harness/README.md`](harness/README.md).
+reader, the stage map image and the level-up grades on any PC, see
+[`harness/README.md`](harness/README.md).
 
 In the game: start it, begin a run, then:
 
@@ -300,12 +354,12 @@ curl http://127.0.0.1:47321/state
 |---|---|
 | `/state` | current run as JSON |
 | `/events` | Server-Sent Events: new state on every change |
-| `/debug` | field names of the game objects, in case something stays empty after an update (`levelUpPage` and `levelUpItem` appear once a level-up screen was open, `mapManager` and `worldItem` once the minimap found the game's map data, `stage` and `enemy` once it read the enemies) |
+| `/debug` | field names of the game objects, in case something stays empty after an update (`levelUpPage` and `levelUpItem` appear once a level-up screen was open, `mapManager` and `worldItem` once the minimap found the game's map data, `scenePickup` once it found pickups in the scene, `stage` and `enemy` once it read the enemies) |
 
 Example for `/state`:
 
 ```json
-{"v":1,"plugin":"0.6.0","inRun":true,"time":1731600000000,
+{"v":1,"plugin":"0.10.0","inRun":true,"time":1731600000000,
  "players":[{"index":0,"character":"ANTONIO",
    "weapons":[{"type":"WHIP","level":3}],
    "passives":[{"type":"MAXHEALTH","level":1}]}]}
@@ -331,9 +385,11 @@ names like item, pickup, portal, token or event. If something is still missing o
 lines show where the game keeps it.
 Stage map image: `[StageMap] map image <name>@<size>, ...` once the stage has one, then
 `[StageMap] shown by image ...` when the pause map is open, `[StageMap] sample 1: world (x, y)
--> image (u, v)` per pause and `[StageMap] ... learned from 2 of 2 samples, largest error ...`.
-Warnings with `stagemap:` say where it stops (no image found in the pause map, marker missing). If the map
-or the enemies stay empty, these lines and `/debug` show where it stops.
+-> image (u, v)` per opening and `[StageMap] ... learned from 2 of 2 samples, largest error ...`;
+`[StageMap] you moved while the map was open` means that opening didn't count. Warnings with
+`stagemap:` say where it stops (no image found in the pause map, marker missing). In online
+co-op, `[Minimap] online co-op: the map follows player N` names the character the map follows.
+If the map or the enemies stay empty, these lines and `/debug` show where it stops.
 
 Plugin messages are written to `BepInEx/LogOutput.log`.
 

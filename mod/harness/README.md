@@ -9,7 +9,7 @@ Needs the .NET SDK 8 or newer (and Node.js for the grading test's data).
 
 ```bash
 cd mod/harness
-dotnet run -- minimap   # minimap reader: items, chests, enemies, bosses, groups, F8 cycle, menu steps
+dotnet run -- minimap   # minimap reader: items, scene pickups, chests, coins, enemies, bosses, friends, groups, F8 cycle, menu steps
 node ../../scripts/export-mod-data.mjs cheatsheet-data.json   # once, and after data changes
 dotnet run -- grading   # level-up grades for a few characters and builds
 dotnet run -- stagemap  # learning where the world lies on a stage's map image, and the part the minimap shows

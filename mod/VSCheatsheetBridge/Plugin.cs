@@ -12,9 +12,10 @@ using UnityEngine;
 namespace VSCheatsheetBridge;
 
 // Reads the current run (character, weapons, passive items), shows in game what each weapon
-// still needs for its next evolution, grades the choices on the level-up screen, shows a small
-// map of the stage items around you (prototype), and also serves the run to the cheatsheet app
-// via http://127.0.0.1:<port>. The plugin does not change anything in the game itself.
+// still needs for its next evolution, grades the choices on the level-up screen, shows a
+// minimap (items, chests, portals, enemies, bosses, co-op friends, the stage's map image), and
+// also serves the run to the cheatsheet app via http://127.0.0.1:<port>. The plugin does not
+// change anything in the game itself.
 [BepInPlugin(Guid, Name, Version)]
 public class Plugin : BasePlugin
 {
@@ -73,7 +74,7 @@ public class Plugin : BasePlugin
             "Only show the title bar. In the game, click the title bar to collapse or expand the overlay.");
         ToggleKey = Config.Bind("Overlay", "ToggleKey", KeyCode.F8,
             "Key to show and hide the overlay and the minimap, in turn: both, nothing, only the overlay, only the map.");
-        ResetKey = Config.Bind("Overlay", "ResetKey", KeyCode.F9, "Key to reset the overlay to its default position.");
+        ResetKey = Config.Bind("Overlay", "ResetKey", KeyCode.F9, "Key to put the overlay and the minimap back to their default positions.");
         OverlayX = Config.Bind("Overlay", "X", 0.005f, "Left edge, fraction of the screen width (0 to 1). Saved when dragging with the mouse.");
         OverlayY = Config.Bind("Overlay", "Y", 0.11f, "Top edge, fraction of the screen height (0 to 1). Saved when dragging with the mouse.");
         OverlayWidth = Config.Bind("Overlay", "Width", 0.19f,
@@ -84,17 +85,18 @@ public class Plugin : BasePlugin
             "Co-op: other players' passive items count toward your own evolutions.");
         Icons = Config.Bind("Overlay", "Icons", true, "Show game images in the overlay (off: text abbreviations only).");
         LevelUpGrades = Config.Bind("Overlay", "LevelUpGrades", true,
-            "On the level-up screen, grade the offered weapons and items from A (best fit) to D (no fit known) " +
+            "On the level-up screen, grade the offered weapons and items from A+ (best fit) to D (no fit known) " +
             "for your character and your current weapons and items.");
         MinimapEnabled = Config.Bind("Minimap", "Enabled", true,
-            "Prototype: a small map with the stage items, relics, chests and enemies around you. Hidden with the overlay (F8). " +
-            "Drag it with the mouse; F9 puts it back. F7 opens its menu.");
+            "A small map around you: items, chests, portals, enemies, bosses, co-op friends and the stage's map image. " +
+            "F8 switches overlay and map (see ToggleKey), F7 opens its menu, drag it with the mouse, F9 puts it back. Off: no map at all.");
         MinimapVisible = Config.Bind("Minimap", "Visible", true, "Show the map on startup (F8 switches it, see ToggleKey).");
         MinimapSize = Config.Bind("Minimap", "Size", 0.24f, "Size, fraction of the screen height. Also changed in the map's menu (MenuKey).");
         MinimapX = Config.Bind("Minimap", "X", 0.76f, "Left edge, fraction of the screen width (0 to 1). Saved when dragging with the mouse.");
         MinimapY = Config.Bind("Minimap", "Y", 0.02f, "Top edge, fraction of the screen height (0 to 1). Saved when dragging with the mouse.");
         MinimapRange = Config.Bind("Minimap", "Range", 4f,
-            "How far the map reaches from you to its edge, in half screen widths. Things further away sit faded at the edge. " +
+            "How far the map reaches from you to its edge, in half screen widths. Items, bosses and other players further away " +
+            "sit at the edge, enemies there are left out. " +
             "Also changed in the map's menu (MenuKey).");
         MinimapOpacity = Config.Bind("Minimap", "Opacity", 0.55f, "Background opacity (0 to 1).");
         MinimapIconSize = Config.Bind("Minimap", "IconSize", 0.13f,

@@ -210,7 +210,7 @@ export const de = {
   liveData: 'Live-Daten aus dem Spiel',
   modBridge: 'Lauf aus dem Spiel übernehmen',
   modBridgeHelp:
-    'Braucht das Mod-Plugin (PC, Steam). Während eines Laufs trägt die App Charakter, Waffen und Gegenstände selbst ein. Der Browser fragt beim ersten Mal, ob die App auf dein Gerät zugreifen darf.',
+    'Braucht das Mod-Plugin (Steam auf Windows, Linux oder Steam Deck). Während eines Laufs trägt die App Charakter, Waffen und Gegenstände selbst ein. Der Browser fragt beim ersten Mal, ob die App auf dein Gerät zugreifen darf.',
   modHowTo: 'Anleitung zum Mod',
 }
 
@@ -408,6 +408,6 @@ export const en: Strings = {
   liveData: 'Live data from the game',
   modBridge: 'Take the run from the game',
   modBridgeHelp:
-    'Needs the mod plugin (PC, Steam). During a run the app fills in character, weapons and items by itself. The browser asks once whether the app may access your device.',
+    'Needs the mod plugin (Steam on Windows, Linux or Steam Deck). During a run the app fills in character, weapons and items by itself. The browser asks once whether the app may access your device.',
   modHowTo: 'How to install the mod',
 }

@@ -155,7 +155,7 @@ namespace UnityEngine
     public static class Screen { public static int width => 1920; public static int height => 1080; }
     public static class Application { public static bool isFocused => true; }
     public static class Time { public static float realtimeSinceStartup => 0f; }
-    public enum KeyCode { A = 97, Z = 122, Alpha0 = 48, Alpha9 = 57, F1 = 282, F7 = 288, F8 = 289, F9 = 290, F10 = 291, F15 = 296 }
+    public enum KeyCode { A = 97, Z = 122, Alpha0 = 48, Alpha9 = 57, F1 = 282, F7 = 288, F8 = 289, F9 = 290, F15 = 296 }
 }
 namespace UnityEngine.UI
 {

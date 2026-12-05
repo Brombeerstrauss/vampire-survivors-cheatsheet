@@ -5,14 +5,17 @@ apply to the game data.
 
 ## What is the game data?
 
-- all files under `src/data/packs/` and the files `src/data/packs.json` and
-  `src/data/community-tiers.json`
+- all files under `src/data/packs/` and the files `src/data/packs.json`,
+  `src/data/community-tiers.json` and `src/data/stat-items.json`
 - the German texts under `tools/wiki-import/texts/`
+- the file `cheatsheet-data.json` that the mod's build makes from this data (it is part of the
+  mod's release ZIP)
 
 ## Origin and license
 
 The game data is derived from the [Vampire Survivors Wiki](https://vampire.survivors.wiki/)
-(as of 14 November 2026) and translated into German. The wiki is licensed under
+(as of 14 November 2026, weapon effects and character tips 18 November 2026) and translated
+into German. The wiki is licensed under
 [Creative Commons Attribution-NonCommercial-ShareAlike 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/)
 (CC BY-NC-SA 3.0). The same license therefore applies to the game data in this project.
 
