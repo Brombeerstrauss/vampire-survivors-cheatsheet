@@ -106,6 +106,18 @@ public static class MinimapTest
         MinimapReader.UpdateStageMap(50000);
         Console.WriteLine($"stage map status: {StageMap.Status}");
 
+        // Co-op: the other players are friends on the map; dead ones are left out.
+        Plugin.MinimapFriends = new BepInEx.Configuration.ConfigEntry<bool> { Value = true };
+        var me = GM.Core.Player;
+        GM.Core.AllPlayers = new List<CharacterController> { me, At(new CharacterController(), 90, 5), At(new CharacterController { IsDead = true }, 20, 5), At(new CharacterController(), 12, 9) };
+        MinimapReader.Read(points, 90000, out var centre, out _);
+        Console.WriteLine($"co-op: centre {centre.x},{centre.y}; friends " + string.Join(", ",
+            System.Linq.Enumerable.Select(System.Linq.Enumerable.Where(points, pt => pt.Style == MapPointStyle.Friend), pt => $"{pt.Kind} at {pt.Position.x},{pt.Position.y}")));
+        Plugin.MinimapFriends.Value = false;
+        MinimapReader.Read(points, 95000, out _, out _);
+        Console.WriteLine($"friends off: {System.Linq.Enumerable.Count(points, pt => pt.Style == MapPointStyle.Friend)}");
+        GM.Core.AllPlayers = null;
+
         Plugin.OverlayVisible = new BepInEx.Configuration.ConfigEntry<bool> { Value = true };
         Plugin.MinimapVisible = new BepInEx.Configuration.ConfigEntry<bool> { Value = true };
         Plugin.MinimapEnabled = new BepInEx.Configuration.ConfigEntry<bool> { Value = true };

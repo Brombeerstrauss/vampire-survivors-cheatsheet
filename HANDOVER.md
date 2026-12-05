@@ -201,7 +201,7 @@ zusätzlich zum aktuellen Build oder zum Charakter passt; diese Karten stehen ob
   Gegner (alle/Bosse/aus), Truhen, Relikte/Items, Kleinkram, Münzen, Kartenbild, Größe −/+,
   Reichweite −/+, Position zurücksetzen.
 - Einstellungen `[Minimap]`: `Enabled`, `Visible`, `Size`, `X`, `Y`, `Range`, `Opacity`, `Enemies`,
-  `Chests`, `Relics`, `Minor`, `Coins`, `IconSize`, `StageMap`, `MenuKey`, `IntervalMs`.
+  `Chests`, `Relics`, `Minor`, `Coins`, `Friends`, `IconSize`, `StageMap`, `MenuKey`, `IntervalMs`.
 - **Kartenbild** (`StageMap.cs`): Hat die Stage ein Kartenbild in der Pausenkarte
   (`MapManager._detailedMapSprite`), zeigt die Minimap den Ausschnitt um den Spieler dahinter. Die
   Umrechnung Welt -> Bild rechnet das Spiel intern (Formel unbekannt), deshalb lernt der Mod sie:
@@ -215,6 +215,8 @@ zusätzlich zum aktuellen Build oder zum Charakter passt; diese Karten stehen ob
   Gezeichnet als `RawImage` mit `uvRect` (nur der Teil, der auf dem Bild liegt). Einstellung `StageMap`,
   Schalter "Kartenbild" im F7-Menü. **Im Spiel ungetestet**: ob `_Player` wirklich die Markierung auf
   dem Bild ist und ob das Bild ein `Image` unter dem MapManager ist, zeigen die `[StageMap]`-Logzeilen.
+- Koop: Die anderen Spieler (aus `RunReader.AllCharacters()`, ohne die eigene Figur, ohne tote) erscheinen
+  mit ihrem Charakterbild auf einem grünen Quadrat, außerhalb der Reichweite am Rand (`Friends`).
 - Online-Koop: Die Minimap folgt der Figur, die der Kamera am nächsten ist (die eigene), sonst Spieler 1
   (`MinimapReader.OwnCharacter`, `GameManager.IsOnlineMultiplayer`). Im Spiel ungetestet.
 - Joker (Ante Chamber) sind laut Wiki Gegner (z. B. Spectral Joker, ID `LEM_SPECTRAL`); ob sie als Boss

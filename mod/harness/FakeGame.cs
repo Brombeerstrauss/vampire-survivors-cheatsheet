@@ -8,13 +8,14 @@ namespace VampireSurvivors.Framework
     public class EquipmentManager { public List<Equipment> ActiveEquipment = new(); }
     public class CharacterController : UnityEngine.Component
     {
+        public bool IsDead;
         public CharacterType CharacterType = CharacterType.ANTONIO;
         public EquipmentManager WeaponsManager = new(), AccessoriesManager = new();
     }
     public enum EnemyType { BAT, LEM_SPECTRAL, BOSS_XLBAT }
     public class EnemyController : UnityEngine.Component { public EnemyType EnemyType; public bool IsBoss { get; set; } }
     public class Stage { public List<EnemyController> _spawnedEnemies = new(); }
-    public class GameManager { public CharacterController Player; public Stage Stage; public bool IsPaused { get; set; } }
+    public class GameManager { public CharacterController Player; public List<CharacterController> AllPlayers; public Stage Stage; public bool IsPaused { get; set; } }
     public static class GM { public static GameManager Core; }
 }
 namespace VampireSurvivors.UI

@@ -31,6 +31,7 @@ internal sealed class MinimapOverlay
     private static readonly Color Relic = new(0.78f, 0.6f, 1f);
     private static readonly Color Other = new(0.62f, 0.8f, 1f);
     private static readonly Color Enemy = new(1f, 0.32f, 0.3f);
+    private static readonly Color Friend = new(0.35f, 0.95f, 0.45f);
 
     private GameObject _root;
     private RectTransform _panel;
@@ -163,14 +164,24 @@ internal sealed class MinimapOverlay
             bool outside = m > 1f;
             if (outside && p.Style == MapPointStyle.Enemy) continue; // a red rim would hide the edge
             if (outside) rel /= m;
-            float full = p.Style == MapPointStyle.Enemy ? dot : p.Style == MapPointStyle.Boss ? bossIcon : icon;
-            float s = outside ? full * 0.7f : full;
+            bool friend = p.Style == MapPointStyle.Friend;
+            float full = p.Style == MapPointStyle.Enemy ? dot : p.Style == MapPointStyle.Boss ? bossIcon : friend ? bossIcon : icon;
+            float s = outside ? full * (friend ? 0.85f : 0.7f) : full;
             float cx = half + rel.x * (half - s / 2f);
             float cy = half - rel.y * (half - s / 2f); // world up = screen up
+            if (friend)
+            {
+                // A green square behind the other player's character, so friends stand out.
+                Image back = Icon(i++);
+                back.sprite = null;
+                float bs = s + Mathf.Max(2f, Mathf.Round(s * 0.2f));
+                Place(back, cx - bs / 2f, cy - bs / 2f, bs, bs, new Color(Friend.r, Friend.g, Friend.b, outside ? 0.7f : 0.9f));
+                back.gameObject.SetActive(true);
+            }
             Image img = Icon(i++);
             img.sprite = p.Style == MapPointStyle.Enemy ? null : p.Sprite;
             Color color = img.sprite != null ? Color.white : KindColor(p);
-            color.a = outside ? 0.55f : p.Style == MapPointStyle.Enemy ? 0.8f : 1f;
+            color.a = outside ? (friend ? 0.85f : 0.55f) : p.Style == MapPointStyle.Enemy ? 0.8f : 1f;
             Place(img, cx - s / 2f, cy - s / 2f, s, s, color);
             img.gameObject.SetActive(true);
         }
@@ -315,6 +326,7 @@ internal sealed class MinimapOverlay
 
     private static Color KindColor(MapPoint p)
     {
+        if (p.Style == MapPointStyle.Friend) return Color.white; // on the green square
         if (p.Style != MapPointStyle.Item) return Enemy;
         string kind = p.Kind ?? "";
         return kind == "CHEST" || kind.Contains("TREASURE") ? Chest
