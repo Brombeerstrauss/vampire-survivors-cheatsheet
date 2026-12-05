@@ -19,6 +19,8 @@ internal enum MapPointStyle
     Enemy,
     /// <summary>A boss: its sprite, larger; beyond the range at the edge.</summary>
     Boss,
+    /// <summary>Another player in co-op: their character's sprite on a green square; beyond the range at the edge.</summary>
+    Friend,
 }
 
 /// <summary>A point of interest for the minimap, in world units.</summary>
@@ -42,7 +44,8 @@ internal sealed class MapPoint
 //   portals), that symbol is drawn.
 // - The enemies from the stage's list of spawned enemies (Stage._spawnedEnemies, as in the
 //   modding docs), bosses (EnemyController.IsBoss) separately. The game's pause map has no enemies.
-// - The player's position from the character.
+// - The player's position from the character, and in co-op the other players (setting
+//   Minimap.Friends).
 // Names per the game's decompiled code (game-api of VSEvolutionHelperEx, which hooks the same
 // MapManager). Everything via reflection with fallbacks; /debug lists the real field names.
 // Only call from Update (main thread).
@@ -160,7 +163,7 @@ internal static class MinimapReader
     {
         points.Clear();
         Resolve();
-        if (!PlayerAndScreen(out player, out halfScreen)) return false;
+        if (!PlayerAndScreen(out player, out halfScreen, out Component own)) return false;
 
         var items = new List<(float d, MapPoint point)>();
         var seen = new HashSet<object>(); // game objects already on the map, by native pointer
@@ -181,6 +184,7 @@ internal static class MinimapReader
         foreach (var f in items.OrderBy(f => GroupOf(f.point.Kind) is ItemGroup.Minor or ItemGroup.Coin ? 1 : 0).ThenBy(f => f.d).Take(MaxItems))
             points.Add(f.point);
         foreach (var f in bosses.OrderBy(f => f.d).Take(MaxBosses)) points.Add(f.point);
+        if (Plugin.MinimapFriends?.Value ?? true) AddFriends(points, own);
 
         if (!_loggedItems && (worldItems > 0 || chests > 0))
         {
@@ -198,23 +202,46 @@ internal static class MinimapReader
     public static void UpdateStageMap(double now)
     {
         Resolve();
-        if (!PlayerAndScreen(out Vector2 player, out float halfScreen)) return;
+        if (!PlayerAndScreen(out Vector2 player, out float halfScreen, out _)) return;
         StageMap.Update(MapManager(now), player, halfScreen, now);
     }
 
     // Your position and half the screen width in world units (from the camera).
-    private static bool PlayerAndScreen(out Vector2 player, out float halfScreen)
+    private static bool PlayerAndScreen(out Vector2 player, out float halfScreen, out Component character)
     {
         player = default;
         halfScreen = 0f;
         Camera cam = Camera.main;
-        Component character = OwnCharacter(cam);
+        character = OwnCharacter(cam);
         if (character == null) return false;
         Vector3 p = character.transform.position;
         player = new Vector2(p.x, p.y);
         halfScreen = cam != null && cam.orthographic ? cam.orthographicSize * cam.aspect : 0f;
         if (halfScreen <= 0f) halfScreen = 12f; // rough fallback until the camera is known
         return true;
+    }
+
+    // The other players in co-op (local and online), drawn last so they are on top. Players who
+    // are dead are left out.
+    private static void AddFriends(List<MapPoint> points, Component own)
+    {
+        List<object> all = RunReader.AllCharacters();
+        if (all.Count < 2) return;
+        object ownKey = own != null ? Key(own) : null;
+        for (int i = 0; i < all.Count; i++)
+        {
+            try
+            {
+                if (all[i] is not Component c || c == null || Equals(Key(c), ownKey)) continue;
+                if (Member(c, "IsDead") is bool dead && dead) continue;
+                Vector3 pos = c.transform.position;
+                points.Add(new MapPoint { Position = new Vector2(pos.x, pos.y), Sprite = SpriteOf(c), Kind = $"P{i + 1}", Style = MapPointStyle.Friend });
+            }
+            catch (Exception ex)
+            {
+                RunReader.WarnOnce("minimap:friends", ex);
+            }
+        }
     }
 
     // Player 1, except in online co-op: there each player's camera follows their own character,

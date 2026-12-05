@@ -70,8 +70,9 @@ During a run it reads the character, weapons and passive items of every player a
 - **Minimap (prototype):** a small map in the top right corner with you in the middle and the
   stage items, relics, chests and other pickups around you, with their own sprites from the game
   (coloured squares if a sprite can't be read: chests gold, relics violet, others blue). Enemies
-  are small red dots, bosses have their own sprite and are drawn larger. A faint frame marks the visible screen. Items and bosses beyond the
-  map's range sit faded at its edge, so their direction stays visible; enemies there are left out.
+  are small red dots, bosses have their own sprite and are drawn larger. In co-op the other
+  players appear with their character on a green square (setting `Friends`, default on). A faint frame marks the visible screen. Items, bosses and other players beyond
+  the map's range sit at its edge, so their direction stays visible; enemies there are left out.
   Experience gems are left out too. Like the game's own pause map (relic Milky Way Map), it shows
   no walls or paths. The items come from the game's
   `MapManager.GetAllWorldItems()`, the treasure chests in the scene and, searched every three
@@ -312,7 +313,7 @@ Plugin messages are written to `BepInEx/LogOutput.log`.
   position `X`/`Y` (fractions of the screen, default top right), `Range` (from you to the map's
   edge in half screen widths, default 4), `Opacity`, `Enemies` (`all`, `bosses` or `off`, default
   `all`), `Chests`, `Relics`, `Minor` (small pickups; all three default on), `Coins` (everything that
-  gives gold, default off), `IconSize` (size of
+  gives gold, default off), `Friends` (other players in co-op, default on), `IconSize` (size of
   the symbols as a fraction of the map, default 0.13), `StageMap` (stage
   map image behind the map, default on), `MenuKey` (default
   `F7`), `Visible` (switched with F8), `IntervalMs` (how often it updates, default 200). Size,
