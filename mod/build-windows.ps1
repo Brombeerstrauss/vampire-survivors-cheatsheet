@@ -3,8 +3,10 @@
 #   Double-click mod\build-windows.cmd            finds the game in your Steam libraries
 #   mod\build-windows.cmd "D:\SteamLibrary\steamapps\common\Vampire Survivors"
 #
-# Before that, BepInEx has to be installed in the game folder and the game started once with
-# it: mod/README.md, "Installing BepInEx".
+# If BepInEx is missing in the game folder, the script offers to install it: BepInEx
+# 6.0.0-be.788 (IL2CPP, win-x64) from builds.bepinex.dev, checked against the checksum below.
+# If the game has not been started with BepInEx yet, it offers to start it once through Steam,
+# waits until BepInEx has prepared the game and asks you to close it. Both only after a yes.
 #
 # The build needs the .NET SDK and Node.js. If they are not installed, the script downloads
 # them into %LOCALAPPDATA%\vs-cheatsheet-build: the .NET SDK with Microsoft's install script,
@@ -20,6 +22,9 @@ $ProgressPreference = 'SilentlyContinue' # downloads are much faster without the
 $AppId = 1794680 # Vampire Survivors on Steam
 $DotnetChannel = if ($env:DOTNET_CHANNEL) { $env:DOTNET_CHANNEL } else { '10.0' } # current LTS
 $NodeMajor = 24  # the same as the app's CI
+$BepInExName = 'BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.788+5b766a3.zip'
+$BepInExUrl = 'https://builds.bepinex.dev/projects/bepinex_be/788/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.788%2B5b766a3.zip'
+$BepInExSha256 = 'F4CC496BD098A0DF4164B81E3737297707F13A47C2478DBA2F60EEFAB784817A'
 $Tools = if ($env:LOCALAPPDATA) { Join-Path $env:LOCALAPPDATA 'vs-cheatsheet-build' } else { Join-Path $HOME '.vs-cheatsheet-build' }
 $Repo = Split-Path -Parent $PSScriptRoot
 $Project = Join-Path $Repo 'mod\VSCheatsheetBridge'
@@ -93,32 +98,141 @@ function Find-Game {
     return $null
 }
 
-function Test-GameFolder([string]$Dir) {
-    if (-not (Test-Path -LiteralPath (Join-Path $Dir 'VampireSurvivors.exe'))) {
-        Fail "VampireSurvivors.exe is not in this folder: $Dir" `
-            "Pass the game folder: right-click the game in Steam > Manage > Browse local files."
-    }
+# What the game folder still needs: NoExe, Nested (BepInEx extracted into a subfolder),
+# NoBepInEx, NoWinhttp, NotPrepared (game not started with BepInEx yet) or Ready.
+function Get-GameState([string]$Dir) {
+    if (-not (Test-Path -LiteralPath (Join-Path $Dir 'VampireSurvivors.exe'))) { return 'NoExe' }
     if (-not (Test-Path -LiteralPath (Join-Path $Dir 'BepInEx\core\BepInEx.Unity.IL2CPP.dll'))) {
-        # A common mistake: the ZIP was extracted into a folder of its own inside the game folder.
         $nested = Get-ChildItem -LiteralPath $Dir -Directory -ErrorAction SilentlyContinue |
             Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'BepInEx\core') } | Select-Object -First 1
-        if ($nested) {
-            Fail "BepInEx was extracted into a subfolder: $($nested.FullName)" `
-                "Move everything inside it (BepInEx, dotnet, winhttp.dll, doorstop_config.ini ...)" `
-                "up into the game folder, start the game once and run this script again."
+        if ($nested) { return 'Nested' }
+        return 'NoBepInEx'
+    }
+    if (-not (Test-Path -LiteralPath (Join-Path $Dir 'winhttp.dll'))) { return 'NoWinhttp' }
+    if (-not (Test-Path -LiteralPath (Join-Path $Dir 'BepInEx\interop\VampireSurvivors.Runtime.dll'))) { return 'NotPrepared' }
+    return 'Ready'
+}
+
+function Confirm-Step([string]$Question) {
+    Write-Host ''
+    $answer = Read-Host "$Question [Y/n]"
+    return ($answer -eq '' -or $answer -match '^(y|yes|j|ja)$')
+}
+
+# Downloads BepInEx 6.0.0-be.788, checks it and extracts it into the game folder. Files that
+# are there already are replaced, except doorstop_config.ini; BepInEx's plugins and config stay.
+function Install-BepInEx([string]$Dir) {
+    Say 'Downloading BepInEx 6.0.0-be.788 from builds.bepinex.dev (about 35 MB) ...'
+    Assert-Space
+    $zip = Join-Path $Tools $BepInExName
+    Download $BepInExUrl $zip
+    if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $BepInExSha256) {
+        Remove-Item -LiteralPath $zip -Force
+        Fail "The BepInEx download doesn't match its known checksum, so it was not installed." `
+            'Run the script again. If it keeps happening, install BepInEx by hand, see mod/README.md.'
+    }
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $root = [System.IO.Path]::GetFullPath($Dir).TrimEnd('\', '/') + [System.IO.Path]::DirectorySeparatorChar
+    $archive = [System.IO.Compression.ZipFile]::OpenRead($zip)
+    try {
+        foreach ($entry in $archive.Entries) {
+            $target = [System.IO.Path]::GetFullPath((Join-Path $Dir $entry.FullName))
+            if (-not $target.StartsWith($root, [System.StringComparison]::OrdinalIgnoreCase)) { continue }
+            if ($entry.FullName.EndsWith('/')) { New-Item -ItemType Directory -Force -Path $target | Out-Null; continue }
+            if ($entry.Name -eq 'doorstop_config.ini' -and (Test-Path -LiteralPath $target)) { continue }
+            New-Item -ItemType Directory -Force -Path (Split-Path -Parent $target) | Out-Null
+            [System.IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $target, $true)
         }
-        Fail "BepInEx is not installed in the game folder." `
-            "Extract BepInEx-Unity.IL2CPP-win-x64 6.0.0-be.788 into it (where VampireSurvivors.exe is)," `
-            "start the game once and run this script again. See mod/README.md."
     }
-    if (-not (Test-Path -LiteralPath (Join-Path $Dir 'winhttp.dll'))) {
-        Fail "winhttp.dll is missing in the game folder, so BepInEx doesn't start with the game." `
-            "Extract the whole BepInEx ZIP into the game folder again."
+    finally {
+        $archive.Dispose()
     }
-    if (-not (Test-Path -LiteralPath (Join-Path $Dir 'BepInEx\interop\VampireSurvivors.Runtime.dll'))) {
-        Fail "BepInEx has not prepared the game yet." `
-            "Start the game once and wait for the main menu (the first start takes a few minutes)," `
-            "close it and run this script again."
+    Remove-Item -LiteralPath $zip -Force
+    Write-Host "    BepInEx is installed in $Dir"
+}
+
+# Starts the game through Steam and waits until BepInEx has prepared it (the interop files are
+# there and haven't changed for a while, or BepInEx's log says it is done), then waits for you
+# to close the game. The script doesn't close the game itself.
+function Start-GameOnce([string]$Dir) {
+    Say 'Starting Vampire Survivors through Steam, so BepInEx can prepare the game ...'
+    Write-Host '    The first start with BepInEx takes a few minutes, with a console window next to the game.'
+    Start-Process "steam://rungameid/$AppId"
+    $deadline = (Get-Date).AddMinutes(3)
+    while (-not (Get-Process -Name 'VampireSurvivors' -ErrorAction SilentlyContinue)) {
+        if ((Get-Date) -gt $deadline) {
+            Fail "The game didn't start." `
+                'Start Vampire Survivors from Steam yourself, wait for its main menu, close it and run this script again.'
+        }
+        Start-Sleep -Seconds 2
+    }
+    $interop = Join-Path $Dir 'BepInEx\interop'
+    $runtime = Join-Path $interop 'VampireSurvivors.Runtime.dll'
+    $log = Join-Path $Dir 'BepInEx\LogOutput.log'
+    $deadline = (Get-Date).AddMinutes(20)
+    $lastSeen = $null
+    $quietSince = Get-Date
+    Write-Host -NoNewline '    Waiting for BepInEx '
+    while ($true) {
+        Start-Sleep -Seconds 5
+        Write-Host -NoNewline '.'
+        if (Test-Path -LiteralPath $runtime) {
+            $latest = (Get-ChildItem -LiteralPath $interop -File -ErrorAction SilentlyContinue | Measure-Object -Property LastWriteTime -Maximum).Maximum
+            if ($latest -ne $lastSeen) { $lastSeen = $latest; $quietSince = Get-Date }
+            $done = (Test-Path -LiteralPath $log) -and (Select-String -LiteralPath $log -Pattern 'Chainloader startup complete' -SimpleMatch -Quiet)
+            if ($done -or ((Get-Date) - $quietSince).TotalSeconds -ge 30) { break }
+        }
+        if (-not (Get-Process -Name 'VampireSurvivors' -ErrorAction SilentlyContinue)) {
+            Write-Host ''
+            if (Test-Path -LiteralPath $runtime) { return }
+            Fail 'The game was closed before BepInEx had prepared it.' "Run this script again and wait for the game's main menu."
+        }
+        if ((Get-Date) -gt $deadline) {
+            Write-Host ''
+            Fail 'BepInEx has not prepared the game within 20 minutes.' `
+                "Its log is in $log. Close the game and run this script again."
+        }
+    }
+    Write-Host ''
+    Say 'BepInEx has prepared the game. Please close Vampire Survivors now; the build starts once it is closed.'
+    while (Get-Process -Name 'VampireSurvivors' -ErrorAction SilentlyContinue) { Start-Sleep -Seconds 2 }
+}
+
+# Gets the game folder ready for the build, installing BepInEx and starting the game once
+# where needed (after asking).
+function Initialize-GameFolder([string]$Dir) {
+    $state = Get-GameState $Dir
+    if ($state -eq 'NoExe') {
+        Fail "VampireSurvivors.exe is not in this folder: $Dir" `
+            'Pass the game folder: right-click the game in Steam > Manage > Browse local files.'
+    }
+    if ($state -eq 'Nested' -or $state -eq 'NoBepInEx' -or $state -eq 'NoWinhttp') {
+        if ($state -eq 'Nested') { Say 'BepInEx was extracted into a subfolder of the game folder, where the game does not load it.' }
+        elseif ($state -eq 'NoBepInEx') { Say 'BepInEx is not installed in the game folder.' }
+        else { Say 'BepInEx is incomplete in the game folder: winhttp.dll is missing.' }
+        if (Get-Process -Name 'VampireSurvivors' -ErrorAction SilentlyContinue) {
+            Fail 'Vampire Survivors is running.' 'Close the game and run this script again.'
+        }
+        if (-not (Confirm-Step 'Download BepInEx 6.0.0-be.788 and install it into the game folder now?')) {
+            Fail 'BepInEx is needed.' 'Install BepInEx-Unity.IL2CPP-win-x64 6.0.0-be.788 by hand, see mod/README.md.'
+        }
+        Install-BepInEx $Dir
+        if ($state -eq 'Nested') { Write-Host '    The extra BepInEx folder inside the game folder is no longer needed; you can delete it.' }
+        $state = Get-GameState $Dir
+    }
+    if ($state -eq 'NotPrepared') {
+        Say 'BepInEx has not prepared the game yet: the game needs one start with BepInEx.'
+        if (Get-Process -Name 'VampireSurvivors' -ErrorAction SilentlyContinue) {
+            Fail 'Vampire Survivors is running.' 'Close the game and run this script again.'
+        }
+        if (-not (Confirm-Step 'Start the game once through Steam now? (It takes a few minutes; you close it when asked.)')) {
+            Fail 'The game needs one start with BepInEx.' `
+                'Start it from Steam, wait for the main menu (a few minutes), close it and run this script again.'
+        }
+        Start-GameOnce $Dir
+        if ((Get-GameState $Dir) -ne 'Ready') {
+            Fail 'BepInEx has still not prepared the game.' "Look at the log: $(Join-Path $Dir 'BepInEx\LogOutput.log')"
+        }
     }
 }
 
@@ -230,7 +344,7 @@ function Main {
     if (-not (Test-Path -LiteralPath $game -PathType Container)) { Fail "This folder does not exist: $game" }
     $game = (Resolve-Path -LiteralPath $game).ProviderPath.TrimEnd('\')
     Write-Host "    $game"
-    Test-GameFolder $game
+    Initialize-GameFolder $game
     if (Get-Process -Name 'VampireSurvivors' -ErrorAction SilentlyContinue) {
         Fail 'Vampire Survivors is running.' 'Close the game and run this script again: the plugin can''t be replaced while it runs.'
     }

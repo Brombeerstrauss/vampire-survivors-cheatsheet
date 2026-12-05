@@ -129,8 +129,9 @@ npm run lint
 # Mod-Daten aus den App-Daten erzeugen (macht der Mod-Build selbst)
 node scripts/export-mod-data.mjs <ziel.json>
 
-# Mod bauen, Windows: Doppelklick auf mod\build-windows.cmd (findet das Spiel, prüft BepInEx,
-# lädt .NET/Node bei Bedarf nach %LOCALAPPDATA%\vs-cheatsheet-build), oder von Hand:
+# Mod bauen, Windows: Doppelklick auf mod\build-windows.cmd (findet das Spiel, installiert nach
+# Rückfrage BepInEx be.788 mit fester SHA-256 und startet das Spiel einmal über Steam, lädt .NET/Node
+# bei Bedarf nach %LOCALAPPDATA%\vs-cheatsheet-build), oder von Hand:
 dotnet build mod/VSCheatsheetBridge -c Release -p:GameDir="<Spielordner>"
 # Mod bauen, Linux/Steam Deck (findet das Spiel selbst, lädt .NET/Node bei Bedarf nach ~/.cache)
 bash mod/build-linux.sh
