@@ -1,16 +1,16 @@
 # Vampire Survivors mod: evolution overlay, level-up grades and minimap
 
 **VS Cheatsheet Bridge** is a free, open-source BepInEx 6 (IL2CPP) mod for Vampire Survivors on
-Steam, for Windows and the Steam Deck (Proton). Overview page:
+Steam, for Windows and Linux, including the Steam Deck (through Proton). Overview page:
 https://brombeerstrauss.github.io/vampire-survivors-cheatsheet/mod/ (German:
 [mod/de/](https://brombeerstrauss.github.io/vampire-survivors-cheatsheet/mod/de/)).
 
 ## Installation
 
-You need Vampire Survivors 1.16 from Steam (on the Steam Deck its Windows version through
-Proton; the script tells you if Steam uses another one) and an internet connection. A script
-sets everything up: BepInEx (the mod loader), the build tools, and the plugin itself. It asks
-before each step that changes something, and Enter means yes.
+You need Vampire Survivors 1.16 from Steam (on Linux and the Steam Deck its Windows version
+through Proton; the script tells you if Steam uses another one) and an internet connection. A
+script sets everything up: BepInEx (the mod loader), the build tools, and the plugin itself. It
+asks before each step that changes something, and Enter means yes.
 
 ### Windows
 
@@ -22,11 +22,14 @@ before each step that changes something, and Enter means yes.
    you to close it when BepInEx is ready (a few minutes).
 4. Start the game and begin a run: the overlay and the minimap appear.
 
-### Steam Deck (and Linux)
+### Linux (also Steam Deck)
 
-1. Switch to Desktop Mode. Download the project: [Code → Download ZIP](https://github.com/Brombeerstrauss/vampire-survivors-cheatsheet/archive/refs/heads/main.zip),
-   and extract it into `Downloads`.
-2. Close the game. Open Konsole and run:
+For Linux PCs with Steam (x86_64) and the Steam Deck, whose SteamOS 3 is a Linux based on Arch
+Linux. On the Steam Deck, do steps 1 and 2 in Desktop Mode.
+
+1. Download the project: [Code → Download ZIP](https://github.com/Brombeerstrauss/vampire-survivors-cheatsheet/archive/refs/heads/main.zip),
+   and extract it, for example into `Downloads`.
+2. Close the game. Open a terminal (on the Steam Deck: Konsole) and run:
 
    ```bash
    cd ~/Downloads/vampire-survivors-cheatsheet-main
@@ -35,16 +38,16 @@ before each step that changes something, and Enter means yes.
 
 3. Answer the questions with Enter. If BepInEx is new, the script starts the game once and asks
    you to close it when BepInEx is ready (a few minutes).
-4. Back in Game Mode, start the game and begin a run. For the keys F7, F8 and F9, bind them to
-   back buttons in Steam Input (e.g. L4, R4, L5).
+4. Start the game and begin a run (on the Steam Deck in Game Mode). On the Steam Deck, bind the
+   keys F7, F8 and F9 to back buttons in Steam Input (e.g. L4, R4, L5).
 
 **Update:** download the ZIP again and run the script again, with the game closed.
 **Remove the plugin:** delete the folder `BepInEx/plugins/VSCheatsheetBridge/` in the game
 folder. **Remove BepInEx too:** also delete `BepInEx/`, `dotnet/`, `winhttp.dll`,
 `doorstop_config.ini`, `.doorstop_version` and `changelog.txt`.
 
-What the scripts do in detail, and how to do it by hand, is under "Building" and "Steam Deck and
-Linux with Proton" below. Settings: see "Settings".
+What the scripts do in detail, and how to do it by hand, is under "Building" and "Linux and
+Steam Deck with Proton" below. Settings: see "Settings".
 
 ## What it does
 
@@ -205,8 +208,8 @@ If there is no release for your game version, build the plugin yourself as descr
 
 ## Building
 
-On Linux and the Steam Deck, use the build script, see "Building on Linux or the Steam Deck"
-below. On Windows, use `mod\build-windows.cmd`, see "Building on Windows".
+On Linux, including the Steam Deck, use the build script, see "Building on Linux (also Steam
+Deck)" below. On Windows, use `mod\build-windows.cmd`, see "Building on Windows".
 
 ### Building on Windows
 
@@ -242,7 +245,7 @@ Alternatively set the environment variable `VS_GAME_DIR`. The build copies the D
 game is running the DLL is locked, and the build only reports a warning. Close the game, build
 again, start the game.
 
-### Building on Linux or the Steam Deck
+### Building on Linux (also Steam Deck)
 
 `mod/build-linux.sh` sets the game up, builds the plugin on Linux, for example on the Steam
 Deck itself, and copies it into the game. No Windows PC is needed.
@@ -268,7 +271,7 @@ is missing, each step after asking:
   option is set in Steam nor the game's Proton prefix has it, the script can add it to the
   prefix (`steamapps/compatdata/1794680/pfx/user.reg`, as winecfg or protontricks would; the old
   file is kept as `user.reg.vs-cheatsheet.bak`). Otherwise set the launch option yourself (see
-  "Steam Deck and Linux with Proton").
+  "Linux and Steam Deck with Proton").
 - **The game never ran with BepInEx**: it starts the game once through Steam, waits until
   BepInEx has prepared it (a few minutes) and asks you to close it; it never closes the game
   itself.
@@ -295,20 +298,21 @@ A release is built on a PC with the game and uploaded by hand:
 4. On GitHub, open Releases → Draft a new release. Create the tag `mod-v<version>`, upload the
    ZIP, name the game version in the notes and publish.
 
-## Steam Deck and Linux with Proton
+## Linux and Steam Deck with Proton
 
-The plugin runs on the Steam Deck: overlay, minimap and stage map image were used there in the
-game. Whether every step below fits every setup is not confirmed, and `mod/build-linux.sh` may
-still need fixes. The steps assume that Steam runs the Windows version of the game through
+The plugin runs on the Steam Deck (SteamOS 3, a Linux based on Arch Linux): overlay, minimap and
+stage map image were used there in the game. Other Linux systems with Steam and Proton work the
+same way, but have not been tried. Whether every step below fits every setup is not confirmed,
+and `mod/build-linux.sh` may still need fixes. The steps assume that Steam runs the Windows version of the game through
 Proton, which is the case if the game folder contains `VampireSurvivors.exe`. Then the
 same `win-x64` BepInEx package and the same plugin files are used as on Windows.
 
 `mod/build-linux.sh` can do steps 2 to 4 for you, step 3 by putting the same setting into the
-game's Proton prefix instead of the launch option; see "Building on Linux or the Steam Deck".
+game's Proton prefix instead of the launch option; see "Building on Linux (also Steam Deck)".
 By hand:
 
-1. On the Steam Deck, switch to Desktop Mode. In Steam, right-click the game → Manage → Browse
-   local files to open the game folder.
+1. In Steam (on the Steam Deck in Desktop Mode), right-click the game → Manage → Browse local
+   files to open the game folder.
 2. Extract the BepInEx ZIP into the game folder, as on Windows.
 3. Let Proton load BepInEx: right-click the game → Properties → General → Launch Options, and
    enter `WINEDLLOVERRIDES="winhttp=n,b" %command%`
