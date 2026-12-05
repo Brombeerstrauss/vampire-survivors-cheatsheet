@@ -4,7 +4,7 @@ Free, unofficial cheat sheet and companion app for **Vampire Survivors**: every 
 
 The app is available in **English and German**. It starts in English; you can switch to German in the settings.
 
-**Open the app:** https://brombeerstrauss.github.io/vampire-survivors-cheatsheet/ · **The mod:** https://brombeerstrauss.github.io/vampire-survivors-cheatsheet/mod/
+**Open the app:** https://brombeerstrauss.github.io/vampire-survivors-cheatsheet/ · **The mod:** https://brombeerstrauss.github.io/vampire-survivors-cheatsheet/mod/ · **Evolution chart:** https://brombeerstrauss.github.io/vampire-survivors-cheatsheet/evolutions/ ([German](https://brombeerstrauss.github.io/vampire-survivors-cheatsheet/evolutions/de/))
 
 ## Features
 
@@ -129,8 +129,8 @@ Custom images take precedence: put them in `public/custom-icons/` and add the fi
 | `src/components/` | Reusable UI building blocks |
 | `src/views/` | The four views: characters, run, weapons, settings |
 | `tools/wiki-import/` | The tool that generated the game data from the wiki |
-| `scripts/` | Data export for the mod (`export-mod-data.mjs`); `icloud-exclude.mjs` keeps `node_modules` out of iCloud sync after `npm install` |
-| `public/` | Icons, custom images (`custom-icons/`), the mod's web pages (`mod/`, `mod/de/`) and the sitemap |
+| `scripts/` | Data export for the mod (`export-mod-data.mjs`); static pages for search engines (`build-static-pages.mjs`: the evolution chart in English and German, and the sitemap, written into `dist/` by `npm run build`); `icloud-exclude.mjs` keeps `node_modules` out of iCloud sync after `npm install` |
+| `public/` | Icons, custom images (`custom-icons/`) and the mod's web pages (`mod/`, `mod/de/`) |
 | `mod/` | The BepInEx plugin with the in-game overlay, its build scripts for Windows and Linux; `mod/harness/` tests its logic without the game |
 
 Tech: Vite, React, TypeScript, Tailwind CSS, vite-plugin-pwa (service worker for offline use), Vitest and Ajv for tests. All open source.

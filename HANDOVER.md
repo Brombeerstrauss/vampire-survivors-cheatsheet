@@ -70,7 +70,8 @@ was noch nicht ausdrücklich bestätigt ist, steht in Abschnitt 8.
 | `mod/harness/` | Test ohne Spiel: kompiliert das Plugin gegen Attrappen (siehe Abschnitt 5) |
 | `mod/build-linux.sh` | richtet auf Linux/Steam Deck alles ein (nach Rückfrage BepInEx, Proton-Einstellung, erster Spielstart), baut das Plugin und kopiert es ins Spiel |
 | `mod/build-windows.cmd`, `mod/build-windows.ps1` | dasselbe für Windows (Doppelklick); mit PowerShell 7 unter Linux nur teilweise testbar |
-| `public/mod/`, `public/sitemap.xml` | statische Mod-Seiten (Englisch, Deutsch) und Sitemap für Suchmaschinen |
+| `public/mod/` | statische Mod-Seiten (Englisch, Deutsch) für Suchmaschinen |
+| `scripts/build-static-pages.mjs` | erzeugt beim Build die Entwicklungstabelle als statische Seiten (Englisch, Deutsch) und die Sitemap |
 | `mod/README.md` | Mod-Doku: Installation, Bauen, Steam Deck, Testen, alle Einstellungen |
 | `README.md` | App-Doku: Funktionen, Daten, Regeln, Quellen, Lizenzen |
 
@@ -249,8 +250,11 @@ zusätzlich zum aktuellen Build oder zum Charakter passt; diese Karten stehen ob
 **Auffindbarkeit (Suchmaschinen):** statische Mod-Seiten `public/mod/index.html` (Englisch) und
 `public/mod/de/index.html` (Deutsch) mit Beschreibung, `hreflang`, Open Graph und JSON-LD
 (`SoftwareApplication`); `index.html` der App mit Beschreibung, JSON-LD (`WebApplication`) und einem
-lesbaren Grundtext in `#root`, den React beim Start ersetzt; `public/sitemap.xml`. Der Service Worker
-beantwortet `/mod/` und die Sitemap nicht mit der App (`navigateFallbackDenylist` in `vite.config.ts`).
+lesbaren Grundtext in `#root`, den React beim Start ersetzt. `scripts/build-static-pages.mjs` schreibt
+bei `npm run build` die Entwicklungstabelle aus den Spieldaten als statische Seiten (`dist/evolutions/`,
+`dist/evolutions/de/`, alle 165 Rezepte je Pack) und die Sitemap (`dist/sitemap.xml`, mit `lastmod`).
+Der Service Worker beantwortet `/mod/`, `/evolutions/` und die Sitemap nicht mit der App
+(`navigateFallbackDenylist` in `vite.config.ts`).
 Eine `robots.txt` wirkt nur im Wurzelverzeichnis der Domain (`brombeerstrauss.github.io/`), nicht im
 Projektpfad, deshalb gibt es keine.
 
