@@ -5,7 +5,50 @@ Steam, for Windows and the Steam Deck (Proton). Overview page:
 https://brombeerstrauss.github.io/vampire-survivors-cheatsheet/mod/ (German:
 [mod/de/](https://brombeerstrauss.github.io/vampire-survivors-cheatsheet/mod/de/)).
 
-During a run it reads the character, weapons and passive items of every player and
+## Installation
+
+You need Vampire Survivors 1.16 from Steam (on the Steam Deck its Windows version through
+Proton; the script tells you if Steam uses another one) and an internet connection. A script
+sets everything up: BepInEx (the mod loader), the build tools, and the plugin itself. It asks
+before each step that changes something, and Enter means yes.
+
+### Windows
+
+1. Download the project from GitHub: [Code → Download ZIP](https://github.com/Brombeerstrauss/vampire-survivors-cheatsheet/archive/refs/heads/main.zip),
+   and extract it.
+2. Close the game. In the extracted folder, double-click `mod\build-windows.cmd`. If Windows
+   warns about a file from the internet, choose "More info" → "Run anyway" (or "Run").
+3. Answer the questions with Enter. If BepInEx is new, the script starts the game once and asks
+   you to close it when BepInEx is ready (a few minutes).
+4. Start the game and begin a run: the overlay and the minimap appear.
+
+### Steam Deck (and Linux)
+
+1. Switch to Desktop Mode. Download the project: [Code → Download ZIP](https://github.com/Brombeerstrauss/vampire-survivors-cheatsheet/archive/refs/heads/main.zip),
+   and extract it into `Downloads`.
+2. Close the game. Open Konsole and run:
+
+   ```bash
+   cd ~/Downloads/vampire-survivors-cheatsheet-main
+   bash mod/build-linux.sh
+   ```
+
+3. Answer the questions with Enter. If BepInEx is new, the script starts the game once and asks
+   you to close it when BepInEx is ready (a few minutes).
+4. Back in Game Mode, start the game and begin a run. For the keys F7, F8 and F9, bind them to
+   back buttons in Steam Input (e.g. L4, R4, L5).
+
+**Update:** download the ZIP again and run the script again, with the game closed.
+**Remove the plugin:** delete the folder `BepInEx/plugins/VSCheatsheetBridge/` in the game
+folder. **Remove BepInEx too:** also delete `BepInEx/`, `dotnet/`, `winhttp.dll`,
+`doorstop_config.ini`, `.doorstop_version` and `changelog.txt`.
+
+What the scripts do in detail, and how to do it by hand, is under "Building" and "Steam Deck and
+Linux with Proton" below. Settings: see "Settings".
+
+## What it does
+
+During a run the mod reads the character, weapons and passive items of every player and
 
 - shows an **in-game** overlay with the game's own images. Per weapon: the ingredients of the
   next evolution (faded = missing) and the result. The weapon name is red (ingredients
@@ -141,8 +184,7 @@ Linux and the Steam Deck (see "Building"). By hand:
 2. Start the game once. The first start takes a few minutes because BepInEx generates the
    interop files in `BepInEx/interop`. Then close the game.
 
-**Uninstall:** delete `BepInEx/`, `dotnet/`, `winhttp.dll`, `doorstop_config.ini`,
-`.doorstop_version` and `changelog.txt` from the game folder.
+**Uninstall:** see "Installation" at the top.
 
 ## Installing the plugin from a release
 
