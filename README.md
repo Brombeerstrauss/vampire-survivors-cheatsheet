@@ -15,7 +15,7 @@ The app is available in **English and German**. It starts in English; you can sw
 - **Weapons and items**: browse everything with description, evolution, origin and matching characters. For weapons also how they work and what triggers them, and which stats boost them, each with the passive item for it. Sorted as in the game or A–Z.
 - **DLC filter**: choose the DLCs you own in the settings. Evolutions across DLC boundaries only appear when all the content involved is enabled.
 - **Reset** the run with one tap, with an undo button.
-- **Mod with in-game overlay** (PC, Steam, optional): the BepInEx plugin in `mod/` shows inside the game what each weapon still needs for its next evolution, grades the choices on the level-up screen from A+ to D for your character and run, shows a small map of the stage items around you (prototype), and can pass the run to the app (settings: "Take the run from the game"). See [`mod/README.md`](mod/README.md).
+- **Mod with in-game overlay** (PC, Steam, optional): the BepInEx plugin in `mod/` shows inside the game what each weapon still needs for its next evolution, grades the choices on the level-up screen from A+ to D for your character and run, shows a minimap with items, chests, portals, enemies, bosses, co-op friends and the stage's map picture (prototype), and can pass the run to the app (settings: "Take the run from the game"). See [`mod/README.md`](mod/README.md).
 - **Two languages**: English shows the names and descriptions from the game. German shows the official German names where they exist (see "German names").
 - **Version**: the app version, build date and commit are shown in the settings.
 
@@ -129,7 +129,9 @@ Custom images take precedence: put them in `public/custom-icons/` and add the fi
 | `src/components/` | Reusable UI building blocks |
 | `src/views/` | The four views: characters, run, weapons, settings |
 | `tools/wiki-import/` | The tool that generated the game data from the wiki |
-| `mod/` | The BepInEx plugin with the in-game overlay; `mod/harness/` tests its logic without the game |
+| `scripts/` | Data export for the mod (`export-mod-data.mjs`); `icloud-exclude.mjs` keeps `node_modules` out of iCloud sync after `npm install` |
+| `public/` | Icons, custom images (`custom-icons/`), the mod's web pages (`mod/`, `mod/de/`) and the sitemap |
+| `mod/` | The BepInEx plugin with the in-game overlay, its build scripts for Windows and Linux; `mod/harness/` tests its logic without the game |
 
 Tech: Vite, React, TypeScript, Tailwind CSS, vite-plugin-pwa (service worker for offline use), Vitest and Ajv for tests. All open source.
 
