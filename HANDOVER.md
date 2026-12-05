@@ -67,6 +67,7 @@ Ich spiele meist auf dem **Steam Deck** (Proton). Viele Mod-Funktionen sind dort
 | `mod/VSCheatsheetBridge/` | Quellcode des Plugins (siehe Abschnitt 6) |
 | `mod/harness/` | Test ohne Spiel: kompiliert das Plugin gegen Attrappen (siehe Abschnitt 5) |
 | `mod/build-linux.sh` | baut das Plugin auf Linux/Steam Deck und kopiert es ins Spiel |
+| `mod/build-windows.cmd`, `mod/build-windows.ps1` | dasselbe für Windows (Doppelklick); mit PowerShell 7 unter Linux nur teilweise testbar |
 | `mod/README.md` | Mod-Doku: Installation, Bauen, Steam Deck, Testen, alle Einstellungen |
 | `README.md` | App-Doku: Funktionen, Daten, Regeln, Quellen, Lizenzen |
 
@@ -128,7 +129,8 @@ npm run lint
 # Mod-Daten aus den App-Daten erzeugen (macht der Mod-Build selbst)
 node scripts/export-mod-data.mjs <ziel.json>
 
-# Mod bauen, Windows
+# Mod bauen, Windows: Doppelklick auf mod\build-windows.cmd (findet das Spiel, prüft BepInEx,
+# lädt .NET/Node bei Bedarf nach %LOCALAPPDATA%\vs-cheatsheet-build), oder von Hand:
 dotnet build mod/VSCheatsheetBridge -c Release -p:GameDir="<Spielordner>"
 # Mod bauen, Linux/Steam Deck (findet das Spiel selbst, lädt .NET/Node bei Bedarf nach ~/.cache)
 bash mod/build-linux.sh

@@ -158,15 +158,37 @@ If there is no release for your game version, build the plugin yourself as descr
 ## Building
 
 On Linux and the Steam Deck, use the build script, see "Building on Linux or the Steam Deck"
-below. On Windows, pass the game folder if the game is not in the default Steam library:
+below. On Windows, use `mod\build-windows.cmd`, see "Building on Windows".
+
+### Building on Windows
+
+`mod\build-windows.cmd` builds the plugin and copies it into the game. Nothing to install by hand.
+
+1. Set up BepInEx first, see "Installing BepInEx" (extracted into the game folder, game started
+   once).
+2. Download the project from GitHub (Code → Download ZIP) and extract it.
+3. Close the game, open the extracted folder and double-click `mod\build-windows.cmd`. If Windows
+   warns about a file from the internet, choose "Run anyway" / "Run".
+
+The script finds the game in your Steam libraries (also on other drives). Otherwise pass the
+game folder: `mod\build-windows.cmd "D:\SteamLibrary\steamapps\common\Vampire Survivors"`.
+Before building it checks that BepInEx is set up (including the common mistake of extracting it
+into a subfolder) and that the game is closed, and says what is missing. If the .NET SDK or
+Node.js are not installed, it downloads them into `%LOCALAPPDATA%\vs-cheatsheet-build` (the .NET
+SDK with Microsoft's install script, Node.js from nodejs.org, checked against its published
+checksum); nothing is installed system-wide, delete that folder to remove it. At the end it
+checks that the plugin arrived in the game; the release ZIP is in `mod\release\`.
+
+By hand, with the .NET SDK and Node.js installed:
 
 ```bash
 dotnet build mod/VSCheatsheetBridge -c Release -p:GameDir="D:\SteamLibrary\steamapps\common\Vampire Survivors"
 ```
 
 Alternatively set the environment variable `VS_GAME_DIR`. The build copies the DLL straight to
-`BepInEx/plugins/VSCheatsheetBridge/`. While the game is running the DLL is locked, and the build
-only reports a warning. Close the game, build again, start the game.
+`BepInEx/plugins/VSCheatsheetBridge/`, if `BepInEx/plugins` exists. While the
+game is running the DLL is locked, and the build only reports a warning. Close the game, build
+again, start the game.
 
 ### Building on Linux or the Steam Deck
 
