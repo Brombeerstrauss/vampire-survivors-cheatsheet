@@ -1,6 +1,6 @@
 # Übergabe: Vampire Survivors Cheatsheet
 
-Stand: 24.11.2026. Für die Weiterarbeit mit einer anderen KI (z. B. in Mammouth AI) oder von Hand.
+Stand: 05.12.2026. Für die Weiterarbeit mit einer anderen KI (z. B. in Mammouth AI) oder von Hand.
 Abschnitt 1 ist zum Einfügen als erste Nachricht oder Projektanweisung gedacht, der Rest ist
 Nachschlagewerk. Lade diese Datei bei jeder neuen Unterhaltung mit hoch.
 
@@ -39,11 +39,13 @@ Zwei Teile in einem Repo:
 2. **Mod `VSCheatsheetBridge`** (`mod/`): BepInEx-6-Plugin (IL2CPP) mit einem Overlay im Spiel:
    - fehlende Teile für die nächste Entwicklung jeder Waffe,
    - Noten A+ bis D für die Karten auf dem Level-up-Bildschirm (passend zu Charakter und Build),
-   - Minimap (Prototyp) mit Gegenständen, Truhen, Gegnern und Bossen,
+   - Minimap (Prototyp) mit Gegenständen, Truhen, Portalen, Gegnern, Bossen, Mitspielern im Koop und dem
+     Kartenbild der Stage, Menü auf F7,
    - lokaler Server `http://127.0.0.1:47321` (`/state`, `/events`, `/debug`), über den die App den Run
      übernehmen kann.
 
-Ich spiele meist auf dem **Steam Deck** (Proton). Viele Mod-Funktionen sind dort noch nicht bestätigt.
+Ich spiele meist auf dem **Steam Deck** (SteamOS 3, Proton). Overlay, Minimap und Kartenbild laufen dort;
+was noch nicht ausdrücklich bestätigt ist, steht in Abschnitt 8.
 
 ---
 
@@ -66,8 +68,9 @@ Ich spiele meist auf dem **Steam Deck** (Proton). Viele Mod-Funktionen sind dort
 | `scripts/export-mod-data.mjs` | erzeugt `cheatsheet-data.json` für den Mod aus den App-Daten (eine Datenquelle) |
 | `mod/VSCheatsheetBridge/` | Quellcode des Plugins (siehe Abschnitt 6) |
 | `mod/harness/` | Test ohne Spiel: kompiliert das Plugin gegen Attrappen (siehe Abschnitt 5) |
-| `mod/build-linux.sh` | baut das Plugin auf Linux/Steam Deck und kopiert es ins Spiel |
+| `mod/build-linux.sh` | richtet auf Linux/Steam Deck alles ein (nach Rückfrage BepInEx, Proton-Einstellung, erster Spielstart), baut das Plugin und kopiert es ins Spiel |
 | `mod/build-windows.cmd`, `mod/build-windows.ps1` | dasselbe für Windows (Doppelklick); mit PowerShell 7 unter Linux nur teilweise testbar |
+| `public/mod/`, `public/sitemap.xml` | statische Mod-Seiten (Englisch, Deutsch) und Sitemap für Suchmaschinen |
 | `mod/README.md` | Mod-Doku: Installation, Bauen, Steam Deck, Testen, alle Einstellungen |
 | `README.md` | App-Doku: Funktionen, Daten, Regeln, Quellen, Lizenzen |
 
@@ -107,8 +110,10 @@ und werden nur vom Wiki eingebunden, nie kopiert.
   Minimap bestehen aus normalen Unity-UI-Objekten (Canvas, Image, TextMeshProUGUI), die nur bei Änderungen
   neu aufgebaut bzw. ein paar Mal pro Sekunde verschoben werden.
 - Spiel nur im **Hauptthread** lesen (`BridgeBehaviour.Update`). Der Server bekommt fertige JSON-Strings.
-- Spielobjekte per **Reflection mit Fallback-Namen** lesen (`RunReader.Get`/`GetMember`), keine direkte
-  Referenz auf die Spiel-Assemblies. Il2Cpp-Listen sind keine .NET-Enumerables: `RunReader.Items()`.
+- Spielobjekte per **Reflection mit Fallback-Namen** lesen (`RunReader.Get`/`GetMember`), damit umbenannte
+  Felder nicht den Build oder den Start brechen. Das Projekt referenziert zwar die Interop-Assemblies des
+  Spiels (deshalb braucht der Build die Spieldateien), direkt aufgerufen wird aus dem Spiel aber nur
+  `VampireSurvivors.Graphics.SpriteManager`. Il2Cpp-Listen sind keine .NET-Enumerables: `RunReader.Items()`.
 - Neue gelesene Objekte mit `RunReader.AddDebugEntry` in `/debug` aufnehmen, damit umbenannte Felder
   auffindbar sind; einmalige Log-Zeilen mit Präfix (`[Minimap] …`) für die Fehlersuche.
 - Tasten und Maus über `user32.dll` (`GetAsyncKeyState`, `GetCursorPos`), nicht über Unity Input.
@@ -153,7 +158,9 @@ Im Spiel testen: Log `BepInEx/LogOutput.log`, Einstellungen `BepInEx/config/de.c
 (nur bei geschlossenem Spiel bearbeiten), `curl http://127.0.0.1:47321/state` bzw. `/debug`.
 
 Vorausgesetzt: Vampire Survivors 1.16.x (Unity 6, IL2CPP), BepInEx 6.0.0-be.788
-(`BepInEx-Unity.IL2CPP-win-x64`), auf dem Deck Startoption `WINEDLLOVERRIDES="winhttp=n,b" %command%`.
+(`BepInEx-Unity.IL2CPP-win-x64`, SHA-256 `f4cc496b…784817a`, fest in beiden Skripten), unter Linux/Steam Deck
+die Startoption `WINEDLLOVERRIDES="winhttp=n,b" %command%` oder `winhttp=native,builtin` im Proton-Präfix
+des Spiels (`steamapps/compatdata/1794680/pfx/user.reg`, setzt `build-linux.sh` nach Rückfrage).
 
 ---
 
@@ -168,7 +175,7 @@ Vorausgesetzt: Vampire Survivors 1.16.x (Unity 6, IL2CPP), BepInEx 6.0.0-be.788
 | `EvolutionAdvisor.cs` | Entwicklungen je Waffe, Level-up-Noten, Sprache (de/en/auto) |
 | `UiOverlay.cs` | Overlay-Panel (Titelleiste klappt ein, ziehbar), Level-up-Noten oben |
 | `GameSprites.cs`, `WeaponStats.cs`, `GameText.cs` | Bilder, Waffenwerte und Namen aus den Spieldaten |
-| `MinimapReader.cs` | Punkte für die Minimap (Gegenstände, Truhen, Gegner, Bosse) |
+| `MinimapReader.cs` | Punkte für die Minimap (Gegenstände, Truhen, Portale, Gegner, Bosse, Mitspieler), Gruppen, eigene Figur im Online-Koop |
 | `MinimapOverlay.cs` | Zeichnet Minimap und F7-Menü |
 | `StageMap.cs` | Kartenbild der Stage: lesen, Umrechnung aus der Pausenkarte lernen, speichern |
 | `VSCheatsheetBridge.csproj` | Version (`<Version>0.10.0</Version>`), Build, Daten-Export, Release-ZIP |
@@ -187,7 +194,7 @@ zusätzlich zum aktuellen Build oder zum Charakter passt; diese Karten stehen ob
 (`avoid` in `recommendations.json`): immer D, ganz unten.
 
 **Minimap**
-- Gegenstände wie die Pausenkarte des Spiels: `MapManager.GetAllWorldItems()` (privat, per Reflection;
+- Gegenstände, die im Lauf erscheinen, wie die Pausenkarte des Spiels: `MapManager.GetAllWorldItems()` (privat, per Reflection;
   der MapManager wird mit `Resources.FindObjectsOfTypeAll` gesucht, auch inaktiv), Truhen per
   `FindObjectsOfType(TreasureChest)`. Erfahrungs-Edelsteine (`GEM`) ausgelassen.
 - Zusätzlich alle aktiven `Pickup`-Objekte der Szene (`FindObjectsOfType`, alle 3 s, ohne `GEM`):
@@ -218,8 +225,8 @@ zusätzlich zum aktuellen Build oder zum Charakter passt; diese Karten stehen ob
   (`u = Ax*x + Bx`, `v = Ay*y + By`), mind. eine halbe Bildschirmbreite Abstand je Achse,
   Ausreißer werden verworfen. Gespeichert je Bild in `BepInEx/config/de.cheatsheet.vs.bridge.stagemaps.json`.
   Gezeichnet als `RawImage` mit `uvRect` (nur der Teil, der auf dem Bild liegt). Einstellung `StageMap`,
-  Schalter "Kartenbild" im F7-Menü. **Im Spiel ungetestet**: ob `_Player` wirklich die Markierung auf
-  dem Bild ist und ob das Bild ein `Image` unter dem MapManager ist, zeigen die `[StageMap]`-Logzeilen.
+  Schalter "Kartenbild" im F7-Menü. Im Spiel bestätigt ("klappt so"). Ändert ein Spiel-Update etwas,
+  zeigen die `[StageMap]`-Logzeilen, wo es hängt.
 - Koop: Die anderen Spieler (aus `RunReader.AllCharacters()`, ohne die eigene Figur, ohne tote) erscheinen
   mit ihrem Charakterbild auf einem grünen Quadrat, außerhalb der Reichweite am Rand (`Friends`).
 - Online-Koop: Die Minimap folgt der Figur, die der Kamera am nächsten ist (die eigene), sonst Spieler 1
@@ -231,9 +238,13 @@ zusätzlich zum aktuellen Build oder zum Charakter passt; diese Karten stehen ob
 
 ## 7. Aktueller Stand
 
-- Alles ist auf `main`: App aktuell und live; Mod mit Minimap (Gegner, Ziehen, F8-Reihenfolge,
-  F7-Menü, Kartenbild der Stage, größere Symbole über `IconSize`), Test-Harness in `mod/harness/` und
-  diese Datei. Rückmeldung zum Kartenbild nach dem Test: "klappt so".
+- Alles ist auf `main`, es gibt keine offenen Branches. App aktuell und live. Mod 0.10.0 mit Minimap
+  (Gegner und Bosse, Ziehen, F8-Reihenfolge, F7-Menü, Kartenbild der Stage, Stage-Gegenstände und Portale
+  aus der Szene, Münzen standardmäßig aus, Mitspieler im Koop, Symbolgröße `IconSize`), Build-Skripte für
+  Windows und Linux, die auch BepInEx einrichten, Test-Harness in `mod/harness/`, Mod-Seiten für
+  Suchmaschinen und diese Datei. Rückmeldungen aus dem Spiel: Mod "funktioniert soweit gut", Kartenbild
+  "klappt so".
+- Noch kein Release auf GitHub: Bauen geht nur mit den Skripten (oder `dotnet build`).
 
 **Auffindbarkeit (Suchmaschinen):** statische Mod-Seiten `public/mod/index.html` (Englisch) und
 `public/mod/de/index.html` (Deutsch) mit Beschreibung, `hreflang`, Open Graph und JSON-LD
@@ -246,25 +257,31 @@ Projektpfad, deshalb gibt es keine.
 ## 8. Offene Punkte
 
 1. **Im Spiel noch nicht ausdrücklich bestätigt** (Steam Deck): Ziehen der Karte, Gegner/Bosse,
-   F8-Reihenfolge, F7-Menü per Touch/Trackpad, Online-Koop (folgt die Minimap der eigenen Figur?),
-   Größe der Symbole. Wenn Ziehen oder Klicks nicht gehen: prüfen, ob sich das Overlay ziehen lässt;
-   wenn nicht, kommen Maus-Eingaben unter Proton nicht an.
-2. **Joker**: aus dem Log die Zeilen `[Minimap] … enemies …` und `[Minimap] boss on the stage …` in der
+   F8-Reihenfolge, F7-Menü per Touch/Trackpad, Stage-Gegenstände und Portale aus der Szene, Münzen-Gruppe,
+   Mitspieler und Online-Koop (folgt die Minimap der eigenen Figur?), Größe der Symbole. Wenn Ziehen oder
+   Klicks nicht gehen: prüfen, ob sich das Overlay ziehen lässt; wenn nicht, kommen Maus-Eingaben unter
+   Proton nicht an.
+2. **Build-Skripte auf echten Systemen testen**: `build-windows.cmd` auf Windows (PowerShell 5.1, .NET-Download,
+   BepInEx-Installation, erster Start), `build-linux.sh` mit frischem Spiel (BepInEx-Installation,
+   `winhttp` im Proton-Präfix statt Startoption, erster Start).
+3. **Joker**: aus dem Log die Zeilen `[Minimap] … enemies …` und `[Minimap] boss on the stage …` in der
    Ante Chamber auswerten; danach ggf. bestimmte Gegnertypen mit Bild statt als Punkt zeigen.
-3. **Leistung** auf dem Deck mit vielen Gegnern prüfen (alle 200 ms per Reflection). Notfalls
+4. **Leistung** auf dem Deck mit vielen Gegnern prüfen (alle 200 ms per Reflection). Notfalls
    `IntervalMs` erhöhen oder Gegner-Getter weiter optimieren.
-4. **Kleinkram-Liste** mit der Log-Zeile `[Minimap] small pickups per the game: …` abgleichen.
-5. **Auffindbarkeit, nur mit deinen Konten möglich:** Repo-Beschreibung und Topics auf GitHub setzen,
+5. **Kleinkram-Liste** mit der Log-Zeile `[Minimap] small pickups per the game: …` abgleichen.
+6. **Auffindbarkeit, nur mit deinen Konten möglich:** Repo-Beschreibung und Topics auf GitHub setzen,
    Google Search Console und Bing Webmaster Tools (Sitemap einreichen), Release `mod-v0.10.0` mit ZIP,
    Seite auf Nexus Mods, Beitrag auf r/VampireSurvivors.
-6. Möglich, aber nicht begonnen: Steuerung des F7-Menüs per Controller (heute nur Klick).
+7. Möglich, aber nicht begonnen: Steuerung des F7-Menüs per Controller (heute nur Klick); Update-Hinweis
+   beim Spielstart (Stufe 1: neue Version auf GitHub melden; setzt Releases voraus).
    Release-Ablauf: `mod/README.md` "Making a release".
 
 ## 9. Unsicherheiten
 
 - Ob Mammouth AI Repositories direkt lesen oder Code ausführen kann, weiß ich nicht. Diese Anleitung geht
   davon aus, dass du Dateien hochlädst und Befehle selbst ausführst.
-- Steam-Deck-Betrieb (Proton, Eingaben, `build-linux.sh`) ist kaum bestätigt.
+- Auf dem Steam Deck laufen Overlay, Minimap und Kartenbild; Eingaben über `user32.dll` (Ziehen, Klicks)
+  und die Build-Skripte sind kaum bestätigt, andere Linux-Systeme nicht ausprobiert.
 - Feldnamen des Spiels stammen aus dekompiliertem Code anderer Mods (VSEvolutionHelperEx, jev_vampire_survivors,
   vampiresurvivors-modding) und können sich mit Spiel-Updates ändern; `/debug` zeigt die echten Namen.
 
@@ -278,3 +295,4 @@ Projektpfad, deshalb gibt es keine.
 | App-Ansicht | die View aus `src/views/`, `src/components/ui.tsx`, `src/i18n/strings.ts`, ggf. `src/data/types.ts` |
 | Spieldaten | die JSON-Datei, das Schema aus `src/data/schema/`, `src/data/types.ts`, Wiki-Quelle |
 | Fehler im Spiel | `BepInEx/LogOutput.log` (Zeilen des Plugins), Ausgabe von `/debug`, betroffene `.cs`-Datei |
+| Installation / Build-Skripte | `mod/build-windows.ps1` bzw. `mod/build-linux.sh`, der Text aus dem Fenster bzw. der Konsole |

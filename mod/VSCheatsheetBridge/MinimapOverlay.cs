@@ -6,11 +6,12 @@ using UnityEngine.UI;
 namespace VSCheatsheetBridge;
 
 // A small map in a corner of the screen: the player in the middle, around it the points of
-// interest from MinimapReader (stage items, relics, chests, ...) with their own sprites from
-// the world, enemies as small red dots and bosses with their own sprite. A faint frame marks
-// the visible screen. Items and bosses beyond the range sit at the edge, smaller and faded, so
-// their direction stays visible. No walls or paths: the game's own pause map doesn't have them
-// either. Can be dragged with the mouse like the overlay (Plugin.PollDrag).
+// interest from MinimapReader (stage items, relics, chests, portals, ...) with their own sprites
+// from the world, enemies as small red dots, bosses with their own sprite and other players in
+// co-op on a green square. A faint frame marks the visible screen. Items, bosses and other
+// players beyond the range sit at the edge, smaller (items also faded), so their direction stays
+// visible. Walls and paths only come with the stage's map image (below). Can be dragged with the
+// mouse like the overlay (Plugin.PollDrag).
 //
 // F7 opens a menu below the map (Plugin.MenuKey); a click on a button (Plugin.ClickMinimapButton):
 //   [Gegner: alle]        [x] Truhen

@@ -34,9 +34,10 @@ internal sealed class MapPoint
     public MapPointStyle Style;
 }
 
-// Reads what the minimap shows, from the same places the game's own pause map uses:
-// - MapManager.GetAllWorldItems(): the pickups lying on the stage (stage items, relics, ...).
-//   MapManager belongs to the pause menu, so it may exist while inactive; Resources finds it.
+// Reads what the minimap shows, partly from the same places the game's own pause map uses:
+// - MapManager.GetAllWorldItems(): the pickups that appeared during the run (dropped items,
+//   relics, ...). MapManager belongs to the pause menu, so it may exist while inactive;
+//   Resources finds it.
 // - TreasureChest objects in the scene (the pause map adds chests separately).
 // - All other pickups lying in the scene (searched every few seconds): the items a stage starts
 //   with and portals are not in GetAllWorldItems (the pause map adds them separately, from a

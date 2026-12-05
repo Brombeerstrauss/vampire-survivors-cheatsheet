@@ -15,7 +15,7 @@ The app is available in **English and German**. It starts in English; you can sw
 - **Weapons and items**: browse everything with description, evolution, origin and matching characters. For weapons also how they work and what triggers them, and which stats boost them, each with the passive item for it. Sorted as in the game or A–Z.
 - **DLC filter**: choose the DLCs you own in the settings. Evolutions across DLC boundaries only appear when all the content involved is enabled.
 - **Reset** the run with one tap, with an undo button.
-- **Mod with in-game overlay** (PC, Steam, optional): the BepInEx plugin in `mod/` shows inside the game what each weapon still needs for its next evolution, grades the choices on the level-up screen from A+ to D for your character and run, shows a minimap with items, chests, portals, enemies, bosses, co-op friends and the stage's map picture (prototype), and can pass the run to the app (settings: "Take the run from the game"). See [`mod/README.md`](mod/README.md).
+- **Mod with in-game overlay** (Steam on Windows, Linux and the Steam Deck, optional): the BepInEx plugin in `mod/` shows inside the game what each weapon still needs for its next evolution, grades the choices on the level-up screen from A+ to D for your character and run, shows a minimap with items, chests, portals, enemies, bosses, co-op friends and the stage's map picture (prototype), and can pass the run to the app (settings: "Take the run from the game"). See [`mod/README.md`](mod/README.md).
 - **Two languages**: English shows the names and descriptions from the game. German shows the official German names where they exist (see "German names").
 - **Version**: the app version, build date and commit are shown in the settings.
 
@@ -137,7 +137,7 @@ Tech: Vite, React, TypeScript, Tailwind CSS, vite-plugin-pwa (service worker for
 
 ## State of the data
 
-As of 14 November 2026. Included are the base game and all eight DLCs released by then: Legacy of the Moonspell, Tides of the Foscari, Emergency Meeting, Operation Guns, Ode to Castlevania, Emerald Diorama, Ante Chamber and Legacy of the Bloodmoon. Together that is 225 characters, 352 weapons, 36 passive items and 165 evolutions.
+As of 14 November 2026; weapon effects, the wiki's character tips and the community tiers as of 18 November 2026. Included are the base game and all eight DLCs released by then: Legacy of the Moonspell, Tides of the Foscari, Emergency Meeting, Operation Guns, Ode to Castlevania, Emerald Diorama, Ante Chamber and Legacy of the Bloodmoon. Together that is 225 characters, 352 weapons, 36 passive items and 165 evolutions.
 
 Every evolution was checked automatically against three pages of the wiki (evolution list, weapon list, item list), and every starting weapon against the character page and the weapon list. Where this was not clear, the entry has `verified: false`:
 

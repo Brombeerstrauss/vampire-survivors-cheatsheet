@@ -4,10 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark" />
-    <title>Vampire Survivors Mod: Entwicklungen im Spiel, Level-up-Noten und Minikarte (BepInEx, Steam Deck)</title>
+    <title>Vampire Survivors Mod: Entwicklungen im Spiel, Level-up-Noten und Minikarte (BepInEx, Windows, Linux, Steam Deck)</title>
     <meta
       name="description"
-      content="Kostenloser Open-Source-Mod für Vampire Survivors (BepInEx 6 IL2CPP): Overlay im Spiel mit dem, was jede Waffe zur Entwicklung braucht, Noten A+ bis D für die Level-up-Auswahl und eine Minikarte mit Gegenständen, Truhen, Gegnern, Bossen und Stagekarte. Für Windows und Steam Deck, Deutsch und Englisch."
+      content="Kostenloser Open-Source-Mod für Vampire Survivors (BepInEx 6 IL2CPP): Overlay im Spiel mit dem, was jede Waffe zur Entwicklung braucht, Noten A+ bis D für die Level-up-Auswahl und eine Minikarte mit Gegenständen, Truhen, Portalen, Gegnern, Bossen, Mitspielern und Stagekarte. Für Windows, Linux und Steam Deck, Deutsch und Englisch."
     />
     <link rel="canonical" href="https://brombeerstrauss.github.io/vampire-survivors-cheatsheet/mod/de/" />
     <link rel="alternate" hreflang="en" href="https://brombeerstrauss.github.io/vampire-survivors-cheatsheet/mod/" />
@@ -19,7 +19,7 @@
     <meta property="og:title" content="Vampire Survivors Mod: Entwicklungen, Level-up-Noten, Minikarte" />
     <meta
       property="og:description"
-      content="Kostenloser BepInEx-Mod für Vampire Survivors: sieh im Spiel, was jede Waffe zur Entwicklung braucht, Noten A+ bis D für die Level-up-Auswahl und eine Minikarte. Windows und Steam Deck."
+      content="Kostenloser BepInEx-Mod für Vampire Survivors: sieh im Spiel, was jede Waffe zur Entwicklung braucht, Noten A+ bis D für die Level-up-Auswahl und eine Minikarte. Windows, Linux und Steam Deck."
     />
     <meta property="og:url" content="https://brombeerstrauss.github.io/vampire-survivors-cheatsheet/mod/de/" />
     <meta property="og:image" content="https://brombeerstrauss.github.io/vampire-survivors-cheatsheet/pwa-512x512.png" />
@@ -69,7 +69,8 @@
         <strong>VS Cheatsheet Bridge</strong> ist ein kostenloser Open-Source-Mod für <strong>Vampire Survivors</strong>
         auf Steam. Das BepInEx-6-Plugin (IL2CPP) zeigt im Spiel, was jeder Waffe zur Entwicklung noch fehlt, bewertet die
         Waffen und Items auf dem Level-up-Bildschirm passend zu Charakter und Build und blendet eine kleine Minikarte ein.
-        Es läuft unter Windows und auf dem <strong>Steam Deck</strong> (Proton), auf Deutsch und Englisch, auch im Koop.
+        Es läuft unter Windows, unter Linux und auf dem <strong>Steam Deck</strong> (über Proton), auf Deutsch und Englisch,
+        auch im Koop.
       </p>
 
       <h2>Funktionen</h2>
@@ -80,8 +81,8 @@
         <li><strong>Level-up-Noten von A+ bis D</strong>: Jede Karte auf dem Level-up-Bildschirm wird für deinen Charakter
           bewertet, für deine aktuellen Waffen und Items, die Entwicklungen, auf die du hinarbeitest, Community-Tierlisten
           und deine freien Plätze. Entwicklungspartner stehen oben, klare Warnungen aus dem Wiki für deinen Charakter unten.</li>
-        <li><strong>Minikarte</strong>: Stage-Gegenstände, Relikte, Truhen, Kleinkram, Gegner als rote Punkte und Bosse mit
-          eigenem Bild rund um dich. Auf Stages mit Kartenbild (wie im Pausenmenü, z. B. nach dem Einsammeln der Karte der
+        <li><strong>Minikarte</strong>: Stage-Gegenstände, Relikte, Truhen, Portale, Kleinkram, Gegner als rote Punkte, Bosse
+          mit eigenem Bild und im Koop die Mitspieler rund um dich. Münzen sind ausgeblendet, bis du sie einschaltest. Auf Stages mit Kartenbild (wie im Pausenmenü, z. B. nach dem Einsammeln der Karte der
           Stage) zeigt die Minikarte dieses Bild hinter den Symbolen. Mit der Maus verschieben, im Menü (F7) wählen, was sie
           zeigt, Größe und Reichweite ändern.</li>
         <li><strong>Tasten</strong>: F8 schaltet zwischen Overlay und Minikarte, nur Overlay, nur Minikarte und nichts; F9
@@ -95,22 +96,25 @@
 
       <h2>Voraussetzungen</h2>
       <ul>
-        <li>Vampire Survivors 1.16 (Steam, Windows-Version; auf dem Steam Deck über Proton)</li>
+        <li>Vampire Survivors 1.16 (Steam, Windows-Version; unter Linux und auf dem Steam Deck über Proton)</li>
         <li><a href="https://builds.bepinex.dev/projects/bepinex_be">BepInEx 6.0.0-be.788</a>, Paket
-          <code>BepInEx-Unity.IL2CPP-win-x64</code>. Ältere MelonLoader-Anleitungen gelten seit Spielversion 1.16 nicht mehr.</li>
+          <code>BepInEx-Unity.IL2CPP-win-x64</code>: richtet das Installationsskript für dich ein. Ältere
+          MelonLoader-Anleitungen gelten seit Spielversion 1.16 nicht mehr.</li>
       </ul>
 
       <h2>Download und Installation</h2>
       <ol>
-        <li>BepInEx in den Spielordner entpacken (dort, wo <code>VampireSurvivors.exe</code> liegt) und das Spiel einmal
-          starten. Auf dem Steam Deck zusätzlich die Startoption <code>WINEDLLOVERRIDES="winhttp=n,b" %command%</code> setzen.</li>
-        <li>Das Plugin von der <a href="https://github.com/Brombeerstrauss/vampire-survivors-cheatsheet/releases">Release-Seite</a>
-          laden und das ZIP in den Spielordner entpacken, oder mit einem Skript selbst bauen: unter Windows
-          <code>mod\build-windows.cmd</code> doppelklicken (es kann auch BepInEx installieren und das Spiel einmal starten),
-          unter Linux und auf dem Steam Deck <code>bash mod/build-linux.sh</code> ausführen (dasselbe, und es kann Proton
-          BepInEx laden lassen). Beide finden das Spiel und laden herunter, was zum Bauen fehlt.</li>
+        <li>Das Projekt herunterladen (<a href="https://github.com/Brombeerstrauss/vampire-survivors-cheatsheet/archive/refs/heads/main.zip">ZIP</a>) und entpacken. Das Spiel schließen.</li>
+        <li>Das Installationsskript starten: unter Windows <code>mod\build-windows.cmd</code> doppelklicken; unter Linux und
+          auf dem Steam Deck (Desktop-Modus) im entpackten Ordner ein Terminal öffnen und <code>bash mod/build-linux.sh</code>
+          ausführen.</li>
+        <li>Die Fragen mit Enter beantworten. Das Skript findet das Spiel, installiert BepInEx, lässt es unter Linux von
+          Proton laden, startet das Spiel einmal, damit BepInEx es vorbereitet (du schließt es, wenn es fragt), lädt, was
+          zum Bauen fehlt, und installiert das Plugin.</li>
         <li>Einen Run starten: Overlay und Minikarte erscheinen.</li>
       </ol>
+      <p>Einen fertigen Download auf der <a href="https://github.com/Brombeerstrauss/vampire-survivors-cheatsheet/releases">Release-Seite</a>
+        gibt es noch nicht; sobald es ihn gibt, reicht es, dieses ZIP in den Spielordner zu entpacken.</p>
       <p>Ausführliche Anleitung, alle Einstellungen und Hilfe bei Problemen (Englisch):
         <a href="https://github.com/Brombeerstrauss/vampire-survivors-cheatsheet/blob/main/mod/README.md">Mod-Dokumentation auf GitHub</a>.
         Quellcode: <a href="https://github.com/Brombeerstrauss/vampire-survivors-cheatsheet">GitHub-Repository</a> (MIT-Lizenz).</p>
