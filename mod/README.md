@@ -132,6 +132,8 @@ been confirmed in the game. This applies above all to the level-up screen (`Leve
 
 ## Installing BepInEx
 
+On Windows, `mod\build-windows.cmd` does this for you (see "Building on Windows"). By hand:
+
 1. Extract the ZIP into the game folder (where `VampireSurvivors.exe` is).
 2. Start the game once. The first start takes a few minutes because BepInEx generates the
    interop files in `BepInEx/interop`. Then close the game.
@@ -162,18 +164,22 @@ below. On Windows, use `mod\build-windows.cmd`, see "Building on Windows".
 
 ### Building on Windows
 
-`mod\build-windows.cmd` builds the plugin and copies it into the game. Nothing to install by hand.
+`mod\build-windows.cmd` sets everything up, builds the plugin and copies it into the game.
+Nothing to install by hand.
 
-1. Set up BepInEx first, see "Installing BepInEx" (extracted into the game folder, game started
-   once).
-2. Download the project from GitHub (Code → Download ZIP) and extract it.
-3. Close the game, open the extracted folder and double-click `mod\build-windows.cmd`. If Windows
+1. Download the project from GitHub (Code → Download ZIP) and extract it.
+2. Close the game, open the extracted folder and double-click `mod\build-windows.cmd`. If Windows
    warns about a file from the internet, choose "Run anyway" / "Run".
+3. Answer its questions with Enter (yes). When it asks, close the game.
 
 The script finds the game in your Steam libraries (also on other drives). Otherwise pass the
 game folder: `mod\build-windows.cmd "D:\SteamLibrary\steamapps\common\Vampire Survivors"`.
-Before building it checks that BepInEx is set up (including the common mistake of extracting it
-into a subfolder) and that the game is closed, and says what is missing. If the .NET SDK or
+If BepInEx is missing (or was extracted into a subfolder, or `winhttp.dll` is missing), it
+offers to install BepInEx 6.0.0-be.788 from builds.bepinex.dev, checked against a fixed
+checksum; files already there are replaced, except `doorstop_config.ini`, and plugins and
+settings stay. If the game has not been started with BepInEx yet, it offers to start it once
+through Steam, waits until BepInEx has prepared it (a few minutes) and asks you to close it; it
+never closes the game itself. If the .NET SDK or
 Node.js are not installed, it downloads them into `%LOCALAPPDATA%\vs-cheatsheet-build` (the .NET
 SDK with Microsoft's install script, Node.js from nodejs.org, checked against its published
 checksum); nothing is installed system-wide, delete that folder to remove it. At the end it
