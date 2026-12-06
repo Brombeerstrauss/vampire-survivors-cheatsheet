@@ -58,6 +58,10 @@ about a new version, without anything being downloaded by itself:
 - In the game, only if you switch on `CheckForUpdates`: once per game start the mod asks GitHub for
   the latest version number and shows "New version … on GitHub" below the overlay's title bar. Off
   by default, because that request shows GitHub your IP address and when you play.
+
+The app's notice works with every version of the mod, because the mod has always reported its
+version to the app. The scripts' warning and the in-game check came with version 0.11.0: if your
+mod is older, update once by hand as described above.
 **Remove the plugin:** delete the folder `BepInEx/plugins/VSCheatsheetBridge/` in the game
 folder. **Remove BepInEx too:** also delete `BepInEx/`, `dotnet/`, `winhttp.dll`,
 `doorstop_config.ini`, `.doorstop_version` and `changelog.txt`.
