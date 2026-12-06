@@ -71,6 +71,7 @@ internal static class MinimapReader
     private static double _retryAt;
     private static bool _loggedItems, _loggedEnemies;
     private static int _loggedOwn;
+    private static bool _loggedOnMe;
     private static readonly HashSet<string> LoggedBosses = new();
     // Small pickups (setting Minimap.Minor): the game's own list (MapManager._minorItemTypes,
     // read once it is filled) and these, in case the game's list is missing or shorter.
@@ -147,6 +148,7 @@ internal static class MinimapReader
         _retryAt = 0;
         _loggedItems = _loggedEnemies = false;
         _loggedOwn = 0;
+        _loggedOnMe = false;
         _loggedSources = false;
         _runSeenAt = -1;
         _scanAt = 0;
@@ -223,12 +225,16 @@ internal static class MinimapReader
     }
 
     // The other players in co-op (local and online), drawn last so they are on top. Players who
-    // are dead are left out.
+    // are dead are left out, and so is a character exactly where you are: in a solo run the game
+    // listed a second character on your own position (seen on the Steam Deck, cause unknown; the
+    // log names it once), and a co-op partner on your spot is under your own marker anyway.
+    private const float OnMe = 0.5f; // world units
     private static void AddFriends(List<MapPoint> points, Component own)
     {
         List<object> all = RunReader.AllCharacters();
         if (all.Count < 2) return;
         object ownKey = own != null ? Key(own) : null;
+        Vector3 me = own != null ? own.transform.position : default;
         for (int i = 0; i < all.Count; i++)
         {
             try
@@ -236,6 +242,16 @@ internal static class MinimapReader
                 if (all[i] is not Component c || c == null || Equals(Key(c), ownKey)) continue;
                 if (Member(c, "IsDead") is bool dead && dead) continue;
                 Vector3 pos = c.transform.position;
+                if (own != null && Distance(new Vector2(me.x, me.y), pos) < OnMe)
+                {
+                    if (!_loggedOnMe)
+                    {
+                        _loggedOnMe = true;
+                        Plugin.Logger.LogInfo($"[Minimap] player {i + 1} of {all.Count} ({c.GetType().Name}, '{c.gameObject?.name}') " +
+                            "is on your own position: not shown as a friend");
+                    }
+                    continue;
+                }
                 points.Add(new MapPoint { Position = new Vector2(pos.x, pos.y), Sprite = SpriteOf(c), Kind = $"P{i + 1}", Style = MapPointStyle.Friend });
             }
             catch (Exception ex)

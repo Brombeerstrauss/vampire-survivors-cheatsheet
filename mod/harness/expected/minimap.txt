@@ -32,6 +32,7 @@ Range from 4, +4 then -7: 6 8 12 12 8 6 4 3 2 2 2; from 5: -4 +6
 [Info] [StageMap] map image TestStageMap@512x256, 0 samples so far; map fields: _mapRatioX=-, _mapRatioY=-, _mapSpriteWidth=-, _mapSpriteHeight=-, _width=-, _height=-, _zoom=-
 [Warning] [stagemap:image] InvalidOperationException: no image in the pause map shows the map image TestStageMap (yet)
 stage map status: learning
+[Info] [Minimap] player 5 of 5 (CharacterController, '') is on your own position: not shown as a friend
 co-op: centre 10,5; friends P2 at 90,5, P4 at 12,9
 friends off: 0
 F8 cycle: OM -> -- -> O- -> -M -> OM
