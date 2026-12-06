@@ -30,6 +30,8 @@ BEPINEX_NAME=BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.788+5b766a3.zip
 BEPINEX_URL=https://builds.bepinex.dev/projects/bepinex_be/788/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.788%2B5b766a3.zip
 BEPINEX_SHA256=f4cc496bd098a0df4164b81e3737297707f13a47c2478dba2f60eefab784817a
 LAUNCH_OPTION='WINEDLLOVERRIDES="winhttp=n,b" %command%'
+VERSION_URL=https://raw.githubusercontent.com/Brombeerstrauss/vampire-survivors-cheatsheet/main/mod/VSCheatsheetBridge/VSCheatsheetBridge.csproj
+ZIP_URL=https://github.com/Brombeerstrauss/vampire-survivors-cheatsheet/archive/refs/heads/main.zip
 TOOLS=${XDG_CACHE_HOME:-$HOME/.cache}/vs-cheatsheet-build
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 PROJECT=$REPO/mod/VSCheatsheetBridge
@@ -92,6 +94,33 @@ find_game() {
 }
 
 game_running() { pgrep -f 'VampireSurvivors\.exe' >/dev/null 2>&1; }
+
+# A yes/no question where Enter means no. Without a terminal: no.
+confirm_no() { # question
+  local answer
+  [ -t 0 ] || return 1
+  printf '\n%s [y/N] ' "$1"
+  read -r answer || return 1
+  case ${answer,,} in
+    y | yes | j | ja) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+# Is there a newer version on GitHub than the one in this folder? Then say so, with the link:
+# downloading it is up to you. Offline or without an answer, nothing happens.
+check_newer_version() {
+  local here latest
+  here=$(project_version)
+  latest=$(curl --fail --silent --location --proto '=https' --max-time 15 "$VERSION_URL" 2>/dev/null \
+    | sed -n 's:.*<Version>[[:space:]]*\([0-9][0-9.]*\)[[:space:]]*</Version>.*:\1:p' | head -n 1) || true
+  [ -n "$here" ] && [ -n "$latest" ] && [ "$latest" != "$here" ] || return 0
+  [ "$(printf '%s\n%s\n' "$here" "$latest" | sort -V | tail -n 1)" = "$latest" ] || return 0
+  say "A newer version is on GitHub: $latest (this folder has $here)."
+  printf '    Download the project again and run its script: %s\n' "$ZIP_URL"
+  confirm_no "Install the older version $here anyway?" \
+    || fail "Stopped, so you can install version $latest first." "Download: $ZIP_URL"
+}
 
 # What the game folder still needs: NoExe, Nested (BepInEx extracted into a subfolder),
 # NoBepInEx, NoWinhttp, NotPrepared (game not started with BepInEx yet) or Ready.
@@ -401,6 +430,7 @@ main() {
     "On Windows, build as described in mod/README.md."
   [ -f "$PROJECT/VSCheatsheetBridge.csproj" ] || fail "The mod's project is not next to this script." \
     "Run it from the extracted project folder: bash mod/build-linux.sh"
+  check_newer_version
 
   local game=${1:-${VS_GAME_DIR:-}}
   say "Looking for Vampire Survivors ..."

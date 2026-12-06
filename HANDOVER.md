@@ -88,6 +88,9 @@ und werden nur vom Wiki eingebunden, nie kopiert.
 - Änderungen am **Mod** gehen auf einen Branch und per **Pull Request**. Gemergt wird erst, wenn ich es
   sage (meist nach meinem Test im Spiel).
 - Nach dem Merge löscht GitHub den Branch automatisch.
+- **Versionsnummer:** Bei jeder Mod-Änderung `<Version>` in `mod/VSCheatsheetBridge/VSCheatsheetBridge.csproj`
+  erhöhen (0.11.0 → 0.12.0 für Neues, 0.11.1 für Korrekturen). Der Update-Hinweis im Spiel und in den
+  Skripten vergleicht genau diese Nummer mit der auf `main`; ohne neue Nummer erfährt niemand vom Update.
 - Commit-Messages: Englisch, erste Zeile kurz ("Minimap: drag with the mouse, show enemies and bosses"),
   darunter ein kurzer Absatz, was und warum.
 
@@ -150,6 +153,7 @@ dotnet run -- minimap
 node ../../scripts/export-mod-data.mjs cheatsheet-data.json   # einmal und nach Datenänderungen
 dotnet run -- grading
 dotnet run -- stagemap
+dotnet run -- update        # mit "update live" auch die Abfrage bei GitHub
 
 # Wiki-Import (Python, braucht Netz zum Wiki)
 bash tools/wiki-import/run.sh
@@ -179,7 +183,8 @@ des Spiels (`steamapps/compatdata/1794680/pfx/user.reg`, setzt `build-linux.sh` 
 | `MinimapReader.cs` | Punkte für die Minimap (Gegenstände, Truhen, Portale, Gegner, Bosse, Mitspieler), Gruppen, eigene Figur im Online-Koop |
 | `MinimapOverlay.cs` | Zeichnet Minimap und F7-Menü |
 | `StageMap.cs` | Kartenbild der Stage: lesen, Umrechnung aus der Pausenkarte lernen, speichern |
-| `VSCheatsheetBridge.csproj` | Version (`<Version>0.10.0</Version>`), Build, Daten-Export, Release-ZIP |
+| `UpdateCheck.cs` | fragt einmal pro Spielstart im Hintergrund die `<Version>` der Projektdatei auf `main` ab (raw.githubusercontent.com); ist sie neuer, zeigt das Overlay einen Hinweis. Lädt nichts herunter. Einstellung `CheckForUpdates` |
+| `VSCheatsheetBridge.csproj` | Version (`<Version>0.11.0</Version>`), Build, Daten-Export, Release-ZIP |
 
 **Level-up-Noten** (`EvolutionAdvisor.GradeOffers`): Punkte je Karte aus
 - Entwicklung (3 bzw. 2) und Partner für eine Entwicklung (2 vorhanden, 1 geplant),
@@ -239,10 +244,11 @@ zusätzlich zum aktuellen Build oder zum Charakter passt; diese Karten stehen ob
 
 ## 7. Aktueller Stand
 
-- Alles ist auf `main`, es gibt keine offenen Branches. App aktuell und live. Mod 0.10.0 mit Minimap
+- Alles ist auf `main`, es gibt keine offenen Branches. App aktuell und live. Mod 0.11.0 mit Minimap
   (Gegner und Bosse, Ziehen, F8-Reihenfolge, F7-Menü, Kartenbild der Stage, Stage-Gegenstände und Portale
-  aus der Szene, Münzen standardmäßig aus, Mitspieler im Koop, Symbolgröße `IconSize`), Build-Skripte für
-  Windows und Linux, die auch BepInEx einrichten, Test-Harness in `mod/harness/`, Mod-Seiten für
+  aus der Szene, Münzen standardmäßig aus, Mitspieler im Koop, Symbolgröße `IconSize`), Update-Hinweis im Overlay
+  und in den Skripten (lädt nichts herunter), Build-Skripte für Windows und Linux, die auch BepInEx
+  einrichten, Test-Harness in `mod/harness/`, Mod-Seiten für
   Suchmaschinen und diese Datei. Rückmeldungen aus dem Spiel: Mod "funktioniert soweit gut", Kartenbild
   "klappt so".
 - Noch kein Release auf GitHub: Bauen geht nur mit den Skripten (oder `dotnet build`).

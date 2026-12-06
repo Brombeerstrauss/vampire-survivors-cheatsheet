@@ -16,6 +16,7 @@ namespace VSCheatsheetBridge;
 //
 // Layout:
 //   [-] Evolutions                     ::     <- title bar: click collapses/expands, drag moves
+//   New version 0.11.0 on GitHub              <- only if UpdateCheck found one (also collapsed)
 //   Level-up choices, best first              <- only while the level-up screen is open
 //   [A+] [image] Hollow Heart  for Bloody Tear · recommended
 //   [D] [image] Garlic
@@ -237,6 +238,11 @@ internal sealed class UiOverlay
         string toggle = collapsed ? "[+]" : "[-]";
         string title = Plugin.Advisor.Text("Entwicklungen", "Evolutions");
         string summary = collapsed && ready > 0 ? Plugin.Advisor.Text($"{ready} bereit", $"{ready} ready") : null;
+        // A newer version on GitHub (UpdateCheck): one line below the title bar, also collapsed.
+        string update = UpdateCheck.NewerVersion is string newer
+            ? Plugin.Advisor.Text($"Neue Version {newer} auf GitHub", $"New version {newer} on GitHub")
+            : null;
+        float updateW = Measure(update, small, false);
         const string grip = "::";
         float toggleW = Measure(toggle, small, true);
         float titleW = Measure(title, small, false);
@@ -255,13 +261,13 @@ internal sealed class UiOverlay
         float inner;
         if (collapsed)
         {
-            inner = headerInner;
+            inner = Mathf.Max(headerInner, updateW);
         }
         else
         {
             float baseInner = sw * Plugin.OverlayWidth.Value - 2 * pad;
             float maxInner = Mathf.Max(baseInner, sw * MaxAutoWidth - 2 * pad);
-            float needed = headerInner;
+            float needed = Mathf.Max(headerInner, updateW);
             foreach (PlayerPanel panel in panels)
             {
                 if (panel.Title != null) needed = Mathf.Max(needed, NameWidth(panel.Title));
@@ -285,6 +291,12 @@ internal sealed class UiOverlay
         Text(width - pad - gripW - 4f, 0f, gripW + 4f, headerH, grip, small, Grey, TextAlignmentOptions.MidlineRight, bold: true);
 
         float x = pad, y = headerH;
+        if (update != null)
+        {
+            float updateH = Mathf.Round(small * 1.6f);
+            Text(pad, y, inner, updateH, update, small, Gold, TextAlignmentOptions.MidlineLeft);
+            y += updateH;
+        }
         if (!collapsed)
         {
             y += pad;
