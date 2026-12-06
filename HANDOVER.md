@@ -201,7 +201,7 @@ des Spiels (`steamapps/compatdata/1794680/pfx/user.reg`, setzt `build-linux.sh` 
 | `TapHold.cs` | unterscheidet Tippen und Halten auf einer Taste (F7-Menü ohne Maus) |
 | `NullableAttributes.cs` | eigene `NullableAttribute`/`NullableContextAttribute`: ohne sie bricht der Build unter Windows mit CS0656 ab, weil eine Interop-DLL eine unvollständige Fassung mitbringt (PR #19). Nicht löschen |
 | `UpdateCheck.cs` | nur mit `CheckForUpdates = true` (Standard aus, wegen der IP bei GitHub): fragt einmal pro Spielstart im Hintergrund die `<Version>` der Projektdatei auf `main` ab (raw.githubusercontent.com); ist sie neuer, zeigt das Overlay einen Hinweis. Lädt nichts herunter. Ohne diese Abfrage melden die Skripte einen älteren Ordner, und die App vergleicht die Version des verbundenen Mods (`plugin` in `/state`) mit `__MOD_VERSION__` aus ihrem Build (`src/components/ModUpdateNotice.tsx`) |
-| `VSCheatsheetBridge.csproj` | Version (`<Version>0.14.0</Version>`), Build, Daten-Export, Release-ZIP |
+| `VSCheatsheetBridge.csproj` | Version (`<Version>0.14.1</Version>`), Build, Daten-Export, Release-ZIP |
 
 **Level-up-Noten** (`EvolutionAdvisor.GradeOffers`): Punkte je Karte aus
 - Entwicklung (3 bzw. 2) und Partner für eine Entwicklung (2 vorhanden, 1 geplant),
@@ -261,6 +261,10 @@ steht eine empfohlene Karte vor einer nicht empfohlenen (Kern vor gut vor option
   zeigen die `[StageMap]`-Logzeilen, wo es hängt.
 - Koop: Die anderen Spieler (aus `RunReader.AllCharacters()`, ohne die eigene Figur, ohne tote) erscheinen
   mit ihrem Charakterbild auf einem grünen Quadrat, außerhalb der Reichweite am Rand (`Friends`).
+  Eine Figur auf der eigenen Position (unter 0,5 Welteinheiten) zählt nicht: Im Einzelspiel hatte das
+  Spiel eine zweite Figur genau dort, die Minimap zeigte ein grünes Quadrat um die eigene Figur (0.14.1).
+  Woher sie kommt, ist unklar; die Logzeile `[Minimap] player N of M (Typ, 'Name') is on your own position`
+  nennt sie einmal je Run.
 - Online-Koop: Die Minimap folgt der Figur, die der Kamera am nächsten ist (die eigene), sonst Spieler 1
   (`MinimapReader.OwnCharacter`, `GameManager.IsOnlineMultiplayer`). Im Spiel ungetestet.
 - Joker (Ante Chamber) sind laut Wiki Gegner (z. B. Spectral Joker, ID `LEM_SPECTRAL`); ob sie als Boss
@@ -274,7 +278,7 @@ steht eine empfohlene Karte vor einer nicht empfohlenen (Kern vor gut vor option
 - Spieldaten am 6. Dezember 2026 erneut mit dem Wiki abgeglichen (`tools/wiki-import/run.sh`): keine
   Änderungen. Der Import braucht `vampire.survivors.wiki`, `docs.google.com` und
   `doc-0c-58-sheets.googleusercontent.com` (deutsche Namensliste von poncle).
-- Mod **0.14.0**: Level-up-Noten berücksichtigen freie Slots stärker (PR #20 von JonasArtmeier: Waffen-Slots
+- Mod **0.14.1**: kein grünes Quadrat mehr um die eigene Figur auf der Minimap. 0.14.0: Level-up-Noten berücksichtigen freie Slots stärker (PR #20 von JonasArtmeier: Waffen-Slots
   für Union-Partner freihalten, entwickelte Partner zählen als ihre Basiswaffe, letzter Slot nur für Lohnendes, Upgrade-Bonus gestaffelt; im Spiel noch
   ungetestet). 0.13.1: Windows-Build repariert (PR #19 von JonasArtmeier: CS0656, Überwachter Ordnerzugriff;
   von ihm auf Windows 11 getestet). 0.13.0: Level-up-Noten gewichten Empfehlungen stärker; Minimap (Gegner und Bosse, Ziehen, F8-Reihenfolge, F7-Menü, Kartenbild der Stage,
@@ -315,21 +319,24 @@ Projektpfad, deshalb gibt es keine.
    PR #19, auch mit Überwachtem Ordnerzugriff); offen sind dort BepInEx-Installation und erster Start bei einem
    frischen Spiel, `build-linux.sh` mit frischem Spiel (BepInEx-Installation,
    `winhttp` im Proton-Präfix statt Startoption, erster Start).
-3. **Joker**: aus dem Log die Zeilen `[Minimap] … enemies …` und `[Minimap] boss on the stage …` in der
+3. **Zweite Figur auf der eigenen Position**: Logzeile `[Minimap] player N of M … is on your own position`
+   auswerten (welcher Typ, welches Objekt, welcher Charakter/welche Stage). Zeigt das Overlay dabei im
+   Einzelspiel "P1"/"P2", liest auch `RunReader` die Figur doppelt.
+4. **Joker**: aus dem Log die Zeilen `[Minimap] … enemies …` und `[Minimap] boss on the stage …` in der
    Ante Chamber auswerten; danach ggf. bestimmte Gegnertypen mit Bild statt als Punkt zeigen.
-4. **Leistung** auf dem Deck mit vielen Gegnern prüfen (alle 200 ms per Reflection). Notfalls
+5. **Leistung** auf dem Deck mit vielen Gegnern prüfen (alle 200 ms per Reflection). Notfalls
    `IntervalMs` erhöhen oder Gegner-Getter weiter optimieren.
-5. **Kleinkram-Liste** mit der Log-Zeile `[Minimap] small pickups per the game: …` abgleichen.
-6. **Auffindbarkeit, nur mit deinen Konten möglich:**
+6. **Kleinkram-Liste** mit der Log-Zeile `[Minimap] small pickups per the game: …` abgleichen.
+7. **Auffindbarkeit, nur mit deinen Konten möglich:**
    - GitHub "About": Topics setzen (`vampire-survivors`, `vampire-survivors-mod`, `bepinex`, `bepinex-plugin`,
      `il2cpp`, `unity`, `steam-deck`, `linux`, `game-mod`, `overlay`, `minimap`, `cheatsheet`,
      `evolution-chart`, `pwa`), in der Beschreibung "Windows and Steam Deck" -> "Windows, Linux, Steam Deck".
    - Google Search Console (Property "URL-Präfix" `https://brombeerstrauss.github.io/vampire-survivors-cheatsheet/`,
      Bestätigung per HTML-Tag: der `content`-Wert kommt als `<meta name="google-site-verification">` in
      `index.html`), dann `sitemap.xml` einreichen; Bing Webmaster Tools per Import aus der Search Console.
-   - Release `mod-v0.14.0` mit ZIP (Ablauf: `mod/README.md` "Making a release"), Seite auf Nexus Mods,
+   - Release `mod-v0.14.1` mit ZIP (Ablauf: `mod/README.md` "Making a release"), Seite auf Nexus Mods,
      Beitrag auf r/VampireSurvivors.
-7. Möglich, aber nicht begonnen: weitere statische Seiten (z. B. je Waffe), Spieldaten regelmäßig mit dem
+8. Möglich, aber nicht begonnen: weitere statische Seiten (z. B. je Waffe), Spieldaten regelmäßig mit dem
    Wiki abgleichen (`tools/wiki-import/run.sh`, danach `git diff`).
 
 ## 9. Unsicherheiten
