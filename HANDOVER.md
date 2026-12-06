@@ -1,6 +1,6 @@
 # Übergabe: Vampire Survivors Cheatsheet
 
-Stand: 05.12.2026. Für die Weiterarbeit mit einer anderen KI (z. B. in Mammouth AI) oder von Hand.
+Stand: 06.12.2026. Für die Weiterarbeit mit einer anderen KI (z. B. in Mammouth AI) oder von Hand.
 Abschnitt 1 ist zum Einfügen als erste Nachricht oder Projektanweisung gedacht, der Rest ist
 Nachschlagewerk. Lade diese Datei bei jeder neuen Unterhaltung mit hoch.
 
@@ -35,14 +35,18 @@ Zwei Teile in einem Repo:
 1. **Web-App (PWA)**: inoffizieller Begleiter für Vampire Survivors, Deutsch und Englisch. Charaktere,
    Waffen, Items, Entwicklungen, Run-Tracker, Empfehlungen, DLC-Filter, sortierbar ("wie im Spiel" oder A–Z).
    Live: https://brombeerstrauss.github.io/vampire-survivors-cheatsheet/ (wird bei jedem Push auf `main`
-   automatisch über GitHub Actions gebaut und veröffentlicht, `.github/workflows/deploy.yml`).
+   automatisch über GitHub Actions gebaut und veröffentlicht, `.github/workflows/deploy.yml`). Dazu statische
+   Seiten für Suchmaschinen: Entwicklungstabelle (`/evolutions/`, `/evolutions/de/`) und Mod-Seiten (`/mod/`,
+   `/mod/de/`). Ist der Mod verbunden und älter als die Version, die die App kennt, zeigt sie einen Update-Hinweis.
 2. **Mod `VSCheatsheetBridge`** (`mod/`): BepInEx-6-Plugin (IL2CPP) mit einem Overlay im Spiel:
    - fehlende Teile für die nächste Entwicklung jeder Waffe,
    - Noten A+ bis D für die Karten auf dem Level-up-Bildschirm (passend zu Charakter und Build),
    - Minimap (Prototyp) mit Gegenständen, Truhen, Portalen, Gegnern, Bossen, Mitspielern im Koop und dem
      Kartenbild der Stage, Menü auf F7,
    - lokaler Server `http://127.0.0.1:47321` (`/state`, `/events`, `/debug`), über den die App den Run
-     übernehmen kann.
+     übernehmen kann,
+   - optional (Standard aus) ein Update-Hinweis im Overlay; die Installationsskripte warnen vor einem
+     veralteten Ordner. Heruntergeladen wird nie automatisch.
 
 Ich spiele meist auf dem **Steam Deck** (SteamOS 3, Proton). Overlay, Minimap und Kartenbild laufen dort;
 was noch nicht ausdrücklich bestätigt ist, steht in Abschnitt 8.
@@ -63,7 +67,7 @@ was noch nicht ausdrücklich bestätigt ist, steht in Abschnitt 8.
 | `src/state/` | Einstellungen (`localStorage`), Navigation, Mod-Verbindung |
 | `src/i18n/` | UI-Texte de/en, Namensanzeige, Sortierung (`names.ts`) |
 | `src/views/` | Ansichten: Characters, Run, Library (Waffen/Items), Settings |
-| `src/components/` | UI-Bausteine (`ui.tsx`: Card, Pill, SortToggle, …) |
+| `src/components/` | UI-Bausteine (`ui.tsx`: Card, Pill, SortToggle, …; `ModUpdateNotice.tsx`: Hinweis auf eine neuere Mod-Version) |
 | `tools/wiki-import/` | Python-Werkzeuge, die die Daten aus dem Wiki erzeugt haben (`run.sh`, `weapon_effects.py`, `wiki_tips.py`, Texte in `texts/`) |
 | `scripts/export-mod-data.mjs` | erzeugt `cheatsheet-data.json` für den Mod aus den App-Daten (eine Datenquelle) |
 | `mod/VSCheatsheetBridge/` | Quellcode des Plugins (siehe Abschnitt 6) |
@@ -88,6 +92,10 @@ und werden nur vom Wiki eingebunden, nie kopiert.
 - Änderungen am **Mod** gehen auf einen Branch und per **Pull Request**. Gemergt wird erst, wenn ich es
   sage (meist nach meinem Test im Spiel).
 - Nach dem Merge löscht GitHub den Branch automatisch.
+- Mergen: über den grünen Knopf in der PR auf GitHub. (Claude-Sitzungen mergen lokal mit `git merge --no-ff`
+  und pushen `main`; GitHub erkennt die PR dann als gemergt.)
+- Die E-Mail-Adressen in der Commit-Historie (posteo-Adresse, Firmenadresse aus PR #1) sind laut Besitzer in
+  Ordnung: Historie nicht umschreiben.
 - **Versionsnummer:** Bei jeder Mod-Änderung `<Version>` in `mod/VSCheatsheetBridge/VSCheatsheetBridge.csproj`
   erhöhen (0.11.0 → 0.12.0 für Neues, 0.11.1 für Korrekturen). Der Update-Hinweis im Spiel und in den
   Skripten vergleicht genau diese Nummer mit der auf `main`; ohne neue Nummer erfährt niemand vom Update.
@@ -97,7 +105,7 @@ und werden nur vom Wiki eingebunden, nie kopiert.
 **Vor jedem Commit**
 - App: `npm test` (Logik + alle JSON-Dateien gegen Schema und Verweise), `npm run build` (inkl. TypeScript),
   `npm run lint`.
-- Mod: `dotnet run -- minimap`, `grading` und `stagemap` in `mod/harness/` (Abschnitt 5). Der echte
+- Mod: `dotnet run -- minimap`, `grading`, `stagemap` und `update` in `mod/harness/` (Abschnitt 5). Der echte
   Build braucht die Spieldateien und läuft nur bei mir.
 
 **Daten**
@@ -244,14 +252,15 @@ zusätzlich zum aktuellen Build oder zum Charakter passt; diese Karten stehen ob
 
 ## 7. Aktueller Stand
 
-- Alles ist auf `main`, es gibt keine offenen Branches. App aktuell und live. Mod 0.11.0 mit Minimap
-  (Gegner und Bosse, Ziehen, F8-Reihenfolge, F7-Menü, Kartenbild der Stage, Stage-Gegenstände und Portale
-  aus der Szene, Münzen standardmäßig aus, Mitspieler im Koop, Symbolgröße `IconSize`), Update-Hinweis in den Skripten,
-  in der App (verbundener Mod älter als die App kennt) und optional im Overlay (lädt nichts herunter), Build-Skripte für Windows und Linux, die auch BepInEx
-  einrichten, Test-Harness in `mod/harness/`, Mod-Seiten für
-  Suchmaschinen und diese Datei. Rückmeldungen aus dem Spiel: Mod "funktioniert soweit gut", Kartenbild
-  "klappt so".
-- Noch kein Release auf GitHub: Bauen geht nur mit den Skripten (oder `dotnet build`).
+- Alles ist auf `main`, es gibt keine offenen Branches oder PRs (zuletzt PR #16). App aktuell und live.
+- Mod **0.11.0**: Minimap (Gegner und Bosse, Ziehen, F8-Reihenfolge, F7-Menü, Kartenbild der Stage,
+  Stage-Gegenstände und Portale aus der Szene, Münzen standardmäßig aus, Mitspieler im Koop, Symbolgröße
+  `IconSize`); Update-Hinweis in den Skripten, in der App und optional im Overlay; Build-Skripte für Windows
+  und Linux, die auch BepInEx einrichten; Test-Harness in `mod/harness/`.
+- Rückmeldungen aus dem Spiel: Mod "funktioniert soweit gut", Kartenbild "klappt so".
+- Noch kein Release auf GitHub: Installieren geht mit den Skripten (oder `dotnet build`).
+- Anleitung: `mod/README.md` beginnt mit der Installation (Windows, Linux/Steam Deck, welches ZIP wohin,
+  Update, Entfernen).
 
 **Auffindbarkeit (Suchmaschinen):** statische Mod-Seiten `public/mod/index.html` (Englisch) und
 `public/mod/de/index.html` (Deutsch) mit Beschreibung, `hreflang`, Open Graph und JSON-LD
@@ -268,7 +277,8 @@ Projektpfad, deshalb gibt es keine.
 
 1. **Im Spiel noch nicht ausdrücklich bestätigt** (Steam Deck): Ziehen der Karte, Gegner/Bosse,
    F8-Reihenfolge, F7-Menü per Touch/Trackpad, Stage-Gegenstände und Portale aus der Szene, Münzen-Gruppe,
-   Mitspieler und Online-Koop (folgt die Minimap der eigenen Figur?), Größe der Symbole. Wenn Ziehen oder
+   Mitspieler und Online-Koop (folgt die Minimap der eigenen Figur?), Größe der Symbole, die optionale
+   Update-Zeile im Overlay (und ob die Abfrage bei GitHub unter Proton durchkommt). Wenn Ziehen oder
    Klicks nicht gehen: prüfen, ob sich das Overlay ziehen lässt; wenn nicht, kommen Maus-Eingaben unter
    Proton nicht an.
 2. **Build-Skripte auf echten Systemen testen**: `build-windows.cmd` auf Windows (PowerShell 5.1, .NET-Download,
@@ -279,12 +289,16 @@ Projektpfad, deshalb gibt es keine.
 4. **Leistung** auf dem Deck mit vielen Gegnern prüfen (alle 200 ms per Reflection). Notfalls
    `IntervalMs` erhöhen oder Gegner-Getter weiter optimieren.
 5. **Kleinkram-Liste** mit der Log-Zeile `[Minimap] small pickups per the game: …` abgleichen.
-6. **Auffindbarkeit, nur mit deinen Konten möglich:** Repo-Beschreibung und Topics auf GitHub setzen,
-   Google Search Console und Bing Webmaster Tools (Sitemap einreichen), Release `mod-v0.10.0` mit ZIP,
-   Seite auf Nexus Mods, Beitrag auf r/VampireSurvivors.
-7. Möglich, aber nicht begonnen: Steuerung des F7-Menüs per Controller (heute nur Klick); Update-Hinweis
-   beim Spielstart (Stufe 1: neue Version auf GitHub melden; setzt Releases voraus).
-   Release-Ablauf: `mod/README.md` "Making a release".
+6. **Auffindbarkeit, nur mit deinen Konten möglich:**
+   - GitHub "About": Topics setzen (`vampire-survivors`, `vampire-survivors-mod`, `bepinex`, `bepinex-plugin`,
+     `il2cpp`, `unity`, `steam-deck`, `linux`, `game-mod`, `overlay`, `minimap`, `cheatsheet`,
+     `evolution-chart`, `pwa`), in der Beschreibung "Windows and Steam Deck" -> "Windows, Linux, Steam Deck".
+   - Google Search Console (Property "URL-Präfix" `https://brombeerstrauss.github.io/vampire-survivors-cheatsheet/`,
+     Bestätigung per HTML-Tag: der `content`-Wert kommt als `<meta name="google-site-verification">` in
+     `index.html`), dann `sitemap.xml` einreichen; Bing Webmaster Tools per Import aus der Search Console.
+   - Release `mod-v0.11.0` mit ZIP (Ablauf: `mod/README.md` "Making a release"), Seite auf Nexus Mods,
+     Beitrag auf r/VampireSurvivors.
+7. Möglich, aber nicht begonnen: Steuerung des F7-Menüs per Controller (heute nur Klick).
 
 ## 9. Unsicherheiten
 
@@ -306,3 +320,5 @@ Projektpfad, deshalb gibt es keine.
 | Spieldaten | die JSON-Datei, das Schema aus `src/data/schema/`, `src/data/types.ts`, Wiki-Quelle |
 | Fehler im Spiel | `BepInEx/LogOutput.log` (Zeilen des Plugins), Ausgabe von `/debug`, betroffene `.cs`-Datei |
 | Installation / Build-Skripte | `mod/build-windows.ps1` bzw. `mod/build-linux.sh`, der Text aus dem Fenster bzw. der Konsole |
+| Update-Hinweis | `mod/VSCheatsheetBridge/UpdateCheck.cs`, `UiOverlay.cs`, `src/components/ModUpdateNotice.tsx`, `src/logic/modBridge.ts`, `vite.config.ts` |
+| Suchmaschinen / statische Seiten | `scripts/build-static-pages.mjs`, `public/mod/index.html`, `public/mod/de/index.html`, `index.html`, `vite.config.ts` |
