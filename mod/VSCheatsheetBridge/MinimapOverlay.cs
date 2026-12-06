@@ -19,7 +19,9 @@ namespace VSCheatsheetBridge;
 //   [ ] Münzen            [x] Kartenbild
 //   [Größe -]             [Größe +]
 //   [Reichweite -]        [Reichweite +]
-//   [Position zurücksetzen              ]
+//   [Position zurücksetzen] [Schließen]
+// Without a mouse (e.g. F7 on a Steam Deck back button): tap F7 to move the gold highlight to the
+// next button, hold it to press the highlighted button (Plugin.PollToggleKey).
 //
 // Behind the symbols: the stage's map image from the game's pause map, once StageMap has
 // learned where the world lies on it (setting Minimap.StageMap, "Kartenbild" in the menu).
@@ -44,8 +46,8 @@ internal sealed class MinimapOverlay
 
     /// <summary>Menu buttons, in the order of ButtonLabel.</summary>
     public const int Enemies = 0, Chests = 1, Relics = 2, Minor = 3, Coins = 4, StageMapImage = 5,
-        Smaller = 6, Larger = 7, Closer = 8, Further = 9, ResetPosition = 10;
-    private const int ButtonCount = 11, MenuRows = 6;
+        Smaller = 6, Larger = 7, Closer = 8, Further = 9, ResetPosition = 10, Close = 11;
+    private const int ButtonCount = 12, MenuRows = 6;
     private static readonly float[] Sizes = { 0.12f, 0.16f, 0.2f, 0.24f, 0.28f, 0.32f, 0.36f, 0.4f, 0.45f, 0.5f };
     private static readonly float[] Ranges = { 2f, 3f, 4f, 6f, 8f, 12f };
     private Image _menuBackground;
@@ -54,6 +56,15 @@ internal sealed class MinimapOverlay
     private readonly TextMeshProUGUI[] _labels = new TextMeshProUGUI[ButtonCount];
     private readonly Rect[] _buttonRects = new Rect[ButtonCount]; // from the panel's top left
     private bool _buttonsShown;
+
+    /// <summary>The button the menu key moves through and presses (-1: none).</summary>
+    public int Selected { get; private set; } = -1;
+
+    /// <summary>Highlights the first button (when the menu opens by key).</summary>
+    public void SelectFirst() => Selected = 0;
+
+    /// <summary>Moves the highlight to the next button, after the last back to the first.</summary>
+    public void SelectNext() => Selected = (Selected + 1) % ButtonCount;
     private TMP_FontAsset _font;
     private int _fontWait;
 
@@ -231,20 +242,20 @@ internal sealed class MinimapOverlay
         _stageMap.gameObject.SetActive(shown);
     }
 
-    // Two buttons per row below the map, the last one over the whole width. Labels and states
-    // from the settings.
+    // Two buttons per row below the map. Labels and states from the settings; the highlighted
+    // button (Selected) in gold.
     private void LayoutButtons(float width, float top, float rowH, float pad)
     {
         float half = (width - 3f * pad) / 2f;
         for (int b = 0; b < ButtonCount; b++)
         {
-            bool full = b == ResetPosition;
-            float w = full ? width - 2f * pad : half;
-            float bx = pad + (full ? 0f : (b % 2) * (half + pad));
+            float w = half;
+            float bx = pad + (b % 2) * (half + pad);
             float by = top + pad + (b / 2) * (rowH + pad);
             _buttonRects[b] = new Rect(bx, by, w, rowH);
             string label = ButtonLabel(b, out bool on);
-            Place(_buttons[b], bx, by, w, rowH, on ? new Color(1f, 1f, 1f, 0.16f) : new Color(0f, 0f, 0f, 0.4f));
+            Color back = b == Selected ? new Color(1f, 0.84f, 0.37f, 0.45f) : on ? new Color(1f, 1f, 1f, 0.16f) : new Color(0f, 0f, 0f, 0.4f);
+            Place(_buttons[b], bx, by, w, rowH, back);
             TextMeshProUGUI t = _labels[b];
             var rt = t.rectTransform;
             rt.anchoredPosition = new Vector2(2f, 0f);
@@ -290,7 +301,8 @@ internal sealed class MinimapOverlay
                 return Box(on) + T("Kartenbild", "Stage map") + (status == "ready" ? ""
                     : status == "learning" ? T(" (lernt)", " (learning)")
                     : T(" (keins)", " (none)"));
-            default: return T("Position zurücksetzen", "Reset position");
+            case ResetPosition: return T("Position zurücksetzen", "Reset position");
+            default: return T("Schließen", "Close");
         }
     }
 

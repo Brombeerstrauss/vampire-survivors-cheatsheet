@@ -61,9 +61,9 @@ export default defineConfig({
         // Activate new versions right away; otherwise an update waits until every app window is closed.
         skipWaiting: true,
         clientsClaim: true,
-        // The mod's pages, the evolution chart and the sitemap are separate static files, not
-        // routes of the app: the service worker must not answer them with the app.
-        navigateFallbackDenylist: [/\/mod\//, /\/evolutions\//, /sitemap\.xml$/],
+        // The mod's pages, the evolution chart, the character pages and the sitemap are separate
+        // static files, not routes of the app: the service worker must not answer them with the app.
+        navigateFallbackDenylist: [/\/mod\//, /\/evolutions\//, /\/characters\//, /sitemap\.xml$/],
         // Precache everything so the app runs fully offline.
         globPatterns: ['**/*.{js,css,html,svg,png,webp,jpg,ico,json,woff2}'],
         // Original images from the wiki: stored the first time they are shown, then available offline.

@@ -122,7 +122,8 @@ public class Plugin : BasePlugin
             "left/right and up/down (also in online co-op, where the game keeps running).");
         StageMap.FilePath = Path.Combine(Path.GetDirectoryName(Config.ConfigFilePath) ?? ".", Guid + ".stagemaps.json");
         MenuKey = Config.Bind("Minimap", "MenuKey", KeyCode.F7,
-            "Key to open and close the map's menu: what it shows, size, range, position. Click its buttons with the mouse or by touch.");
+            "Key for the map's menu (what it shows, size, range, position): tap to open it and then to move to the next button, " +
+            "hold half a second to press the highlighted button. Or click the buttons with the mouse or by touch.");
         ConfigEntry<int> mapInterval = Config.Bind("Minimap", "IntervalMs", 200, "How often the map is updated (milliseconds).");
         MinimapIntervalMs = Math.Max(50, mapInterval.Value);
         IntervalMs = Math.Max(100, interval.Value);
@@ -207,8 +208,8 @@ public class BridgeBehaviour : MonoBehaviour
     private const float DragThreshold = 5f;
 
     private bool _resetDown;
-    private bool _menuKeyDown;
     private bool _menuOpen; // the map's menu (F7), not saved
+    private readonly TapHold _menuKey = new(500);
     private bool _mouseDown;
     private bool _pressed;
     private bool _pressOnHeader;
@@ -349,15 +350,29 @@ public class BridgeBehaviour : MonoBehaviour
             }
             _resetDown = reset;
 
-            // F7: the map's menu. Opening it also shows the map if F8 had hidden it.
+            // F7: the map's menu, also without a mouse (one key, e.g. on a Steam Deck back button).
+            // Tap: open the menu (and show the map if F8 had hidden it), then move to the next button.
+            // Hold half a second: press the highlighted button ("Schließen" closes the menu).
             bool menu = (GetAsyncKeyState(VirtualKey(Plugin.MenuKey.Value)) & 0x8000) != 0;
-            if (menu && !_menuKeyDown && Plugin.MinimapEnabled.Value)
+            TapHold.Action action = _menuKey.Step(menu, _clock.Elapsed.TotalMilliseconds, holdAllowed: _menuOpen);
+            if (Plugin.MinimapEnabled.Value && action == TapHold.Action.Hold && _map.Selected >= 0)
             {
-                _menuOpen = !_menuOpen;
-                if (_menuOpen) Plugin.MinimapVisible.Value = true;
+                ClickMinimapButton(_map.Selected);
+            }
+            else if (Plugin.MinimapEnabled.Value && action == TapHold.Action.Tap)
+            {
+                if (!_menuOpen)
+                {
+                    _menuOpen = true;
+                    Plugin.MinimapVisible.Value = true;
+                    _map.SelectFirst();
+                }
+                else
+                {
+                    _map.SelectNext();
+                }
                 _nextMap = 0;
             }
-            _menuKeyDown = menu;
         }
         catch (Exception ex)
         {
@@ -476,6 +491,9 @@ public class BridgeBehaviour : MonoBehaviour
             case MinimapOverlay.ResetPosition:
                 Plugin.MinimapX.Value = (float)Plugin.MinimapX.DefaultValue;
                 Plugin.MinimapY.Value = (float)Plugin.MinimapY.DefaultValue;
+                break;
+            case MinimapOverlay.Close:
+                _menuOpen = false;
                 break;
         }
         _nextMap = 0; // redraw right away

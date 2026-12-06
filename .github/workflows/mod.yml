@@ -1,0 +1,47 @@
+# Checks the mod on every change to it, its data or this file: the harness (mod/harness) runs the
+# plugin's logic without the game and compares each test's output with mod/harness/expected/,
+# and the install scripts are checked for errors. The real plugin build needs the game's files
+# and can't run here.
+name: Mod
+
+on:
+  push:
+    branches: [main]
+    paths: ['mod/**', 'scripts/export-mod-data.mjs', 'src/data/**', '.github/workflows/mod.yml']
+  pull_request:
+    paths: ['mod/**', 'scripts/export-mod-data.mjs', 'src/data/**', '.github/workflows/mod.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      # .NET 8 from Microsoft's install script: the harness runs on .NET 8, whatever the runner has.
+      - name: .NET SDK 8
+        run: |
+          curl -fsSL https://dot.net/v1/dotnet-install.sh -o "$RUNNER_TEMP/dotnet-install.sh"
+          bash "$RUNNER_TEMP/dotnet-install.sh" --channel 8.0 --install-dir "$HOME/.dotnet"
+          echo "$HOME/.dotnet" >> "$GITHUB_PATH"
+          echo "DOTNET_ROOT=$HOME/.dotnet" >> "$GITHUB_ENV"
+      - name: Data for the grading test
+        run: node scripts/export-mod-data.mjs mod/harness/cheatsheet-data.json
+      - name: Harness tests
+        run: bash mod/harness/check.sh
+      - name: Install scripts
+        run: |
+          bash -n mod/build-linux.sh
+          shellcheck -S warning mod/build-linux.sh mod/harness/check.sh tools/wiki-import/run.sh
+          pwsh -NoProfile -Command '
+            $errors = $null; $tokens = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile("mod/build-windows.ps1", [ref]$tokens, [ref]$errors)
+            if ($errors) { $errors | ForEach-Object { Write-Host "$($_.Extent.StartLineNumber): $($_.Message)" }; exit 1 }'

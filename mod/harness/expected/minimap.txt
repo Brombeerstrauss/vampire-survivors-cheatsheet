@@ -1,0 +1,38 @@
+[Info] [Minimap] MapManager: VampireSurvivors.UI.MapManager (GetAllWorldItems: yes), TreasureChest: VampireSurvivors.Objects.Pickups.TreasureChest, Pickup: VampireSurvivors.Objects.Pickups.Pickup
+[Info] GameManager: VampireSurvivors.Framework.GameManager, GM: VampireSurvivors.Framework.GM, LevelUpPage: VampireSurvivors.UI.LevelUpPage
+[Info] [Minimap] boss on the stage: BOSS_XLBAT
+[Info] [Minimap] 26 enemies, 1 bosses: BAT 20, LEM_SPECTRAL 5, BOSS_XLBAT 1
+no map manager: True, points 26, player 10,5, half screen 12
+[Info] [Minimap] found the game's MapManager
+[Info] [Minimap] small pickups per the game: CLOVER, MAP_TOKEN
+[Info] [Minimap] boss on the stage: BOSS_XLBAT
+[Info] [Minimap] 26 enemies, 1 bosses: BAT 20, LEM_SPECTRAL 5, BOSS_XLBAT 1
+[Info] [Minimap] 5 world items, 1 chests: CHEST 1, RELIC 1, ROSARY 1, TREASURE 1, CLOVER 1, MAP_TOKEN 1
+with map manager: True, 32 points (nearest first, gems skipped)
+  Enemy: 25, first ENEMY at 10
+  Item: 6, first CHEST at 12
+  Boss: 1, first BOSS_XLBAT at 300
+  draw order: Enemy,Item,Boss
+bosses only: 0 enemies, 1 bosses
+[Info] [Minimap] pickups from the map's list: RELIC 1, ROSARY 1, TREASURE 1, CLOVER 1, MAP_TOKEN 1; more in the scene: none (0 stage pickups, 0 with a map symbol)
+[Info] [Minimap] stage members: none
+[Info] [Minimap] map members: none
+[Info] [Minimap] game manager members: none
+off: 0 enemies/bosses
+with scene pickups: CHEST,RELIC,WEAPON,TELEPORTER
+all groups: CHEST,RELIC,WEAPON,TELEPORTER,TP_KARMA_COIN
+no small pickups: CHEST,RELIC,WEAPON,TELEPORTER
+no chests either: RELIC,WEAPON,TELEPORTER
+nothing: ''
+only coins switched on: COIN,COINBAGMAX,STATIC_GOLDPILE,GILDED
+Enemies button: all -> bosses -> off -> all
+Size +: 0.28 0.32 0.36 0.40 0.45 0.50 0.50 0.50
+Size -: 0.45 0.40 0.36 0.32 0.28 0.24 0.20 0.16 0.12 0.12 0.12
+Range from 4, +4 then -7: 6 8 12 12 8 6 4 3 2 2 2; from 5: -4 +6
+[Info] [StageMap] map image TestStageMap@512x256, 0 samples so far; map fields: _mapRatioX=-, _mapRatioY=-, _mapSpriteWidth=-, _mapSpriteHeight=-, _width=-, _height=-, _zoom=-
+[Warning] [stagemap:image] InvalidOperationException: no image in the pause map shows the map image TestStageMap (yet)
+stage map status: learning
+co-op: centre 10,5; friends P2 at 90,5, P4 at 12,9
+friends off: 0
+F8 cycle: OM -> -- -> O- -> -M -> OM
+F8 without minimap: - -> O -> -

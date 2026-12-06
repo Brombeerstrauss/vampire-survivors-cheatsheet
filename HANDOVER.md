@@ -35,14 +35,15 @@ Zwei Teile in einem Repo:
 1. **Web-App (PWA)**: inoffizieller Begleiter für Vampire Survivors, Deutsch und Englisch. Charaktere,
    Waffen, Items, Entwicklungen, Run-Tracker, Empfehlungen, DLC-Filter, sortierbar ("wie im Spiel" oder A–Z).
    Live: https://brombeerstrauss.github.io/vampire-survivors-cheatsheet/ (wird bei jedem Push auf `main`
-   automatisch über GitHub Actions gebaut und veröffentlicht, `.github/workflows/deploy.yml`). Dazu statische
-   Seiten für Suchmaschinen: Entwicklungstabelle (`/evolutions/`, `/evolutions/de/`) und Mod-Seiten (`/mod/`,
-   `/mod/de/`). Ist der Mod verbunden und älter als die Version, die die App kennt, zeigt sie einen Update-Hinweis.
+   automatisch über GitHub Actions gebaut und veröffentlicht, `.github/workflows/deploy.yml`). App-Version
+   0.4.0 (`package.json`). Dazu statische Seiten für Suchmaschinen: Entwicklungstabelle (`/evolutions/`,
+   `/evolutions/de/`), eine Seite je Charakter (`/characters/<id>/`, `/characters/de/<id>/`, plus Übersicht)
+   und Mod-Seiten (`/mod/`, `/mod/de/`). Ist der Mod verbunden und älter als die Version, die die App kennt, zeigt sie einen Update-Hinweis.
 2. **Mod `VSCheatsheetBridge`** (`mod/`): BepInEx-6-Plugin (IL2CPP) mit einem Overlay im Spiel:
    - fehlende Teile für die nächste Entwicklung jeder Waffe,
    - Noten A+ bis D für die Karten auf dem Level-up-Bildschirm (passend zu Charakter und Build),
    - Minimap (Prototyp) mit Gegenständen, Truhen, Portalen, Gegnern, Bossen, Mitspielern im Koop und dem
-     Kartenbild der Stage, Menü auf F7,
+     Kartenbild der Stage, Menü auf F7 (auch mit nur einer Taste: tippen = weiter, halten = auslösen),
    - lokaler Server `http://127.0.0.1:47321` (`/state`, `/events`, `/debug`), über den die App den Run
      übernehmen kann,
    - optional (Standard aus) ein Update-Hinweis im Overlay; die Installationsskripte warnen vor einem
@@ -71,11 +72,12 @@ was noch nicht ausdrücklich bestätigt ist, steht in Abschnitt 8.
 | `tools/wiki-import/` | Python-Werkzeuge, die die Daten aus dem Wiki erzeugt haben (`run.sh`, `weapon_effects.py`, `wiki_tips.py`, Texte in `texts/`) |
 | `scripts/export-mod-data.mjs` | erzeugt `cheatsheet-data.json` für den Mod aus den App-Daten (eine Datenquelle) |
 | `mod/VSCheatsheetBridge/` | Quellcode des Plugins (siehe Abschnitt 6) |
-| `mod/harness/` | Test ohne Spiel: kompiliert das Plugin gegen Attrappen (siehe Abschnitt 5) |
+| `mod/harness/` | Test ohne Spiel: kompiliert das Plugin gegen Attrappen, `check.sh` vergleicht die Ausgaben mit `expected/` (siehe Abschnitt 5) |
+| `.github/workflows/mod.yml` | prüft auf GitHub bei jeder Mod-Änderung: Harness (`check.sh`), `shellcheck`, PowerShell-Syntax |
 | `mod/build-linux.sh` | richtet auf Linux/Steam Deck alles ein (nach Rückfrage BepInEx, Proton-Einstellung, erster Spielstart), baut das Plugin und kopiert es ins Spiel |
 | `mod/build-windows.cmd`, `mod/build-windows.ps1` | dasselbe für Windows (Doppelklick); mit PowerShell 7 unter Linux nur teilweise testbar |
 | `public/mod/` | statische Mod-Seiten (Englisch, Deutsch) für Suchmaschinen |
-| `scripts/build-static-pages.mjs` | erzeugt beim Build die Entwicklungstabelle als statische Seiten (Englisch, Deutsch) und die Sitemap |
+| `scripts/build-static-pages.mjs` | erzeugt beim Build die Entwicklungstabelle und je Charakter eine Seite (Englisch, Deutsch) und die Sitemap |
 | `mod/README.md` | Mod-Doku: Installation, Bauen, Steam Deck, Testen, alle Einstellungen |
 | `README.md` | App-Doku: Funktionen, Daten, Regeln, Quellen, Lizenzen |
 
@@ -105,8 +107,9 @@ und werden nur vom Wiki eingebunden, nie kopiert.
 **Vor jedem Commit**
 - App: `npm test` (Logik + alle JSON-Dateien gegen Schema und Verweise), `npm run build` (inkl. TypeScript),
   `npm run lint`.
-- Mod: `dotnet run -- minimap`, `grading`, `stagemap` und `update` in `mod/harness/` (Abschnitt 5). Der echte
-  Build braucht die Spieldateien und läuft nur bei mir.
+- Mod: `bash mod/harness/check.sh` (alle Harness-Tests, verglichen mit `mod/harness/expected/`; ändert sich
+  ein Ergebnis gewollt, die Datei neu schreiben und mitcommitten). Dieselbe Prüfung läuft auf GitHub
+  (`.github/workflows/mod.yml`). Der echte Build braucht die Spieldateien und läuft nur bei mir.
 
 **Daten**
 - IDs: Kleinbuchstaben mit Bindestrich (`magic-wand`). Verweise nur über IDs.
@@ -162,6 +165,8 @@ node ../../scripts/export-mod-data.mjs cheatsheet-data.json   # einmal und nach 
 dotnet run -- grading
 dotnet run -- stagemap
 dotnet run -- update        # mit "update live" auch die Abfrage bei GitHub
+dotnet run -- menukey
+bash check.sh               # alle Tests, verglichen mit expected/
 
 # Wiki-Import (Python, braucht Netz zum Wiki)
 bash tools/wiki-import/run.sh
@@ -191,8 +196,9 @@ des Spiels (`steamapps/compatdata/1794680/pfx/user.reg`, setzt `build-linux.sh` 
 | `MinimapReader.cs` | Punkte für die Minimap (Gegenstände, Truhen, Portale, Gegner, Bosse, Mitspieler), Gruppen, eigene Figur im Online-Koop |
 | `MinimapOverlay.cs` | Zeichnet Minimap und F7-Menü |
 | `StageMap.cs` | Kartenbild der Stage: lesen, Umrechnung aus der Pausenkarte lernen, speichern |
+| `TapHold.cs` | unterscheidet Tippen und Halten auf einer Taste (F7-Menü ohne Maus) |
 | `UpdateCheck.cs` | nur mit `CheckForUpdates = true` (Standard aus, wegen der IP bei GitHub): fragt einmal pro Spielstart im Hintergrund die `<Version>` der Projektdatei auf `main` ab (raw.githubusercontent.com); ist sie neuer, zeigt das Overlay einen Hinweis. Lädt nichts herunter. Ohne diese Abfrage melden die Skripte einen älteren Ordner, und die App vergleicht die Version des verbundenen Mods (`plugin` in `/state`) mit `__MOD_VERSION__` aus ihrem Build (`src/components/ModUpdateNotice.tsx`) |
-| `VSCheatsheetBridge.csproj` | Version (`<Version>0.11.0</Version>`), Build, Daten-Export, Release-ZIP |
+| `VSCheatsheetBridge.csproj` | Version (`<Version>0.12.0</Version>`), Build, Daten-Export, Release-ZIP |
 
 **Level-up-Noten** (`EvolutionAdvisor.GradeOffers`): Punkte je Karte aus
 - Entwicklung (3 bzw. 2) und Partner für eine Entwicklung (2 vorhanden, 1 geplant),
@@ -225,7 +231,8 @@ zusätzlich zum aktuellen Build oder zum Charakter passt; diese Karten stehen ob
 - Bedienung: F8 schaltet der Reihe nach beide → nichts → nur Overlay → nur Karte; mit der Maus ziehen
   (Position wird gespeichert); F9 setzt Overlay und Karte zurück; **F7** öffnet das Menü unter der Karte:
   Gegner (alle/Bosse/aus), Truhen, Relikte/Items, Kleinkram, Münzen, Kartenbild, Größe −/+,
-  Reichweite −/+, Position zurücksetzen.
+  Reichweite −/+, Position zurücksetzen, Schließen. Ohne Maus: F7 tippen = goldene Markierung zum nächsten
+  Knopf, F7 eine halbe Sekunde halten = markierten Knopf auslösen (`TapHold`).
 - Einstellungen `[Minimap]`: `Enabled`, `Visible`, `Size`, `X`, `Y`, `Range`, `Opacity`, `Enemies`,
   `Chests`, `Relics`, `Minor`, `Coins`, `Friends`, `IconSize`, `StageMap`, `MenuKey`, `IntervalMs`.
 - **Kartenbild** (`StageMap.cs`): Hat die Stage ein Kartenbild in der Pausenkarte
@@ -252,10 +259,14 @@ zusätzlich zum aktuellen Build oder zum Charakter passt; diese Karten stehen ob
 
 ## 7. Aktueller Stand
 
-- Alles ist auf `main`, es gibt keine offenen Branches oder PRs (zuletzt PR #16). App aktuell und live.
-- Mod **0.11.0**: Minimap (Gegner und Bosse, Ziehen, F8-Reihenfolge, F7-Menü, Kartenbild der Stage,
+- Alles ist auf `main`, es gibt keine offenen Branches oder PRs (zuletzt PR #17). App 0.4.0, live.
+- Spieldaten am 6. Dezember 2026 erneut mit dem Wiki abgeglichen (`tools/wiki-import/run.sh`): keine
+  Änderungen. Der Import braucht `vampire.survivors.wiki`, `docs.google.com` und
+  `doc-0c-58-sheets.googleusercontent.com` (deutsche Namensliste von poncle).
+- Mod **0.12.0**: Minimap (Gegner und Bosse, Ziehen, F8-Reihenfolge, F7-Menü, Kartenbild der Stage,
   Stage-Gegenstände und Portale aus der Szene, Münzen standardmäßig aus, Mitspieler im Koop, Symbolgröße
-  `IconSize`); Update-Hinweis in den Skripten, in der App und optional im Overlay; Build-Skripte für Windows
+  `IconSize`, F7-Menü mit einer Taste bedienbar); Update-Hinweis in den Skripten, in der App und optional im
+  Overlay; automatische Prüfung auf GitHub; Build-Skripte für Windows
   und Linux, die auch BepInEx einrichten; Test-Harness in `mod/harness/`.
 - Rückmeldungen aus dem Spiel: Mod "funktioniert soweit gut", Kartenbild "klappt so".
 - Noch kein Release auf GitHub: Installieren geht mit den Skripten (oder `dotnet build`).
@@ -278,7 +289,8 @@ Projektpfad, deshalb gibt es keine.
 1. **Im Spiel noch nicht ausdrücklich bestätigt** (Steam Deck): Ziehen der Karte, Gegner/Bosse,
    F8-Reihenfolge, F7-Menü per Touch/Trackpad, Stage-Gegenstände und Portale aus der Szene, Münzen-Gruppe,
    Mitspieler und Online-Koop (folgt die Minimap der eigenen Figur?), Größe der Symbole, die optionale
-   Update-Zeile im Overlay (und ob die Abfrage bei GitHub unter Proton durchkommt). Wenn Ziehen oder
+   Update-Zeile im Overlay (und ob die Abfrage bei GitHub unter Proton durchkommt), F7-Menü per Tippen/Halten
+   auf einer Steam-Deck-Rücktaste. Wenn Ziehen oder
    Klicks nicht gehen: prüfen, ob sich das Overlay ziehen lässt; wenn nicht, kommen Maus-Eingaben unter
    Proton nicht an.
 2. **Build-Skripte auf echten Systemen testen**: `build-windows.cmd` auf Windows (PowerShell 5.1, .NET-Download,
@@ -296,9 +308,10 @@ Projektpfad, deshalb gibt es keine.
    - Google Search Console (Property "URL-Präfix" `https://brombeerstrauss.github.io/vampire-survivors-cheatsheet/`,
      Bestätigung per HTML-Tag: der `content`-Wert kommt als `<meta name="google-site-verification">` in
      `index.html`), dann `sitemap.xml` einreichen; Bing Webmaster Tools per Import aus der Search Console.
-   - Release `mod-v0.11.0` mit ZIP (Ablauf: `mod/README.md` "Making a release"), Seite auf Nexus Mods,
+   - Release `mod-v0.12.0` mit ZIP (Ablauf: `mod/README.md` "Making a release"), Seite auf Nexus Mods,
      Beitrag auf r/VampireSurvivors.
-7. Möglich, aber nicht begonnen: Steuerung des F7-Menüs per Controller (heute nur Klick).
+7. Möglich, aber nicht begonnen: weitere statische Seiten (z. B. je Waffe), Spieldaten regelmäßig mit dem
+   Wiki abgleichen (`tools/wiki-import/run.sh`, danach `git diff`).
 
 ## 9. Unsicherheiten
 
@@ -321,4 +334,5 @@ Projektpfad, deshalb gibt es keine.
 | Fehler im Spiel | `BepInEx/LogOutput.log` (Zeilen des Plugins), Ausgabe von `/debug`, betroffene `.cs`-Datei |
 | Installation / Build-Skripte | `mod/build-windows.ps1` bzw. `mod/build-linux.sh`, der Text aus dem Fenster bzw. der Konsole |
 | Update-Hinweis | `mod/VSCheatsheetBridge/UpdateCheck.cs`, `UiOverlay.cs`, `src/components/ModUpdateNotice.tsx`, `src/logic/modBridge.ts`, `vite.config.ts` |
-| Suchmaschinen / statische Seiten | `scripts/build-static-pages.mjs`, `public/mod/index.html`, `public/mod/de/index.html`, `index.html`, `vite.config.ts` |
+| Suchmaschinen / statische Seiten | `scripts/build-static-pages.mjs` (Entwicklungstabelle, Charakterseiten, Sitemap), `public/mod/index.html`, `public/mod/de/index.html`, `index.html`, `vite.config.ts` |
+| Mod-Prüfung auf GitHub | `.github/workflows/mod.yml`, `mod/harness/check.sh`, `mod/harness/expected/`, die Ausgabe des fehlgeschlagenen Laufs |
