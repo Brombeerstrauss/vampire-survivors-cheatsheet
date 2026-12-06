@@ -268,8 +268,8 @@ steht eine empfohlene Karte vor einer nicht empfohlenen (Kern vor gut vor option
 - Mod **0.13.0**: Level-up-Noten gewichten Empfehlungen stärker; Minimap (Gegner und Bosse, Ziehen, F8-Reihenfolge, F7-Menü, Kartenbild der Stage,
   Stage-Gegenstände und Portale aus der Szene, Münzen standardmäßig aus, Mitspieler im Koop, Symbolgröße
   `IconSize`, F7-Menü mit einer Taste bedienbar); Update-Hinweis in den Skripten, in der App und optional im
-  Overlay; automatische Prüfung auf GitHub; Build-Skripte für Windows
-  und Linux, die auch BepInEx einrichten; Test-Harness in `mod/harness/`.
+  Overlay; Build-Skripte für Windows und Linux, die auch BepInEx einrichten; Test-Harness in
+  `mod/harness/`, läuft auf GitHub bei jeder Mod-Änderung (`mod.yml`, zuletzt grün).
 - Rückmeldungen aus dem Spiel: Mod "funktioniert soweit gut", Kartenbild "klappt so".
 - Noch kein Release auf GitHub: Installieren geht mit den Skripten (oder `dotnet build`).
 - Anleitung: `mod/README.md` beginnt mit der Installation (Windows, Linux/Steam Deck, welches ZIP wohin,
@@ -280,9 +280,10 @@ steht eine empfohlene Karte vor einer nicht empfohlenen (Kern vor gut vor option
 (`SoftwareApplication`); `index.html` der App mit Beschreibung, JSON-LD (`WebApplication`) und einem
 lesbaren Grundtext in `#root`, den React beim Start ersetzt. `scripts/build-static-pages.mjs` schreibt
 bei `npm run build` die Entwicklungstabelle aus den Spieldaten als statische Seiten (`dist/evolutions/`,
-`dist/evolutions/de/`, alle 165 Rezepte je Pack) und die Sitemap (`dist/sitemap.xml`, mit `lastmod`).
-Der Service Worker beantwortet `/mod/`, `/evolutions/` und die Sitemap nicht mit der App
-(`navigateFallbackDenylist` in `vite.config.ts`).
+`dist/evolutions/de/`, alle 165 Rezepte je Pack), je Charakter eine Seite (`dist/characters/<id>/`,
+`dist/characters/de/<id>/`, 225 je Sprache, plus Übersicht) und die Sitemap (`dist/sitemap.xml`,
+457 Adressen, mit `lastmod`). Der Service Worker beantwortet `/mod/`, `/evolutions/`, `/characters/` und
+die Sitemap nicht mit der App (`navigateFallbackDenylist` in `vite.config.ts`).
 Eine `robots.txt` wirkt nur im Wurzelverzeichnis der Domain (`brombeerstrauss.github.io/`), nicht im
 Projektpfad, deshalb gibt es keine.
 
@@ -292,7 +293,8 @@ Projektpfad, deshalb gibt es keine.
    F8-Reihenfolge, F7-Menü per Touch/Trackpad, Stage-Gegenstände und Portale aus der Szene, Münzen-Gruppe,
    Mitspieler und Online-Koop (folgt die Minimap der eigenen Figur?), Größe der Symbole, die optionale
    Update-Zeile im Overlay (und ob die Abfrage bei GitHub unter Proton durchkommt), F7-Menü per Tippen/Halten
-   auf einer Steam-Deck-Rücktaste. Wenn Ziehen oder
+   auf einer Steam-Deck-Rücktaste, die stärkere Gewichtung empfohlener Karten in den Level-up-Noten (0.13.0:
+   wirken die Noten im Spiel sinnvoll, oder ziehen Empfehlungen jetzt zu stark?). Wenn Ziehen oder
    Klicks nicht gehen: prüfen, ob sich das Overlay ziehen lässt; wenn nicht, kommen Maus-Eingaben unter
    Proton nicht an.
 2. **Build-Skripte auf echten Systemen testen**: `build-windows.cmd` auf Windows (PowerShell 5.1, .NET-Download,
