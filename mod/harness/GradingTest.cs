@@ -49,6 +49,18 @@ public static class GradingTest
         Run("Slots: Alucard with 5 weapons, upgrade vs new", "TP_ALUCARD", new() { I("alucart-sworb", 3), I("knife", 3), I("garlic", 2), I("axe", 2), I("cross", 2) },
             new() { I("bracer", 1) },
             "knife", "king-bible", "garlic");
+        Run("Slots: Antonio, 5 weapons incl. Peachone (last weapon slot kept for Ebony Wings)", "ANTONIO",
+            new() { I("whip", 3), I("peachone", 2), I("knife", 2), I("garlic", 2), I("axe", 2) }, new() { I("hollow-heart", 1) },
+            "ebony-wings", "lightning-ring", "king-bible", "whip");
+        Run("Slots: Antonio, 5 weapons, no union (last weapon slot)", "ANTONIO",
+            new() { I("whip", 3), I("knife", 2), I("garlic", 2), I("axe", 2), I("cross", 2) }, new() { I("hollow-heart", 1) },
+            "lightning-ring", "king-bible", "runetracer", "knife");
+        Run("Slots: Antonio, Whip, 5 items incl. Hollow Heart (last item slot)", "ANTONIO", new() { I("whip", 4) },
+            new() { I("hollow-heart", 1), I("armor", 1), I("wings", 1), I("clover", 1), I("crown", 1) },
+            "attractorb", "spinach", "duplicator", "armor");
+        Run("Slots: Antonio, Whip, 4 items (2 slots left: upgrade +0.5)", "ANTONIO", new() { I("whip", 4) },
+            new() { I("hollow-heart", 1), I("armor", 1), I("wings", 1), I("clover", 1) },
+            "armor", "clover", "attractorb");
         Run("Your example: Alucard with Bracer, Duplicator, Empty Tome", "TP_ALUCARD", new() { I("alucart-sworb", 3) },
             new() { I("bracer", 1), I("duplicator", 1), I("empty-tome", 1) },
             "knife", "king-bible", "whip", "garlic", "santa-water", "runetracer");

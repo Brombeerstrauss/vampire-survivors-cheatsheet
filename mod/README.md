@@ -119,11 +119,15 @@ During a run the mod reads the character, weapons and passive items of every pla
        (`src/data/stat-items.json`) and the game's data.
      - *Community* tier lists (`src/data/community-tiers.json`): tier 1/2/3 = 2/1.5/1. A weapon
        also counts with the tier of what it evolves into, unless that evolution already counted.
-     - *Slots:* a new item that would leave no room for the items your weapons still need for
-       their next evolution: -2 ("no room left for Hollow Heart"); a new weapon whose own
-       evolution item would find no room: -1; upgrading something you have when that kind has
-       at most one slot left: +1 ("no new slot"). Characters with extra slots aren't known yet,
-       the check assumes 6.
+     - *Slots:* a new weapon or item that would leave no room for the weapons or items your
+       weapons still need for their next evolution (e.g. Ebony Wings for Peachone's union):
+       -2 ("no room left for Hollow Heart"); a new weapon whose own evolution item would find
+       no room: -1; a new weapon or item that takes the last slot of its kind without being
+       worth it (it brings no evolution closer, isn't a core or good recommendation, and a
+       weapon doesn't pair with your items, an item isn't one your build wants): -1 ("last
+       weapon slot", "last item slot"); upgrading something you have when that kind has two
+       slots left: +0.5, at most one: +1 ("no new slot"). Only the first that applies counts.
+       Characters with extra slots aren't known yet, the check assumes 6.
 
      From 3 points A, from 2 B, from 1 C, below D. At equal points a recommended choice comes first
      (core before good before optional).
@@ -404,7 +408,7 @@ curl http://127.0.0.1:47321/state
 Example for `/state`:
 
 ```json
-{"v":1,"plugin":"0.13.1","inRun":true,"time":1731600000000,
+{"v":1,"plugin":"0.14.0","inRun":true,"time":1731600000000,
  "players":[{"index":0,"character":"ANTONIO",
    "weapons":[{"type":"WHIP","level":3}],
    "passives":[{"type":"MAXHEALTH","level":1}]}]}

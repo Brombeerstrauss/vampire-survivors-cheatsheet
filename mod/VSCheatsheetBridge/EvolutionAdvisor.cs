@@ -318,9 +318,13 @@ internal sealed class EvolutionAdvisor
     //                 weapons: 1 per weapon you have, 0.5 per recommended weapon. At most 3.
     //      Community  tier lists, tier 1/2/3: 2/1.5/1. A weapon also counts with the tier of
     //                 what it evolves into, unless the evolution already counted above.
-    //      Slots      a new item that would leave no room for the items your weapons still need
-    //                 to evolve: -2. A new weapon whose evolution item would find no room: -1.
-    //                 Upgrading something you have when that kind has at most one slot left: +1.
+    //      Slots      a new weapon or item that would leave no room for the weapons or items your
+    //                 weapons still need for their next evolution: -2. A new weapon whose
+    //                 evolution item would find no room: -1. A new weapon or item that takes the
+    //                 last slot of its kind without being worth it (no evolution, no core or good
+    //                 recommendation, a weapon that pairs with nothing, an item the build doesn't
+    //                 want): -1. Upgrading something you have when that kind has two slots left:
+    //                 +0.5, at most one: +1. Only the first of these that applies counts.
     //   Sum: from 3 = A, from 2 = B, from 1 = C, below = D.
     //   3. Clear advice from the wiki against a choice for the character: D and last.
     // The reason shows the two checks with the most points, plus a slot warning if there is one.
@@ -341,6 +345,11 @@ internal sealed class EvolutionAdvisor
         int freePassives = Math.Max(0, Slots - me.Passives.Count(x => !_data.NoSlot.Contains(x)));
         List<string> needed = weaponRows.SelectMany(r => r.Parts)
             .Where(x => !x.Owned && _data.Passives.ContainsValue(x.Id) && !_data.NoSlot.Contains(x.Id))
+            .Select(x => x.Id).Distinct().ToList();
+        // The same for weapons: partners your weapons still need for their next evolution (unions
+        // such as Peachone + Ebony Wings); they need weapon slots.
+        List<string> neededWeapons = weaponRows.SelectMany(r => r.Parts)
+            .Where(x => !x.Owned && _data.Weapons.ContainsValue(x.Id))
             .Select(x => x.Id).Distinct().ToList();
         foreach (string gameId in me.Offers)
         {
@@ -448,13 +457,24 @@ internal sealed class EvolutionAdvisor
                 Add("community", tier == 1 ? 2 : tier == 2 ? 1.5 : 1,
                     via == null ? T("Community", "community") : T("Community: ", "community: ") + Name(via));
 
-            // Slots: does the choice take a slot that something more important needs?
-            if (!isWeapon && isNew && !_data.NoSlot.Contains(id) && !needed.Contains(id) && freePassives - 1 < needed.Count)
+            // Slots: does the choice take a slot that something more important needs? Only the
+            // first finding counts.
+            bool takesSlot = isNew && (isWeapon || !_data.NoSlot.Contains(id));
+            int free = isWeapon ? freeWeapons : freePassives;
+            // Worth the last slot: brings an evolution closer, is a core or good recommendation, or
+            // fits what you have (a weapon that evolves with your items; an item your build wants).
+            bool worthLastSlot = evolves || (priority >= 1 && priority <= 2)
+                || (isWeapon ? found.Any(f => f.check == "pairing") : plan.Passives.Contains(id));
+            if (isWeapon && takesSlot && !neededWeapons.Contains(id) && freeWeapons - 1 < neededWeapons.Count)
+                Add("slots", -2, T("kein Platz mehr für ", "no room left for ") + NameList(neededWeapons));
+            else if (!isWeapon && takesSlot && !needed.Contains(id) && freePassives - 1 < needed.Count)
                 Add("slots", -2, T("kein Platz mehr für ", "no room left for ") + NameList(needed));
-            else if (isWeapon && isNew && weaponNeeds != null && weaponNeeds.Count > 0 && freePassives - needed.Count < weaponNeeds.Count)
+            else if (isWeapon && takesSlot && weaponNeeds != null && weaponNeeds.Count > 0 && freePassives - needed.Count < weaponNeeds.Count)
                 Add("slots", -1, T("kein Platz für ", "no room for ") + NameList(weaponNeeds));
-            else if (!isNew && (isWeapon ? freeWeapons : freePassives) <= 1)
-                Add("slots", 1, T("kein neuer Slot", "no new slot"));
+            else if (takesSlot && free == 1 && !worthLastSlot)
+                Add("slots", -1, isWeapon ? T("letzter Waffen-Slot", "last weapon slot") : T("letzter Item-Slot", "last item slot"));
+            else if (!isNew && free <= 2)
+                Add("slots", free <= 1 ? 1 : 0.5, T("kein neuer Slot", "no new slot"));
 
             double score = found.Sum(f => f.points);
             string grade = score >= ForA ? "A" : score >= ForB ? "B" : score >= ForC ? "C" : "D";
