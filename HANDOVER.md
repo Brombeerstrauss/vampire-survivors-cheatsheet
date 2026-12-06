@@ -274,11 +274,11 @@ steht eine empfohlene Karte vor einer nicht empfohlenen (Kern vor gut vor option
 
 ## 7. Aktueller Stand
 
-- Alles ist auf `main`, es gibt keine offenen Branches oder PRs (zuletzt PR #20). App 0.4.0, live.
+- Alles ist auf `main`, es gibt keine offenen Branches oder PRs (zuletzt PR #21). App 0.4.0, live.
 - Spieldaten am 6. Dezember 2026 erneut mit dem Wiki abgeglichen (`tools/wiki-import/run.sh`): keine
   Änderungen. Der Import braucht `vampire.survivors.wiki`, `docs.google.com` und
   `doc-0c-58-sheets.googleusercontent.com` (deutsche Namensliste von poncle).
-- Mod **0.14.1**: kein grünes Quadrat mehr um die eigene Figur auf der Minimap. 0.14.0: Level-up-Noten berücksichtigen freie Slots stärker (PR #20 von JonasArtmeier: Waffen-Slots
+- Mod **0.14.1**: kein grünes Quadrat mehr um die eigene Figur auf der Minimap (PR #21). 0.14.0: Level-up-Noten berücksichtigen freie Slots stärker (PR #20 von JonasArtmeier: Waffen-Slots
   für Union-Partner freihalten, entwickelte Partner zählen als ihre Basiswaffe, letzter Slot nur für Lohnendes, Upgrade-Bonus gestaffelt; im Spiel noch
   ungetestet). 0.13.1: Windows-Build repariert (PR #19 von JonasArtmeier: CS0656, Überwachter Ordnerzugriff;
   von ihm auf Windows 11 getestet). 0.13.0: Level-up-Noten gewichten Empfehlungen stärker; Minimap (Gegner und Bosse, Ziehen, F8-Reihenfolge, F7-Menü, Kartenbild der Stage,
