@@ -14,7 +14,26 @@
 --- Slots: Alucard with 5 weapons, upgrade vs new
   A+  5.5  Knife                  max for Thousand Edge · uses Bracer
   A   4.5  Garlic                 max for Soul Eater · community: Soul Eater
-  B   2.5  King Bible             uses Bracer · community
+  C   1.5  King Bible             uses Bracer · community · last weapon slot
+--- Slots: Antonio, 5 weapons incl. Peachone (last weapon slot kept for Ebony Wings)
+  A+ 8.75  Whip                   recommended · max for Bloody Tear
+  A  4.75  Ebony Wings            for Vandalier · fits the build: Spinach, Spellbinder +2
+  A  4.75  King Bible             recommended · fits the build: Spinach, Spellbinder +2 · no room left for Ebony Wings
+  D  -0.25  Lightning Ring         community: Thunder Loop · fits the build: Spinach, Candelabrador · no room left for Ebony Wings
+--- Slots: Antonio, 5 weapons, no union (last weapon slot)
+  A  6.75  King Bible             recommended · fits the build: Spinach, Spellbinder +2
+  A  5.25  Knife                  max for Thousand Edge · fits the build: Spinach, Bracer +1
+  A  4.25  Runetracer             fits the build: Spinach, Spellbinder +2 · community: NO FUTURE
+  D  0.75  Lightning Ring         community: Thunder Loop · fits the build: Spinach, Candelabrador · last weapon slot
+--- Slots: Antonio, Whip, 5 items incl. Hollow Heart (last item slot)
+  A   7.5  Spinach                recommended · boosts Whip
+  A     4  Armor                  recommended · community
+  A     3  Duplicator             boosts Whip · community · last item slot
+  D   0.5  Attractorb             community · last item slot
+--- Slots: Antonio, Whip, 4 items (2 slots left: upgrade +0.5)
+  A   3.5  Armor                  recommended · community
+  B     2  Clover                 community · no new slot
+  C   1.5  Attractorb             community
 --- Your example: Alucard with Bracer, Duplicator, Empty Tome
   A+  4.5  Knife                  uses Bracer, Duplicator +1 · pairs with Bracer
   A     4  Runetracer             uses Bracer, Duplicator +1 · community: NO FUTURE
