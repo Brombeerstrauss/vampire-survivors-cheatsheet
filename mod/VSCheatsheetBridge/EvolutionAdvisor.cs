@@ -111,6 +111,8 @@ internal sealed class OfferRow
     public double Score;
     /// <summary>Brings an evolution closer: listed before all choices that don't.</summary>
     public bool Evolves;
+    /// <summary>The character's recommendation: priority 1 (core) to 3 (optional), 0 if none.</summary>
+    public int Recommended;
 }
 
 internal sealed class PlayerPanel
@@ -399,8 +401,10 @@ internal sealed class EvolutionAdvisor
                 }
             }
 
+            // The character's recommendation weighs most after evolutions: core 4, good 3, optional 2,
+            // so a good recommendation alone is an A.
             int priority = Priority(me.Character, id);
-            if (priority > 0) Add("character", 4 - priority, T("empfohlen", "recommended"));
+            if (priority > 0) Add("character", 5 - priority, T("empfohlen", "recommended"));
 
             // Build: does the choice fit your weapons and items, and the build the run is heading for?
             if (!isWeapon)
@@ -475,10 +479,12 @@ internal sealed class EvolutionAdvisor
                 string text = (_german && why.TryGetValue("de", out string de) ? de : null) ?? (why.TryGetValue("en", out string en) ? en : "");
                 reason = T("meiden: ", "avoid: ") + text;
             }
-            rows.Add(new OfferRow { Item = MakeIcon(id, 0), Grade = grade, Reason = reason, Score = score, Evolves = evolves && score >= 0 });
+            rows.Add(new OfferRow { Item = MakeIcon(id, 0), Grade = grade, Reason = reason, Score = score, Evolves = evolves && score >= 0, Recommended = priority });
         }
-        // Evolution first, then by points; equal ones keep the game's order (OrderBy is stable).
-        return rows.OrderByDescending(r => r.Evolves).ThenByDescending(r => r.Score).ToList();
+        // Evolution first, then by points; at equal points a recommended choice first (the better
+        // priority first); otherwise the game's order (OrderBy is stable).
+        return rows.OrderByDescending(r => r.Evolves).ThenByDescending(r => r.Score)
+            .ThenBy(r => r.Recommended > 0 ? r.Recommended : int.MaxValue).ToList();
     }
 
     /// <summary>Stats almost every weapon uses (over 90%): they tell weapons apart only a little.</summary>
