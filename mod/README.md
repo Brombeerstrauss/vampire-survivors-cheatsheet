@@ -404,7 +404,7 @@ curl http://127.0.0.1:47321/state
 Example for `/state`:
 
 ```json
-{"v":1,"plugin":"0.13.0","inRun":true,"time":1731600000000,
+{"v":1,"plugin":"0.13.1","inRun":true,"time":1731600000000,
  "players":[{"index":0,"character":"ANTONIO",
    "weapons":[{"type":"WHIP","level":3}],
    "passives":[{"type":"MAXHEALTH","level":1}]}]}

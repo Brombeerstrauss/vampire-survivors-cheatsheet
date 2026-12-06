@@ -151,7 +151,9 @@ node scripts/export-mod-data.mjs <ziel.json>
 
 # Mod bauen, Windows: Doppelklick auf mod\build-windows.cmd (findet das Spiel, installiert nach
 # Rückfrage BepInEx be.788 mit fester SHA-256 und startet das Spiel einmal über Steam, lädt .NET/Node
-# bei Bedarf nach %LOCALAPPDATA%\vs-cheatsheet-build), oder von Hand:
+# bei Bedarf nach %LOCALAPPDATA%\vs-cheatsheet-build und baut auch dorthin, nach build\bin, build\obj,
+# build\release: der Überwachte Ordnerzugriff von Windows sperrt dotnet/node in Dokumente und Desktop),
+# oder von Hand:
 dotnet build mod/VSCheatsheetBridge -c Release -p:GameDir="<Spielordner>"
 # Mod bauen, Linux/Steam Deck (findet das Spiel, installiert nach Rückfrage BepInEx be.788 mit fester
 # SHA-256, setzt winhttp=native,builtin im Proton-Präfix, falls die Startoption fehlt, startet das Spiel
@@ -197,8 +199,9 @@ des Spiels (`steamapps/compatdata/1794680/pfx/user.reg`, setzt `build-linux.sh` 
 | `MinimapOverlay.cs` | Zeichnet Minimap und F7-Menü |
 | `StageMap.cs` | Kartenbild der Stage: lesen, Umrechnung aus der Pausenkarte lernen, speichern |
 | `TapHold.cs` | unterscheidet Tippen und Halten auf einer Taste (F7-Menü ohne Maus) |
+| `NullableAttributes.cs` | eigene `NullableAttribute`/`NullableContextAttribute`: ohne sie bricht der Build unter Windows mit CS0656 ab, weil eine Interop-DLL eine unvollständige Fassung mitbringt (PR #19). Nicht löschen |
 | `UpdateCheck.cs` | nur mit `CheckForUpdates = true` (Standard aus, wegen der IP bei GitHub): fragt einmal pro Spielstart im Hintergrund die `<Version>` der Projektdatei auf `main` ab (raw.githubusercontent.com); ist sie neuer, zeigt das Overlay einen Hinweis. Lädt nichts herunter. Ohne diese Abfrage melden die Skripte einen älteren Ordner, und die App vergleicht die Version des verbundenen Mods (`plugin` in `/state`) mit `__MOD_VERSION__` aus ihrem Build (`src/components/ModUpdateNotice.tsx`) |
-| `VSCheatsheetBridge.csproj` | Version (`<Version>0.13.0</Version>`), Build, Daten-Export, Release-ZIP |
+| `VSCheatsheetBridge.csproj` | Version (`<Version>0.13.1</Version>`), Build, Daten-Export, Release-ZIP |
 
 **Level-up-Noten** (`EvolutionAdvisor.GradeOffers`): Punkte je Karte aus
 - Entwicklung (3 bzw. 2) und Partner für eine Entwicklung (2 vorhanden, 1 geplant),
@@ -261,11 +264,12 @@ steht eine empfohlene Karte vor einer nicht empfohlenen (Kern vor gut vor option
 
 ## 7. Aktueller Stand
 
-- Alles ist auf `main`, es gibt keine offenen Branches oder PRs (zuletzt PR #18). App 0.4.0, live.
+- Alles ist auf `main`, es gibt keine offenen Branches oder PRs (zuletzt PR #19). App 0.4.0, live.
 - Spieldaten am 6. Dezember 2026 erneut mit dem Wiki abgeglichen (`tools/wiki-import/run.sh`): keine
   Änderungen. Der Import braucht `vampire.survivors.wiki`, `docs.google.com` und
   `doc-0c-58-sheets.googleusercontent.com` (deutsche Namensliste von poncle).
-- Mod **0.13.0**: Level-up-Noten gewichten Empfehlungen stärker; Minimap (Gegner und Bosse, Ziehen, F8-Reihenfolge, F7-Menü, Kartenbild der Stage,
+- Mod **0.13.1**: Windows-Build repariert (PR #19 von JonasArtmeier: CS0656, Überwachter Ordnerzugriff;
+  von ihm auf Windows 11 getestet). 0.13.0: Level-up-Noten gewichten Empfehlungen stärker; Minimap (Gegner und Bosse, Ziehen, F8-Reihenfolge, F7-Menü, Kartenbild der Stage,
   Stage-Gegenstände und Portale aus der Szene, Münzen standardmäßig aus, Mitspieler im Koop, Symbolgröße
   `IconSize`, F7-Menü mit einer Taste bedienbar); Update-Hinweis in den Skripten, in der App und optional im
   Overlay; Build-Skripte für Windows und Linux, die auch BepInEx einrichten; Test-Harness in
@@ -297,8 +301,9 @@ Projektpfad, deshalb gibt es keine.
    wirken die Noten im Spiel sinnvoll, oder ziehen Empfehlungen jetzt zu stark?). Wenn Ziehen oder
    Klicks nicht gehen: prüfen, ob sich das Overlay ziehen lässt; wenn nicht, kommen Maus-Eingaben unter
    Proton nicht an.
-2. **Build-Skripte auf echten Systemen testen**: `build-windows.cmd` auf Windows (PowerShell 5.1, .NET-Download,
-   BepInEx-Installation, erster Start), `build-linux.sh` mit frischem Spiel (BepInEx-Installation,
+2. **Build-Skripte auf echten Systemen testen**: `build-windows.cmd` baut und installiert auf Windows 11 (laut
+   PR #19, auch mit Überwachtem Ordnerzugriff); offen sind dort BepInEx-Installation und erster Start bei einem
+   frischen Spiel, `build-linux.sh` mit frischem Spiel (BepInEx-Installation,
    `winhttp` im Proton-Präfix statt Startoption, erster Start).
 3. **Joker**: aus dem Log die Zeilen `[Minimap] … enemies …` und `[Minimap] boss on the stage …` in der
    Ante Chamber auswerten; danach ggf. bestimmte Gegnertypen mit Bild statt als Punkt zeigen.
@@ -312,7 +317,7 @@ Projektpfad, deshalb gibt es keine.
    - Google Search Console (Property "URL-Präfix" `https://brombeerstrauss.github.io/vampire-survivors-cheatsheet/`,
      Bestätigung per HTML-Tag: der `content`-Wert kommt als `<meta name="google-site-verification">` in
      `index.html`), dann `sitemap.xml` einreichen; Bing Webmaster Tools per Import aus der Search Console.
-   - Release `mod-v0.13.0` mit ZIP (Ablauf: `mod/README.md` "Making a release"), Seite auf Nexus Mods,
+   - Release `mod-v0.13.1` mit ZIP (Ablauf: `mod/README.md` "Making a release"), Seite auf Nexus Mods,
      Beitrag auf r/VampireSurvivors.
 7. Möglich, aber nicht begonnen: weitere statische Seiten (z. B. je Waffe), Spieldaten regelmäßig mit dem
    Wiki abgleichen (`tools/wiki-import/run.sh`, danach `git diff`).
@@ -321,6 +326,8 @@ Projektpfad, deshalb gibt es keine.
 
 - Ob Mammouth AI Repositories direkt lesen oder Code ausführen kann, weiß ich nicht. Diese Anleitung geht
   davon aus, dass du Dateien hochlädst und Befehle selbst ausführst.
+- Warum CS0656 nur beim Windows-Build auftrat und der Linux-Build ohne `NullableAttributes.cs` durchlief,
+  ist ungeklärt (vielleicht eine andere .NET-SDK-Version).
 - Auf dem Steam Deck laufen Overlay, Minimap und Kartenbild; Eingaben über `user32.dll` (Ziehen, Klicks)
   und die Build-Skripte sind kaum bestätigt, andere Linux-Systeme nicht ausprobiert.
 - Feldnamen des Spiels stammen aus dekompiliertem Code anderer Mods (VSEvolutionHelperEx, jev_vampire_survivors,
