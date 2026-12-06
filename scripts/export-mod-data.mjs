@@ -78,7 +78,25 @@ const data = {
   noSlot: passives.filter((p) => p.noSlot).map((p) => p.id),
 }
 
-writeFileSync(target, JSON.stringify(data))
+try {
+  writeFileSync(target, JSON.stringify(data))
+} catch (err) {
+  // Windows' Controlled Folder Access (Defender's ransomware protection) blocks node.exe in
+  // Documents, Desktop and other protected folders; Node then reports EBADF, ENOENT or EPERM,
+  // which says nothing about the cause.
+  if (process.platform === 'win32' && ['EBADF', 'ENOENT', 'EPERM', 'EACCES'].includes(err.code)) {
+    console.error(
+      `Could not write ${target} (${err.code}).\n` +
+        'If the project is in Documents, Desktop or another folder protected by Windows\n' +
+        "Defender's Controlled Folder Access, Windows blocks the build there. Use\n" +
+        'mod\\build-windows.cmd (it builds outside the project), or move the project to a folder\n' +
+        'such as C:\\Projects, or allow dotnet.exe and node.exe under Windows Security >\n' +
+        'Virus & threat protection > Ransomware protection.',
+    )
+    process.exit(1)
+  }
+  throw err
+}
 console.log(
   `Mod data: ${evolutions.length} evolutions, ${Object.keys(names).length} names, ` +
     `recommendations for ${Object.keys(recommended).length} characters, ` +

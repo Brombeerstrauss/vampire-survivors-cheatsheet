@@ -17,6 +17,9 @@
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!-- build-windows.ps1 moves bin and obj out of the project (see there). Files left in the
+         project's own bin and obj by an earlier build must then not be compiled again. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);bin/**;obj/**</DefaultItemExcludes>
   </PropertyGroup>
 
   <PropertyGroup>
@@ -73,7 +76,7 @@
   -->
   <Target Name="PackageRelease" AfterTargets="ExportCheatsheetData" Condition="'$(Configuration)' == 'Release'">
     <PropertyGroup>
-      <ReleaseDir>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../release'))</ReleaseDir>
+      <ReleaseDir Condition="'$(ReleaseDir)' == ''">$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../release'))</ReleaseDir>
       <ReleaseStage>$(IntermediateOutputPath)release-zip</ReleaseStage>
       <ReleaseZip>$([System.IO.Path]::Combine('$(ReleaseDir)', 'VSCheatsheetBridge-$(Version).zip'))</ReleaseZip>
     </PropertyGroup>
