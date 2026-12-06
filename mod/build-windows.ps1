@@ -13,6 +13,11 @@
 # Node.js from nodejs.org, checked against its published checksum. The build's caches go there
 # too. Delete that folder to remove all of it. DOTNET_CHANNEL=... picks another .NET SDK version.
 #
+# The build output (bin, obj, release ZIP) also goes to %LOCALAPPDATA%\vs-cheatsheet-build\build,
+# not into the project. Windows' Controlled Folder Access (Defender's ransomware protection)
+# keeps dotnet.exe and node.exe from writing into Documents, Desktop and other protected
+# folders, which is where the extracted project often is; %LOCALAPPDATA% is never protected.
+#
 # Runs in Windows PowerShell 5.1 (part of Windows 10 and 11) and in PowerShell 7.
 param([string]$GameDir = $env:VS_GAME_DIR)
 
@@ -382,12 +387,16 @@ function Main {
 
     Say 'Building the plugin ...'
     New-Item -ItemType Directory -Force -Path (Join-Path $game 'BepInEx\plugins') | Out-Null
-    & dotnet build $Project -c Release -nodeReuse:false -p:UseSharedCompilation=false "-p:GameDir=$game"
+    # Output outside the project, see the top of this file. The paths end in "/": a "\" before
+    # the closing quote would escape it, and MSBuild needs the trailing separator.
+    $out = Join-Path $Tools 'build'
+    & dotnet build $Project -c Release -nodeReuse:false -p:UseSharedCompilation=false "-p:GameDir=$game" `
+        "-p:BaseOutputPath=$out/bin/" "-p:BaseIntermediateOutputPath=$out/obj/" "-p:ReleaseDir=$out\release"
     if ($LASTEXITCODE -ne 0) { Fail 'The build failed, see the messages above.' }
 
     $csproj = [System.IO.File]::ReadAllText((Join-Path $Project 'VSCheatsheetBridge.csproj'))
     $version = [regex]::Match($csproj, '<Version>([^<]+)</Version>').Groups[1].Value
-    $built = Join-Path $Project 'bin\Release\VSCheatsheetBridge.dll'
+    $built = Join-Path $out 'bin\Release\VSCheatsheetBridge.dll'
     $pluginDir = Join-Path $game 'BepInEx\plugins\VSCheatsheetBridge'
     $installed = Join-Path $pluginDir 'VSCheatsheetBridge.dll'
     if (-not (Test-Path -LiteralPath $installed) -or
@@ -399,7 +408,7 @@ function Main {
 
     Say "Done: VS Cheatsheet Bridge $version is installed in the game."
     Write-Host "    Plugin:      $pluginDir"
-    $zip = Join-Path $Repo "mod\release\VSCheatsheetBridge-$version.zip"
+    $zip = Join-Path $out "release\VSCheatsheetBridge-$version.zip"
     if (Test-Path -LiteralPath $zip) { Write-Host "    Release ZIP: $zip" }
     if (Test-Path -LiteralPath $Tools) {
         $size = (Get-ChildItem -LiteralPath $Tools -Recurse -File -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum

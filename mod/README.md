@@ -259,8 +259,11 @@ through Steam, waits until BepInEx has prepared it (a few minutes) and asks you 
 never closes the game itself. If the .NET SDK or
 Node.js are not installed, it downloads them into `%LOCALAPPDATA%\vs-cheatsheet-build` (the .NET
 SDK with Microsoft's install script, Node.js from nodejs.org, checked against its published
-checksum); nothing is installed system-wide, delete that folder to remove it. At the end it
-checks that the plugin arrived in the game; the release ZIP is in `mod\release\`.
+checksum); nothing is installed system-wide, delete that folder to remove it. The build output
+goes there too (`build\bin`, `build\obj`), not into the extracted folder, so the script also works
+when that folder is in Documents or on the Desktop with Controlled Folder Access switched on
+(see below). At the end it checks that the plugin arrived in the game; the release ZIP is in
+`%LOCALAPPDATA%\vs-cheatsheet-build\build\release\`.
 
 By hand, with the .NET SDK and Node.js installed:
 
@@ -272,6 +275,17 @@ Alternatively set the environment variable `VS_GAME_DIR`. The build copies the D
 `BepInEx/plugins/VSCheatsheetBridge/`, if `BepInEx/plugins` exists. While the
 game is running the DLL is locked, and the build only reports a warning. Close the game, build
 again, start the game.
+
+**Controlled Folder Access:** if Windows Security's ransomware protection ("Controlled folder
+access") is on, Windows keeps `dotnet.exe` and `node.exe` from writing into Documents, the
+Desktop, Pictures and the other protected folders. A build by hand of a project in such a folder
+then fails with odd errors: NuGet's `Could not find file '...\obj'`, or `EBADF`/`ENOENT` from
+`export-mod-data.mjs`. Windows Security shows "Unauthorized changes blocked". Either use
+`mod\build-windows.cmd`, which builds outside the project; or put the project in a folder that
+is not protected (e.g. `C:\Projects`); or send the build output elsewhere:
+`-p:BaseOutputPath=C:/Temp/vscb/bin/ -p:BaseIntermediateOutputPath=C:/Temp/vscb/obj/`. Allowing
+`dotnet.exe` and `node.exe` under Ransomware protection → "Allow an app through Controlled
+folder access" works too.
 
 ### Building on Linux (also Steam Deck)
 
