@@ -8,6 +8,10 @@ import { readFileSync } from 'node:fs'
 
 // Version info for the settings: number from package.json, commit from Git, build date.
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string }
+// The mod's version (<Version> in its project file): the app tells a connected, older mod that an
+// update is out, without asking any server (it already knows the newest version from its build).
+const modProject = readFileSync(new URL('./mod/VSCheatsheetBridge/VSCheatsheetBridge.csproj', import.meta.url), 'utf8')
+const modVersion = /<Version>\s*([0-9.]+)\s*<\/Version>/.exec(modProject)?.[1] ?? ''
 const commit = (() => {
   try {
     return execFileSync('git', ['rev-parse', '--short', 'HEAD']).toString().trim()
@@ -25,6 +29,7 @@ export default defineConfig({
     __APP_VERSION__: JSON.stringify(pkg.version),
     __APP_COMMIT__: JSON.stringify(commit),
     __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)),
+    __MOD_VERSION__: JSON.stringify(modVersion),
   },
   plugins: [
     react(),

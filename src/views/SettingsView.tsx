@@ -4,6 +4,7 @@ import { gameData } from '../data/index.ts'
 import type { Lang } from '../data/types.ts'
 import { useI18n } from '../i18n/index.ts'
 import { useAppState } from '../state/context.ts'
+import { ModUpdateNotice } from '../components/ModUpdateNotice.tsx'
 
 const REPOSITORY = 'https://github.com/Brombeerstrauss/vampire-survivors-cheatsheet'
 
@@ -202,6 +203,7 @@ export function SettingsView() {
             </p>
           )}
         </Card>
+        <ModUpdateNotice />
         <a className="text-sm text-gold-300 underline" href={`${REPOSITORY}/tree/main/mod`} target="_blank" rel="noreferrer">
           {t.modHowTo}
         </a>

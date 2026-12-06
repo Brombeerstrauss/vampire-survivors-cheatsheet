@@ -8,8 +8,10 @@ namespace VSCheatsheetBridge;
 // Asks GitHub once per game start whether there is a newer version of the plugin (the <Version>
 // in the project file on the main branch); if so, the overlay says so and the log names the
 // download. Nothing is downloaded or installed: updating stays with you (download the project
-// again and run the build script). Setting Overlay.CheckForUpdates; like any download, the
-// request shows GitHub your IP address.
+// again and run the build script). Setting Overlay.CheckForUpdates, off by default: the request
+// shows GitHub your IP address and when you play. Without it, the install scripts warn about an
+// older folder, and the cheatsheet app compares the connected plugin's version with the one it
+// was built with, without a request of its own.
 // The request runs in the background; its result is picked up in Update (TakeNews).
 internal static class UpdateCheck
 {

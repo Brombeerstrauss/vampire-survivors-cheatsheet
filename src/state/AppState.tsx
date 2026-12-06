@@ -77,7 +77,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     setRun(liveRun.run)
   }, [liveRun])
 
-  const live = useMemo<LiveState>(() => ({ status }), [status])
+  const plugin = snapshot?.plugin ?? null
+  const live = useMemo<LiveState>(() => ({ status, plugin }), [status, plugin])
 
   useEffect(() => {
     if (!notice) return

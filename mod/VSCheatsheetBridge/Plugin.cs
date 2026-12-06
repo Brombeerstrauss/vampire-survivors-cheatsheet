@@ -88,9 +88,10 @@ public class Plugin : BasePlugin
         LevelUpGrades = Config.Bind("Overlay", "LevelUpGrades", true,
             "On the level-up screen, grade the offered weapons and items from A+ (best fit) to D (no fit known) " +
             "for your character and your current weapons and items.");
-        CheckForUpdates = Config.Bind("Overlay", "CheckForUpdates", true,
+        CheckForUpdates = Config.Bind("Overlay", "CheckForUpdates", false,
             "Once per game start, ask GitHub whether there is a newer version of this mod and say so in the overlay. " +
-            "Nothing is downloaded. Like any download, the request shows GitHub your IP address.");
+            "Off by default: the request shows GitHub your IP address and when you play. Nothing is downloaded. " +
+            "Without it, the install scripts and the cheatsheet app (when connected) still tell you about new versions.");
         MinimapEnabled = Config.Bind("Minimap", "Enabled", true,
             "A small map around you: items, chests, portals, enemies, bosses, co-op friends and the stage's map image. " +
             "F8 switches overlay and map (see ToggleKey), F7 opens its menu, drag it with the mouse, F9 puts it back. Off: no map at all.");

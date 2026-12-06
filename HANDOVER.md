@@ -183,7 +183,7 @@ des Spiels (`steamapps/compatdata/1794680/pfx/user.reg`, setzt `build-linux.sh` 
 | `MinimapReader.cs` | Punkte für die Minimap (Gegenstände, Truhen, Portale, Gegner, Bosse, Mitspieler), Gruppen, eigene Figur im Online-Koop |
 | `MinimapOverlay.cs` | Zeichnet Minimap und F7-Menü |
 | `StageMap.cs` | Kartenbild der Stage: lesen, Umrechnung aus der Pausenkarte lernen, speichern |
-| `UpdateCheck.cs` | fragt einmal pro Spielstart im Hintergrund die `<Version>` der Projektdatei auf `main` ab (raw.githubusercontent.com); ist sie neuer, zeigt das Overlay einen Hinweis. Lädt nichts herunter. Einstellung `CheckForUpdates` |
+| `UpdateCheck.cs` | nur mit `CheckForUpdates = true` (Standard aus, wegen der IP bei GitHub): fragt einmal pro Spielstart im Hintergrund die `<Version>` der Projektdatei auf `main` ab (raw.githubusercontent.com); ist sie neuer, zeigt das Overlay einen Hinweis. Lädt nichts herunter. Ohne diese Abfrage melden die Skripte einen älteren Ordner, und die App vergleicht die Version des verbundenen Mods (`plugin` in `/state`) mit `__MOD_VERSION__` aus ihrem Build (`src/components/ModUpdateNotice.tsx`) |
 | `VSCheatsheetBridge.csproj` | Version (`<Version>0.11.0</Version>`), Build, Daten-Export, Release-ZIP |
 
 **Level-up-Noten** (`EvolutionAdvisor.GradeOffers`): Punkte je Karte aus
@@ -246,8 +246,8 @@ zusätzlich zum aktuellen Build oder zum Charakter passt; diese Karten stehen ob
 
 - Alles ist auf `main`, es gibt keine offenen Branches. App aktuell und live. Mod 0.11.0 mit Minimap
   (Gegner und Bosse, Ziehen, F8-Reihenfolge, F7-Menü, Kartenbild der Stage, Stage-Gegenstände und Portale
-  aus der Szene, Münzen standardmäßig aus, Mitspieler im Koop, Symbolgröße `IconSize`), Update-Hinweis im Overlay
-  und in den Skripten (lädt nichts herunter), Build-Skripte für Windows und Linux, die auch BepInEx
+  aus der Szene, Münzen standardmäßig aus, Mitspieler im Koop, Symbolgröße `IconSize`), Update-Hinweis in den Skripten,
+  in der App (verbundener Mod älter als die App kennt) und optional im Overlay (lädt nichts herunter), Build-Skripte für Windows und Linux, die auch BepInEx
   einrichten, Test-Harness in `mod/harness/`, Mod-Seiten für
   Suchmaschinen und diese Datei. Rückmeldungen aus dem Spiel: Mod "funktioniert soweit gut", Kartenbild
   "klappt so".
