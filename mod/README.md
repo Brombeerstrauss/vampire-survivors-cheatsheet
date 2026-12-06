@@ -15,7 +15,8 @@ asks before each step that changes something, and Enter means yes.
 ### Windows
 
 1. Download the project from GitHub: [Code → Download ZIP](https://github.com/Brombeerstrauss/vampire-survivors-cheatsheet/archive/refs/heads/main.zip),
-   and extract it.
+   and extract it anywhere, for example into `Downloads`. Not into the game folder: the script
+   finds the game itself.
 2. Close the game. In the extracted folder, double-click `mod\build-windows.cmd`. If Windows
    warns about a file from the internet, choose "More info" → "Run anyway" (or "Run").
 3. Answer the questions with Enter. If BepInEx is new, the script starts the game once and asks
@@ -28,7 +29,8 @@ For Linux PCs with Steam (x86_64) and the Steam Deck, whose SteamOS 3 is a Linux
 Linux. On the Steam Deck, do steps 1 and 2 in Desktop Mode.
 
 1. Download the project: [Code → Download ZIP](https://github.com/Brombeerstrauss/vampire-survivors-cheatsheet/archive/refs/heads/main.zip),
-   and extract it, for example into `Downloads`.
+   and extract it anywhere, for example into `Downloads`. Not into the game folder: the script
+   finds the game itself.
 2. Close the game. Open a terminal (on the Steam Deck: Konsole) and run:
 
    ```bash
@@ -40,6 +42,12 @@ Linux. On the Steam Deck, do steps 1 and 2 in Desktop Mode.
    you to close it when BepInEx is ready (a few minutes).
 4. Start the game and begin a run (on the Steam Deck in Game Mode). On the Steam Deck, bind the
    keys F7, F8 and F9 to back buttons in Steam Input (e.g. L4, R4, L5).
+
+**Which ZIP goes where:** the project ZIP from GitHub can be extracted anywhere; the script only
+copies the finished plugin into the game (`BepInEx/plugins/VSCheatsheetBridge/`). Afterwards you
+can delete the extracted folder, or keep it for updates. Only the BepInEx ZIP (if you install
+BepInEx by hand) and a release ZIP (once there is one) are extracted into the game folder, where
+`VampireSurvivors.exe` is.
 
 **Update:** download the ZIP again and run the script again, with the game closed.
 **Remove the plugin:** delete the folder `BepInEx/plugins/VSCheatsheetBridge/` in the game
