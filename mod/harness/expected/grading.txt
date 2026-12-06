@@ -2,14 +2,14 @@
 [Info] [Language] I2 LocalizationManager not found, names come from the app's data
 [Info] [Language] setting en, game unknown -> overlay en, names from the app's data
 --- Slots: Antonio, Whip, 5 items without Hollow Heart (1 slot left)
-  A+  7.5  Hollow Heart           for Bloody Tear · recommended
-  A   6.5  Whip                   recommended · max for Bloody Tear
-  A     4  King Bible             recommended · fits the build: Spellbinder · no room for Spellbinder
+  A+  8.5  Hollow Heart           recommended · for Bloody Tear
+  A   7.5  Whip                   recommended · max for Bloody Tear
+  A     5  King Bible             recommended · fits the build: Spellbinder · no room for Spellbinder
   B     2  Candelabrador          boosts Whip · community · no room left for Hollow Heart
 --- Slots: Antonio, Whip, 6 items incl. Hollow Heart (full)
-  A+ 6.25  Whip                   max for Bloody Tear · recommended
-  A     3  Armor                  recommended · community
-  B  2.25  Garlic                 recommended · community: Soul Eater · no room for Pummarola
+  A+ 7.25  Whip                   recommended · max for Bloody Tear
+  A     4  Armor                  recommended · community
+  A  3.25  Garlic                 recommended · community: Soul Eater · no room for Pummarola
   D  0.75  Axe                    community: Death Spiral · fits the build: Spinach · no room for Candelabrador
 --- Slots: Alucard with 5 weapons, upgrade vs new
   A+  5.5  Knife                  max for Thousand Edge · uses Bracer
@@ -23,24 +23,24 @@
   B   2.5  Whip                   uses Duplicator, Empty Tome · community: Bloody Tear
   C   1.5  Garlic                 community: Soul Eater · uses Empty Tome
 --- Few items: Antonio with Whip only
-  A  4.75  King Bible             recommended · fits the build: Spellbinder
-  A  3.25  Garlic                 recommended · community: Soul Eater
-  A  3.25  Santa Water            community: La Borra · recommended
+  A  5.75  King Bible             recommended · fits the build: Spellbinder
+  A  4.25  Garlic                 recommended · community: Soul Eater
+  A  4.25  Santa Water            recommended · community: La Borra
   B  2.25  Fire Wand              fits the build: Spinach · community: Hellfire
   C  1.25  Lightning Ring         community: Thunder Loop · fits the build: Spinach
   C  1.25  Knife                  community: Thousand Edge · fits the build: Spinach
 --- Few items: Antonio with Whip only, items offered
-  A   4.5  Spellbinder            recommended · community
+  A   5.5  Spellbinder            recommended · community
   A     4  Candelabrador          boosts Whip · community
   C   1.5  Bracer                 community · fits the build: King Bible
   C     1  Wings                  community
 --- Babi-Onna: Empty Tome is to be avoided
-  A     5  Lifesign Scan          recommended · community: Paranormal Scan
+  A     6  Lifesign Scan          recommended · community: Paranormal Scan
+  A     5  Wings                  recommended · community
   A     5  Spinach                boosts Mirage Robe · community
-  A     4  Wings                  recommended · community
   D    -1  Empty Tome             avoid: Completely worthless per the wiki: Babi-Onna ignores Cooldown.
 --- Congregation: Tirajisu now recommended
-  A   3.5  Tirajisú               recommended · community
+  A   4.5  Tirajisú               recommended · community
   A     3  Empty Tome             community · boosts Screams from the Void
 --- Congregation, start: Screams from the Void L1
   A     3  Empty Tome             community · boosts Screams from the Void
@@ -50,7 +50,7 @@
   C     1  Bracer                 community
   C     1  Wings                  community
 --- Congregation, start: other choices
-  A+  7.5  Attractorb             for Forbidden Siren · recommended
+  A+  8.5  Attractorb             recommended · for Forbidden Siren
   A     3  Spinach                community · boosts Screams from the Void
   A     3  Duplicator             community · boosts Screams from the Void
   C     1  Garlic                 community: Soul Eater
@@ -61,7 +61,7 @@
   A   3.5  Santa Water            community: La Borra · fits the build: Attractorb
   C   1.5  Spellbinder            community
 --- Antonio, Whip + Knife
-  A     7  Spinach                boosts Whip, Knife · recommended
+  A     8  Spinach                recommended · boosts Whip, Knife
   A     5  Duplicator             boosts Whip, Knife · community
   A     5  Empty Tome             boosts Whip, Knife · community
   A   4.5  Candelabrador          boosts Whip, Knife · community

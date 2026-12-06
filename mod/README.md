@@ -105,7 +105,8 @@ During a run the mod reads the character, weapons and passive items of every pla
      - *Evolution:* ingredient or max level with all ingredients 3, max level with ingredients
        still missing 2. *Pairing:* evolves with items you have 2, with items your build still
        wants 1.
-     - *Character:* the app's recommendation, priority 1/2/3 = 3/2/1.
+     - *Character:* the app's recommendation, core/good/optional = 4/3/2, the strongest check after
+       evolutions: a good recommendation alone is an A.
      - *Build:* a weapon is affected by stats your items raise (the wiki's "Stats and passive
        items" table, the app's `affectedBy`; otherwise the stats its level-ups raise in the
        game's data): 1 per item you have ("uses Bracer, Duplicator"), 0.5 per item your build
@@ -124,7 +125,8 @@ During a run the mod reads the character, weapons and passive items of every pla
        at most one slot left: +1 ("no new slot"). Characters with extra slots aren't known yet,
        the check assumes 6.
 
-     From 3 points A, from 2 B, from 1 C, below D.
+     From 3 points A, from 2 B, from 1 C, below D. At equal points a recommended choice comes first
+     (core before good before optional).
   3. Where the wiki clearly advises against a choice for the character (the app's "Better
      avoid", e.g. Empty Tome for Babi-Onna, who ignores Cooldown), it gets a D with the reason
      ("avoid: ...") and comes last.
@@ -388,7 +390,7 @@ curl http://127.0.0.1:47321/state
 Example for `/state`:
 
 ```json
-{"v":1,"plugin":"0.12.0","inRun":true,"time":1731600000000,
+{"v":1,"plugin":"0.13.0","inRun":true,"time":1731600000000,
  "players":[{"index":0,"character":"ANTONIO",
    "weapons":[{"type":"WHIP","level":3}],
    "passives":[{"type":"MAXHEALTH","level":1}]}]}

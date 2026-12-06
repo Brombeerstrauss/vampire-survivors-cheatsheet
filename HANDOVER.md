@@ -198,11 +198,12 @@ des Spiels (`steamapps/compatdata/1794680/pfx/user.reg`, setzt `build-linux.sh` 
 | `StageMap.cs` | Kartenbild der Stage: lesen, Umrechnung aus der Pausenkarte lernen, speichern |
 | `TapHold.cs` | unterscheidet Tippen und Halten auf einer Taste (F7-Menü ohne Maus) |
 | `UpdateCheck.cs` | nur mit `CheckForUpdates = true` (Standard aus, wegen der IP bei GitHub): fragt einmal pro Spielstart im Hintergrund die `<Version>` der Projektdatei auf `main` ab (raw.githubusercontent.com); ist sie neuer, zeigt das Overlay einen Hinweis. Lädt nichts herunter. Ohne diese Abfrage melden die Skripte einen älteren Ordner, und die App vergleicht die Version des verbundenen Mods (`plugin` in `/state`) mit `__MOD_VERSION__` aus ihrem Build (`src/components/ModUpdateNotice.tsx`) |
-| `VSCheatsheetBridge.csproj` | Version (`<Version>0.12.0</Version>`), Build, Daten-Export, Release-ZIP |
+| `VSCheatsheetBridge.csproj` | Version (`<Version>0.13.0</Version>`), Build, Daten-Export, Release-ZIP |
 
 **Level-up-Noten** (`EvolutionAdvisor.GradeOffers`): Punkte je Karte aus
 - Entwicklung (3 bzw. 2) und Partner für eine Entwicklung (2 vorhanden, 1 geplant),
-- Charakter-Empfehlung (Priorität 1/2/3 -> 3/2/1 Punkte),
+- Charakter-Empfehlung (Kern/gut/optional -> 4/3/2 Punkte; nach den Entwicklungen das stärkste Kriterium,
+  eine "gute" Empfehlung allein ist schon ein A),
 - Build: Waffe profitiert von vorhandenen Items (1 je Item, 0,5 geplant, Might/Cooldown halb) bzw. Item
   verstärkt vorhandene Waffen (1 je Waffe, 0,5 je empfohlener Waffe), höchstens 3,
 - Community-Tier (2 / 1,5 / 1),
@@ -210,7 +211,8 @@ des Spiels (`steamapps/compatdata/1794680/pfx/user.reg`, setzt `build-linux.sh` 
   +1 Upgrade wenn höchstens 1 Slot frei (6 Slots, `noSlot`-Items zählen nicht).
 
 A ab 3, B ab 2, C ab 1, sonst D. Bringt die Karte eine Entwicklung näher: mindestens A, A+ wenn sie
-zusätzlich zum aktuellen Build oder zum Charakter passt; diese Karten stehen oben. Klare Wiki-Warnung
+zusätzlich zum aktuellen Build oder zum Charakter passt; diese Karten stehen oben. Bei gleichen Punkten
+steht eine empfohlene Karte vor einer nicht empfohlenen (Kern vor gut vor optional). Klare Wiki-Warnung
 (`avoid` in `recommendations.json`): immer D, ganz unten.
 
 **Minimap**
@@ -259,11 +261,11 @@ zusätzlich zum aktuellen Build oder zum Charakter passt; diese Karten stehen ob
 
 ## 7. Aktueller Stand
 
-- Alles ist auf `main`, es gibt keine offenen Branches oder PRs (zuletzt PR #17). App 0.4.0, live.
+- Alles ist auf `main`, es gibt keine offenen Branches oder PRs (zuletzt PR #18). App 0.4.0, live.
 - Spieldaten am 6. Dezember 2026 erneut mit dem Wiki abgeglichen (`tools/wiki-import/run.sh`): keine
   Änderungen. Der Import braucht `vampire.survivors.wiki`, `docs.google.com` und
   `doc-0c-58-sheets.googleusercontent.com` (deutsche Namensliste von poncle).
-- Mod **0.12.0**: Minimap (Gegner und Bosse, Ziehen, F8-Reihenfolge, F7-Menü, Kartenbild der Stage,
+- Mod **0.13.0**: Level-up-Noten gewichten Empfehlungen stärker; Minimap (Gegner und Bosse, Ziehen, F8-Reihenfolge, F7-Menü, Kartenbild der Stage,
   Stage-Gegenstände und Portale aus der Szene, Münzen standardmäßig aus, Mitspieler im Koop, Symbolgröße
   `IconSize`, F7-Menü mit einer Taste bedienbar); Update-Hinweis in den Skripten, in der App und optional im
   Overlay; automatische Prüfung auf GitHub; Build-Skripte für Windows
@@ -308,7 +310,7 @@ Projektpfad, deshalb gibt es keine.
    - Google Search Console (Property "URL-Präfix" `https://brombeerstrauss.github.io/vampire-survivors-cheatsheet/`,
      Bestätigung per HTML-Tag: der `content`-Wert kommt als `<meta name="google-site-verification">` in
      `index.html`), dann `sitemap.xml` einreichen; Bing Webmaster Tools per Import aus der Search Console.
-   - Release `mod-v0.12.0` mit ZIP (Ablauf: `mod/README.md` "Making a release"), Seite auf Nexus Mods,
+   - Release `mod-v0.13.0` mit ZIP (Ablauf: `mod/README.md` "Making a release"), Seite auf Nexus Mods,
      Beitrag auf r/VampireSurvivors.
 7. Möglich, aber nicht begonnen: weitere statische Seiten (z. B. je Waffe), Spieldaten regelmäßig mit dem
    Wiki abgleichen (`tools/wiki-import/run.sh`, danach `git diff`).
