@@ -146,15 +146,18 @@ During a run the mod reads the character, weapons and passive items of every pla
   seconds, all other pickups lying in the scene: the items a stage starts with and portals are
   not in that list. Where the pause map has its own symbol for a pickup (e.g. portals), that
   symbol is drawn. The enemies come from the stage's list of spawned enemies. Drag the map with
-  the mouse like the overlay (the position is saved), F9 puts both back. F8 shows and hides it (see above). **F7** opens and closes its menu below
-  the map (and shows the map if F8 had hidden it). A click on a button (mouse, touch or
-  trackpad) changes the setting right away and saves it:
+  the mouse like the overlay (the position is saved), F9 puts both back. F8 shows and hides it
+  (see above). **F7** opens its menu below the map (and shows the map if F8 had hidden it). A
+  click on a button (mouse, touch or trackpad) changes the setting right away and saves it.
+  Without a mouse, one key is enough (e.g. F7 on a Steam Deck back button): **tap F7** to move the
+  gold highlight to the next button, **hold F7** for half a second to press the highlighted one.
+  The buttons:
   `Gegner: alle/Bosse/aus` (enemies: all, only bosses, none), `Truhen` (chests), `Relikte/Items`
   (relics and stage items such as weapons, coffins, merchants), `Kleinkram` (small pickups:
   food, rosaries, vacuums... per the game's own list for its pause map, plus a list of our own),
   `Münzen` (everything that gives gold: coins, coin bags, gold piles, Gilded Clovers; off by
   default), `Größe -/+` (size), `Reichweite -/+` (range), `Kartenbild` (stage map image, see
-  below) and `Position zurücksetzen` (reset the map's position).
+  below), `Position zurücksetzen` (reset the map's position) and `Schließen` (close the menu).
 - **Stage map image on the minimap:** on stages where the game's pause map shows a picture of
   the stage (e.g. after picking up the stage's map), the minimap shows the part of it around
   you, behind the symbols. Where the world lies on that picture is computed by the game and
@@ -352,6 +355,7 @@ Things to know:
 
 - The overlay is visible by default, so it needs no key. F7, F8 and F9 need a keyboard, or a
   button bound to these keys in Steam's controller settings (e.g. the back buttons L4, R4, L5).
+  With F7 on a back button, the whole minimap menu works without touch: tap to move, hold to press.
   The positions can also be set with `X` and `Y` in the config file.
 - Keys, clicking and dragging use Windows functions (`user32.dll`). Proton provides them, but
   whether they behave the same there is not confirmed. If they fail, the overlay, the minimap
@@ -364,8 +368,10 @@ Things to know:
 ## Testing
 
 Without the game: `mod/harness/` compiles the plugin against stand-ins and tests the minimap
-reader, the stage map image and the level-up grades on any PC, see
-[`harness/README.md`](harness/README.md).
+reader, the stage map image, the level-up grades, the update check and the F7 menu keys on any
+PC, and compares the results with the expected ones (`bash mod/harness/check.sh`), see
+[`harness/README.md`](harness/README.md). GitHub runs the same check, plus a check of the install
+scripts, on every change to the mod (`.github/workflows/mod.yml`).
 
 In the game: start it, begin a run, then:
 
@@ -382,7 +388,7 @@ curl http://127.0.0.1:47321/state
 Example for `/state`:
 
 ```json
-{"v":1,"plugin":"0.11.0","inRun":true,"time":1731600000000,
+{"v":1,"plugin":"0.12.0","inRun":true,"time":1731600000000,
  "players":[{"index":0,"character":"ANTONIO",
    "weapons":[{"type":"WHIP","level":3}],
    "passives":[{"type":"MAXHEALTH","level":1}]}]}
@@ -441,7 +447,7 @@ Plugin messages are written to `BepInEx/LogOutput.log`.
   gives gold, default off), `Friends` (other players in co-op, default on), `IconSize` (size of
   the symbols as a fraction of the map, default 0.13), `StageMap` (stage
   map image behind the map, default on), `MenuKey` (default
-  `F7`), `Visible` (switched with F8), `IntervalMs` (how often it updates, default 200). Size,
+  `F7`; tap: open the menu, then next button; hold: press the highlighted button), `Visible` (switched with F8), `IntervalMs` (how often it updates, default 200). Size,
   range, position and what the map shows can also be changed in the F7 menu.
 
 Older versions of the plugin wrote `Language = de` or `Language = en` into the config file. Set

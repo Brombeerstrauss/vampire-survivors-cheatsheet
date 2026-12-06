@@ -1,10 +1,10 @@
 # Vampire Survivors Cheatsheet
 
-Free, unofficial cheat sheet and companion app for **Vampire Survivors**: every evolution, union and DLC weapon, a run tracker and recommendations for every character, plus an optional **in-game mod** (evolution overlay, level-up grades, minimap) for Windows and the Steam Deck. Built as a web app (PWA). It runs in a browser on desktop, tablets and smartphones. You can add it to your device's home screen or install it as an app where your browser supports this; after the first visit, it also works offline.
+Free, unofficial cheat sheet and companion app for **Vampire Survivors**: every evolution, union and DLC weapon, a run tracker and recommendations for every character, plus an optional **in-game mod** (evolution overlay, level-up grades, minimap) for Windows, Linux and the Steam Deck. Built as a web app (PWA). It runs in a browser on desktop, tablets and smartphones. You can add it to your device's home screen or install it as an app where your browser supports this; after the first visit, it also works offline.
 
 The app is available in **English and German**. It starts in English; you can switch to German in the settings.
 
-**Open the app:** https://brombeerstrauss.github.io/vampire-survivors-cheatsheet/ · **The mod:** https://brombeerstrauss.github.io/vampire-survivors-cheatsheet/mod/ · **Evolution chart:** https://brombeerstrauss.github.io/vampire-survivors-cheatsheet/evolutions/ ([German](https://brombeerstrauss.github.io/vampire-survivors-cheatsheet/evolutions/de/))
+**Open the app:** https://brombeerstrauss.github.io/vampire-survivors-cheatsheet/ · **The mod:** https://brombeerstrauss.github.io/vampire-survivors-cheatsheet/mod/ · **Evolution chart:** https://brombeerstrauss.github.io/vampire-survivors-cheatsheet/evolutions/ ([German](https://brombeerstrauss.github.io/vampire-survivors-cheatsheet/evolutions/de/)) · **Characters:** https://brombeerstrauss.github.io/vampire-survivors-cheatsheet/characters/ ([German](https://brombeerstrauss.github.io/vampire-survivors-cheatsheet/characters/de/))
 
 ## Features
 
@@ -129,7 +129,7 @@ Custom images take precedence: put them in `public/custom-icons/` and add the fi
 | `src/components/` | Reusable UI building blocks |
 | `src/views/` | The four views: characters, run, weapons, settings |
 | `tools/wiki-import/` | The tool that generated the game data from the wiki |
-| `scripts/` | Data export for the mod (`export-mod-data.mjs`); static pages for search engines (`build-static-pages.mjs`: the evolution chart in English and German, and the sitemap, written into `dist/` by `npm run build`); `icloud-exclude.mjs` keeps `node_modules` out of iCloud sync after `npm install` |
+| `scripts/` | Data export for the mod (`export-mod-data.mjs`); static pages for search engines (`build-static-pages.mjs`: the evolution chart and a page per character, in English and German, and the sitemap, written into `dist/` by `npm run build`); `icloud-exclude.mjs` keeps `node_modules` out of iCloud sync after `npm install` |
 | `public/` | Icons, custom images (`custom-icons/`) and the mod's web pages (`mod/`, `mod/de/`) |
 | `mod/` | The BepInEx plugin with the in-game overlay, its build scripts for Windows and Linux; `mod/harness/` tests its logic without the game |
 
@@ -137,7 +137,7 @@ Tech: Vite, React, TypeScript, Tailwind CSS, vite-plugin-pwa (service worker for
 
 ## State of the data
 
-As of 14 November 2026; weapon effects, the wiki's character tips and the community tiers as of 18 November 2026. Included are the base game and all eight DLCs released by then: Legacy of the Moonspell, Tides of the Foscari, Emergency Meeting, Operation Guns, Ode to Castlevania, Emerald Diorama, Ante Chamber and Legacy of the Bloodmoon. Together that is 225 characters, 352 weapons, 36 passive items and 165 evolutions.
+Checked against the wiki on 6 December 2026 (no changes since the import: base data 14 November 2026, weapon effects and the wiki's character tips 18 November 2026; community tiers as of 18 November 2026). Included are the base game and all eight DLCs released by then: Legacy of the Moonspell, Tides of the Foscari, Emergency Meeting, Operation Guns, Ode to Castlevania, Emerald Diorama, Ante Chamber and Legacy of the Bloodmoon. Together that is 225 characters, 352 weapons, 36 passive items and 165 evolutions.
 
 Every evolution was checked automatically against three pages of the wiki (evolution list, weapon list, item list), and every starting weapon against the character page and the weapon list. Where this was not clear, the entry has `verified: false`:
 
