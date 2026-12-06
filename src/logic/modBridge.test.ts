@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { gameData } from '../data/index.ts'
-import { buildGameIdIndex, levelKey, liveRunFromPlayer, parseSnapshot, sameRun } from './modBridge.ts'
+import { buildGameIdIndex, isNewerVersion, levelKey, liveRunFromPlayer, parseSnapshot, sameRun } from './modBridge.ts'
 
 // A real update from the plugin, captured in a test run with Imelda (game version 1.16).
 const SAMPLE = {
@@ -24,6 +24,21 @@ const SAMPLE = {
 }
 
 const index = buildGameIdIndex(gameData)
+
+describe('isNewerVersion', () => {
+  it('compares version numbers by value', () => {
+    expect(isNewerVersion('0.11.0', '0.10.0')).toBe(true)
+    expect(isNewerVersion('0.10.0', '0.9.2')).toBe(true)
+    expect(isNewerVersion('1', '0.12.3')).toBe(true)
+    expect(isNewerVersion('0.10.0', '0.10.0')).toBe(false)
+    expect(isNewerVersion('0.10', '0.10.0')).toBe(false)
+    expect(isNewerVersion('0.9.9', '0.10.0')).toBe(false)
+  })
+  it('is false for anything that is not a version number', () => {
+    expect(isNewerVersion('x', '0.1.0')).toBe(false)
+    expect(isNewerVersion('0.11.0', '0.10.0-beta')).toBe(false)
+  })
+})
 
 describe('parseSnapshot', () => {
   it('reads a real update from the plugin', () => {

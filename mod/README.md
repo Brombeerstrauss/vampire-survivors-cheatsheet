@@ -49,7 +49,15 @@ can delete the extracted folder, or keep it for updates. Only the BepInEx ZIP (i
 BepInEx by hand) and a release ZIP (once there is one) are extracted into the game folder, where
 `VampireSurvivors.exe` is.
 
-**Update:** download the ZIP again and run the script again, with the game closed.
+**Update:** download the ZIP again and run the script again, with the game closed. How you learn
+about a new version, without anything being downloaded by itself:
+- The install scripts warn when the extracted folder is older than the version on GitHub, and
+  stop unless you answer "y".
+- The cheatsheet app, when connected to the game, says "Mod update: version … is out" if your mod
+  is older than the one the app was built with. It needs no request of its own for that.
+- In the game, only if you switch on `CheckForUpdates`: once per game start the mod asks GitHub for
+  the latest version number and shows "New version … on GitHub" below the overlay's title bar. Off
+  by default, because that request shows GitHub your IP address and when you play.
 **Remove the plugin:** delete the folder `BepInEx/plugins/VSCheatsheetBridge/` in the game
 folder. **Remove BepInEx too:** also delete `BepInEx/`, `dotnet/`, `winhttp.dll`,
 `doorstop_config.ini`, `.doorstop_version` and `changelog.txt`.
@@ -159,6 +167,9 @@ During a run the mod reads the character, weapons and passive items of every pla
   the stage has no picture (yet). Delete the file to learn again. Section `Minimap` in the
   settings. The minimap shows even without the Milky Way Map relic; turn it off with
   `Enabled = false` if that feels like cheating.
+- **Update notice** (optional, off by default): once per game start the mod asks GitHub whether
+  there is a newer version and then says so below the overlay's title bar. It never downloads
+  anything; see "Update" above for the other ways you learn about new versions.
 - also serves the run locally at `http://127.0.0.1:47321` so the
   cheatsheet app can pick it up.
 
@@ -399,6 +410,9 @@ Stage map image: `[StageMap] map image <name>@<size>, ...` once the stage has on
 co-op, `[Minimap] online co-op: the map follows player N` names the character the map follows.
 If the map or the enemies stay empty, these lines and `/debug` show where it stops.
 
+Update check (only with `CheckForUpdates = true`): `[Update] up to date (…)`, `[Update] VS Cheatsheet Bridge … is available (you have
+…)` with the download link, or `[Update] could not check …` (offline, or GitHub not reachable).
+
 Plugin messages are written to `BepInEx/LogOutput.log`.
 
 ## Settings
@@ -414,7 +428,8 @@ Plugin messages are written to `BepInEx/LogOutput.log`.
   `Collapsed` (only the title bar), `ToggleKey` (default `F8`), `ResetKey` (default `F9`), `Icons`,
   position `X`/`Y` and `Width` as a fraction of the screen (the width grows by itself for long
   names, up to 0.26), `Opacity`, `FontScale`, `ShareCoopPassives`, `LevelUpGrades` (grades on the
-  level-up screen, default on)
+  level-up screen, default on), `CheckForUpdates` (ask GitHub once per game start whether there is
+  a newer version, default off; the request shows GitHub your IP address and when you play)
 - Section `Minimap`: `Enabled` (default on), `Size` (fraction of the screen height, default 0.24),
   position `X`/`Y` (fractions of the screen, default top right), `Range` (from you to the map's
   edge in half screen widths, default 4), `Opacity`, `Enemies` (`all`, `bosses` or `off`, default

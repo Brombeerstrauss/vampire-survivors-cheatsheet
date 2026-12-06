@@ -25,6 +25,7 @@ import {
   type RunState,
 } from '../logic/run.ts'
 import { suggestNext, type Suggestion } from '../logic/suggestions.ts'
+import { ModUpdateNotice } from '../components/ModUpdateNotice.tsx'
 import { useAppState } from '../state/context.ts'
 import { characterHref, passiveHref, weaponHref } from '../state/route.ts'
 
@@ -53,6 +54,7 @@ export function RunView() {
   if (isRunEmpty(run)) {
     return (
       <div className="mx-auto max-w-md space-y-4 py-8 text-center">
+        <ModUpdateNotice className="text-left" />
         <p className="text-5xl" aria-hidden="true">
           🕯️
         </p>
@@ -75,6 +77,7 @@ export function RunView() {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:items-start">
       <div className="space-y-6">
+        <ModUpdateNotice />
         <Card className="flex items-center gap-3">
           {character ? (
             <a href={characterHref(character.id)} className="flex min-w-0 flex-1 items-center gap-3">

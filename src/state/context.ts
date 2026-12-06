@@ -13,6 +13,8 @@ export interface Notice {
 /** Zustand der Live-Verbindung zum Spiel. */
 export interface LiveState {
   status: ModStatus
+  /** Version of the connected plugin, or null (not connected, or it didn't say). */
+  plugin: string | null
 }
 
 export interface AppState {

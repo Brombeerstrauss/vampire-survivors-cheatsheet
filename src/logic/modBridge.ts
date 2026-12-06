@@ -25,6 +25,8 @@ export interface ModPlayer {
 export interface ModSnapshot {
   inRun: boolean
   players: ModPlayer[]
+  /** The plugin's version, e.g. "0.11.0" (null if it doesn't say). */
+  plugin: string | null
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object'
@@ -52,7 +54,23 @@ export function parseSnapshot(raw: unknown): ModSnapshot | null {
       },
     ]
   })
-  return { inRun: raw.inRun === true, players }
+  return { inRun: raw.inRun === true, players, plugin: typeof raw.plugin === 'string' ? raw.plugin : null }
+}
+
+/**
+ * Is `latest` a higher version than `current` ("0.11.0" > "0.9.2")? False if either isn't a
+ * version number.
+ */
+export function isNewerVersion(latest: string, current: string): boolean {
+  const parse = (v: string) => v.trim().split('.').map((n) => (/^\d+$/.test(n) ? Number(n) : Number.NaN))
+  const a = parse(latest)
+  const b = parse(current)
+  if ([...a, ...b].some(Number.isNaN)) return false
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    const diff = (a[i] ?? 0) - (b[i] ?? 0)
+    if (diff !== 0) return diff > 0
+  }
+  return false
 }
 
 export interface GameIdIndex {

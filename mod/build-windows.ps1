@@ -25,6 +25,8 @@ $NodeMajor = 24  # the same as the app's CI
 $BepInExName = 'BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.788+5b766a3.zip'
 $BepInExUrl = 'https://builds.bepinex.dev/projects/bepinex_be/788/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.788%2B5b766a3.zip'
 $BepInExSha256 = 'F4CC496BD098A0DF4164B81E3737297707F13A47C2478DBA2F60EEFAB784817A'
+$VersionUrl = 'https://raw.githubusercontent.com/Brombeerstrauss/vampire-survivors-cheatsheet/main/mod/VSCheatsheetBridge/VSCheatsheetBridge.csproj'
+$ZipUrl = 'https://github.com/Brombeerstrauss/vampire-survivors-cheatsheet/archive/refs/heads/main.zip'
 $Tools = if ($env:LOCALAPPDATA) { Join-Path $env:LOCALAPPDATA 'vs-cheatsheet-build' } else { Join-Path $HOME '.vs-cheatsheet-build' }
 $Repo = Split-Path -Parent $PSScriptRoot
 $Project = Join-Path $Repo 'mod\VSCheatsheetBridge'
@@ -320,6 +322,23 @@ function Use-Node {
     Say "Using Node.js $(& $exe --version) from $dir"
 }
 
+# Is there a newer version on GitHub than the one in this folder? Then say so, with the link:
+# downloading it is up to you. Offline or without an answer, nothing happens. Enter means no.
+function Test-NewerVersion {
+    $csproj = [System.IO.File]::ReadAllText((Join-Path $Project 'VSCheatsheetBridge.csproj'))
+    $here = [regex]::Match($csproj, '<Version>\s*([0-9][0-9.]*)\s*</Version>').Groups[1].Value
+    try { $remote = "$((Invoke-WebRequest -Uri $VersionUrl -UseBasicParsing -TimeoutSec 15).Content)" } catch { return }
+    $latest = [regex]::Match($remote, '<Version>\s*([0-9][0-9.]*)\s*</Version>').Groups[1].Value
+    $l = $null; $h = $null
+    if (-not [version]::TryParse($latest, [ref]$l) -or -not [version]::TryParse($here, [ref]$h) -or $l -le $h) { return }
+    Say "A newer version is on GitHub: $latest (this folder has $here)."
+    Write-Host "    Download the project again and run its script: $ZipUrl"
+    Write-Host ''
+    $answer = Read-Host "Install the older version $here anyway? [y/N]"
+    if ($answer -match '^(y|yes|j|ja)$') { return }
+    Fail "Stopped, so you can install version $latest first." "Download: $ZipUrl"
+}
+
 function Main {
     if ($env:OS -ne 'Windows_NT') {
         Fail "This script is for Windows." "On Linux and the Steam Deck use: bash mod/build-linux.sh"
@@ -329,6 +348,7 @@ function Main {
     }
     # Downloads from Windows PowerShell 5.1 need TLS 1.2 switched on.
     try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch { }
+    Test-NewerVersion
 
     Say 'Looking for Vampire Survivors ...'
     $game = $GameDir

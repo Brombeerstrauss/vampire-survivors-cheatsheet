@@ -40,6 +40,7 @@ public class Plugin : BasePlugin
     internal static ConfigEntry<bool> ShareCoopPassives;
     internal static ConfigEntry<bool> Icons;
     internal static ConfigEntry<bool> LevelUpGrades;
+    internal static ConfigEntry<bool> CheckForUpdates;
     internal static ConfigEntry<bool> MinimapEnabled;
     internal static ConfigEntry<bool> MinimapVisible;
     internal static ConfigEntry<float> MinimapSize;
@@ -87,6 +88,10 @@ public class Plugin : BasePlugin
         LevelUpGrades = Config.Bind("Overlay", "LevelUpGrades", true,
             "On the level-up screen, grade the offered weapons and items from A+ (best fit) to D (no fit known) " +
             "for your character and your current weapons and items.");
+        CheckForUpdates = Config.Bind("Overlay", "CheckForUpdates", false,
+            "Once per game start, ask GitHub whether there is a newer version of this mod and say so in the overlay. " +
+            "Off by default: the request shows GitHub your IP address and when you play. Nothing is downloaded. " +
+            "Without it, the install scripts and the cheatsheet app (when connected) still tell you about new versions.");
         MinimapEnabled = Config.Bind("Minimap", "Enabled", true,
             "A small map around you: items, chests, portals, enemies, bosses, co-op friends and the stage's map image. " +
             "F8 switches overlay and map (see ToggleKey), F7 opens its menu, drag it with the mouse, F9 puts it back. Off: no map at all.");
@@ -134,6 +139,8 @@ public class Plugin : BasePlugin
 
         Server = new StateServer(port.Value, origins.Value, Logger);
         Server.Start();
+
+        if (CheckForUpdates.Value) UpdateCheck.Start(Version);
 
         ClassInjector.RegisterTypeInIl2Cpp<BridgeBehaviour>();
         AddComponent<BridgeBehaviour>();
@@ -244,6 +251,12 @@ public class BridgeBehaviour : MonoBehaviour
         }
         if (now < _next) return;
         _next = now + Plugin.IntervalMs;
+        // The update check's result (it runs in the background): log it, and show a newer version.
+        if (UpdateCheck.TakeNews(out string news))
+        {
+            Plugin.Logger.LogInfo(news);
+            _dirty = true;
+        }
         try
         {
             RunSnapshot snap = RunReader.Read();
