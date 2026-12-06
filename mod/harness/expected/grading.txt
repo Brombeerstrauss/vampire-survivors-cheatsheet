@@ -34,6 +34,15 @@
   A   3.5  Armor                  recommended · community
   B     2  Clover                 community · no new slot
   C   1.5  Attractorb             community
+--- Slots: Antonio, Whip + Vento Sacro (Bloody Tear grows from the Whip, no slot kept)
+  A  6.25  King Bible             recommended · fits the build: Spinach, Spellbinder +1
+  D  0.75  Lightning Ring         community: Thunder Loop · fits the build: Spinach, Candelabrador · last weapon slot
+--- Slots: Antonio, Vento Sacro without Whip (last weapon slot kept for the Whip)
+  A+ 6.75  Whip                   recommended · pairs with Hollow Heart
+  D  -0.25  Lightning Ring         community: Thunder Loop · fits the build: Spinach, Candelabrador · no room left for Whip
+--- Slots: Antonio, Kaiser Knuckle + Bracelet (Tri-Bracelet in two steps, no slot kept)
+  A  6.25  King Bible             recommended · fits the build: Spinach, Spellbinder +1
+  D  0.75  Lightning Ring         community: Thunder Loop · fits the build: Spinach, Candelabrador · last weapon slot
 --- Your example: Alucard with Bracer, Duplicator, Empty Tome
   A+  4.5  Knife                  uses Bracer, Duplicator +1 · pairs with Bracer
   A     4  Runetracer             uses Bracer, Duplicator +1 · community: NO FUTURE

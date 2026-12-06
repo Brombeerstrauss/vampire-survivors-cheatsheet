@@ -211,7 +211,9 @@ des Spiels (`steamapps/compatdata/1794680/pfx/user.reg`, setzt `build-linux.sh` 
   verstärkt vorhandene Waffen (1 je Waffe, 0,5 je empfohlener Waffe), höchstens 3,
 - Community-Tier (2 / 1,5 / 1),
 - Slots (nur die erste zutreffende Regel): −2 neue Waffe bzw. neues Item blockiert nötige
-  Entwicklungspartner (auch Partner-Waffen von Unions, z. B. Ebony Wings für Peachone), −1 neue Waffe
+  Entwicklungspartner (auch Partner-Waffen von Unions, z. B. Ebony Wings für Peachone; ist der Partner
+  selbst eine entwickelte Waffe wie Bloody Tear, zählt ihre Basiswaffe, und hast du die, wird nichts
+  freigehalten: `SlotWeapons`), −1 neue Waffe
   ohne Platz für ihren Partner, −1 neue Waffe bzw. neues Item nimmt den letzten Slot ihrer Art, ohne
   das wert zu sein (keine Entwicklung, keine Kern-/gute Empfehlung, Waffe passt zu keinem Item bzw.
   Item nicht im Build-Plan), Upgrade +0,5 bei 2 freien Slots, +1 bei höchstens 1 (6 Slots,
@@ -268,12 +270,12 @@ steht eine empfohlene Karte vor einer nicht empfohlenen (Kern vor gut vor option
 
 ## 7. Aktueller Stand
 
-- Alles ist auf `main`, es gibt keine offenen Branches oder PRs (zuletzt PR #19). App 0.4.0, live.
+- Alles ist auf `main`, es gibt keine offenen Branches oder PRs (zuletzt PR #20). App 0.4.0, live.
 - Spieldaten am 6. Dezember 2026 erneut mit dem Wiki abgeglichen (`tools/wiki-import/run.sh`): keine
   Änderungen. Der Import braucht `vampire.survivors.wiki`, `docs.google.com` und
   `doc-0c-58-sheets.googleusercontent.com` (deutsche Namensliste von poncle).
-- Mod **0.14.0**: Level-up-Noten berücksichtigen freie Slots stärker (PR von JonasArtmeier: Waffen-Slots
-  für Union-Partner freihalten, letzter Slot nur für Lohnendes, Upgrade-Bonus gestaffelt; im Spiel noch
+- Mod **0.14.0**: Level-up-Noten berücksichtigen freie Slots stärker (PR #20 von JonasArtmeier: Waffen-Slots
+  für Union-Partner freihalten, entwickelte Partner zählen als ihre Basiswaffe, letzter Slot nur für Lohnendes, Upgrade-Bonus gestaffelt; im Spiel noch
   ungetestet). 0.13.1: Windows-Build repariert (PR #19 von JonasArtmeier: CS0656, Überwachter Ordnerzugriff;
   von ihm auf Windows 11 getestet). 0.13.0: Level-up-Noten gewichten Empfehlungen stärker; Minimap (Gegner und Bosse, Ziehen, F8-Reihenfolge, F7-Menü, Kartenbild der Stage,
   Stage-Gegenstände und Portale aus der Szene, Münzen standardmäßig aus, Mitspieler im Koop, Symbolgröße
@@ -304,7 +306,9 @@ Projektpfad, deshalb gibt es keine.
    Mitspieler und Online-Koop (folgt die Minimap der eigenen Figur?), Größe der Symbole, die optionale
    Update-Zeile im Overlay (und ob die Abfrage bei GitHub unter Proton durchkommt), F7-Menü per Tippen/Halten
    auf einer Steam-Deck-Rücktaste, die stärkere Gewichtung empfohlener Karten in den Level-up-Noten (0.13.0:
-   wirken die Noten im Spiel sinnvoll, oder ziehen Empfehlungen jetzt zu stark?). Wenn Ziehen oder
+   wirken die Noten im Spiel sinnvoll, oder ziehen Empfehlungen jetzt zu stark?), die Slot-Regeln aus 0.14.0
+   (offen: eine Kern-Empfehlung, die den letzten Waffen-Slot eines Union-Partners nimmt, bleibt mit +4 und −2
+   bei A, z. B. King Bible statt Ebony Wings; soll das Blockieren schwerer wiegen?). Wenn Ziehen oder
    Klicks nicht gehen: prüfen, ob sich das Overlay ziehen lässt; wenn nicht, kommen Maus-Eingaben unter
    Proton nicht an.
 2. **Build-Skripte auf echten Systemen testen**: `build-windows.cmd` baut und installiert auf Windows 11 (laut

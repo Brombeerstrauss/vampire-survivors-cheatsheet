@@ -61,6 +61,15 @@ public static class GradingTest
         Run("Slots: Antonio, Whip, 4 items (2 slots left: upgrade +0.5)", "ANTONIO", new() { I("whip", 4) },
             new() { I("hollow-heart", 1), I("armor", 1), I("wings", 1), I("clover", 1) },
             "armor", "clover", "attractorb");
+        Run("Slots: Antonio, Whip + Vento Sacro (Bloody Tear grows from the Whip, no slot kept)", "ANTONIO",
+            new() { I("whip", 3), I("vento-sacro", 2), I("garlic", 2), I("axe", 2), I("cross", 2) }, new() { I("hollow-heart", 1) },
+            "lightning-ring", "king-bible");
+        Run("Slots: Antonio, Vento Sacro without Whip (last weapon slot kept for the Whip)", "ANTONIO",
+            new() { I("vento-sacro", 2), I("knife", 2), I("garlic", 2), I("axe", 2), I("cross", 2) }, new() { I("hollow-heart", 1) },
+            "whip", "lightning-ring");
+        Run("Slots: Antonio, Kaiser Knuckle + Bracelet (Tri-Bracelet in two steps, no slot kept)", "ANTONIO",
+            new() { I("kaiser-knuckle", 2), I("bracelet", 2), I("garlic", 2), I("axe", 2), I("cross", 2) }, new() { I("hollow-heart", 1) },
+            "lightning-ring", "king-bible");
         Run("Your example: Alucard with Bracer, Duplicator, Empty Tome", "TP_ALUCARD", new() { I("alucart-sworb", 3) },
             new() { I("bracer", 1), I("duplicator", 1), I("empty-tome", 1) },
             "knife", "king-bible", "whip", "garlic", "santa-water", "runetracer");

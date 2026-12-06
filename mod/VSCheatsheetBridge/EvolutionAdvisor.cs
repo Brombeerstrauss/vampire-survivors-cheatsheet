@@ -311,7 +311,7 @@ internal sealed class EvolutionAdvisor
     //                 otherwise 2.
     //      Pairing    a new weapon that evolves with items you have: 2; with items your build
     //                 still wants: 1.
-    //      Character  the app's recommendation, priority 1/2/3: 3/2/1.
+    //      Character  the app's recommendation, core/good/optional (priority 1/2/3): 4/3/2.
     //      Build      a weapon is affected by stats your items raise: 1 per item you have, 0.5
     //                 per item the build still wants, half that for Might and Cooldown, which
     //                 affect almost every weapon. An item raises a stat that affects your
@@ -347,10 +347,12 @@ internal sealed class EvolutionAdvisor
             .Where(x => !x.Owned && _data.Passives.ContainsValue(x.Id) && !_data.NoSlot.Contains(x.Id))
             .Select(x => x.Id).Distinct().ToList();
         // The same for weapons: partners your weapons still need for their next evolution (unions
-        // such as Peachone + Ebony Wings); they need weapon slots.
+        // such as Peachone + Ebony Wings); they need weapon slots. A partner that is an evolved
+        // weapon itself counts as its base weapon (see SlotWeapons).
         List<string> neededWeapons = weaponRows.SelectMany(r => r.Parts)
             .Where(x => !x.Owned && _data.Weapons.ContainsValue(x.Id))
-            .Select(x => x.Id).Distinct().ToList();
+            .SelectMany(x => SlotWeapons(x.Id, me, inGame))
+            .Distinct().ToList();
         foreach (string gameId in me.Offers)
         {
             string id = _data.Weapons.TryGetValue(gameId, out string w) ? w
@@ -527,6 +529,25 @@ internal sealed class EvolutionAdvisor
         public readonly List<string> Passives = new();
         /// <summary>Weapons recommended for the character.</summary>
         public readonly List<string> Weapons = new();
+    }
+
+    /// <summary>
+    /// The weapons that still need a slot of their own before you can have `weapon`. An evolved
+    /// weapon grows out of its base weapon in that weapon's slot (Bloody Tear from the Whip, which
+    /// Fuwalafuwaloo needs next to Vento Sacro): it needs no slot if you have the base weapon,
+    /// otherwise the base weapon needs one. Also over several steps (Tri-Bracelet from
+    /// Bi-Bracelet from Bracelet).
+    /// </summary>
+    private IEnumerable<string> SlotWeapons(string weapon, PlayerItems me, Func<string, bool> inGame, int depth = 0)
+    {
+        if (me.Weapons.Contains(weapon)) return Enumerable.Empty<string>();
+        EvolutionEntry source = depth >= 4 ? null : _data.Evolutions
+            .Where(e => e.Result == weapon && InGame(e, inGame)
+                && (e.Characters == null || (me.Character != null && e.Characters.Contains(me.Character))))
+            .OrderBy(e => e.Weapons.Count(w => !me.Weapons.Contains(w.Id)))
+            .FirstOrDefault();
+        if (source == null) return new[] { weapon };
+        return source.Weapons.SelectMany(w => SlotWeapons(w.Id, me, inGame, depth + 1));
     }
 
     private BuildPlan Plan(PlayerItems me, Func<string, bool> inGame)

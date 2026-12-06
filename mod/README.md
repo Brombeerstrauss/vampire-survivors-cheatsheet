@@ -120,8 +120,9 @@ During a run the mod reads the character, weapons and passive items of every pla
      - *Community* tier lists (`src/data/community-tiers.json`): tier 1/2/3 = 2/1.5/1. A weapon
        also counts with the tier of what it evolves into, unless that evolution already counted.
      - *Slots:* a new weapon or item that would leave no room for the weapons or items your
-       weapons still need for their next evolution (e.g. Ebony Wings for Peachone's union):
-       -2 ("no room left for Hollow Heart"); a new weapon whose own evolution item would find
+       weapons still need for their next evolution (e.g. Ebony Wings for Peachone's union; a
+       partner that is an evolved weapon, like Bloody Tear, counts as its base weapon, and needs
+       no slot if you have that): -2 ("no room left for Hollow Heart"); a new weapon whose own evolution item would find
        no room: -1; a new weapon or item that takes the last slot of its kind without being
        worth it (it brings no evolution closer, isn't a core or good recommendation, and a
        weapon doesn't pair with your items, an item isn't one your build wants): -1 ("last
