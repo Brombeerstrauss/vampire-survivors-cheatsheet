@@ -55,8 +55,10 @@ export interface SuggestionResult {
 }
 
 const RANK: Record<SuggestionSource, number> = { evolution: 0, pairing: 10, recommendation: 20 }
-/** Parts that need another evolution first: after the direct partners, before pairings. */
+/** Parts of the evolution after the next one: after the direct partners, before pairings. */
 const LATER_RANK = 5
+/** What an evolved weapon is made of comes right after it. */
+const PART_OFFSET = 0.5
 /** At most this many steps after the next evolution (Bracelet -> Bi-Bracelet -> Tri-Bracelet -> union). */
 const MAX_FOLLOW_UPS = 2
 
@@ -65,11 +67,11 @@ const sameReason = (a: SuggestionReason, b: SuggestionReason) => JSON.stringify(
 /**
  * What should go into the run next?
  *
- * 1. Missing partners for evolutions of weapons you already have; for an evolved partner, which
- *    can't be picked on a level-up, what it is made of. Then the parts of the evolutions after
- *    the next one.
+ * 1. Missing partners for evolutions of weapons you already have. An evolved partner can't be
+ *    picked on a level-up: it stays as the goal, and what it is made of follows right after it.
+ *    Then the parts of the evolutions after the next one.
  * 2. Weapons that evolve with items you already have
- * 3. Recommendations for the selected character (for an evolved weapon, what it is made of)
+ * 3. Recommendations for the selected character (an evolved weapon again with its parts)
  *
  * Suggestions without a free slot are dropped; instead there is a
  * warning when planned evolutions become impossible because of it.
@@ -130,19 +132,19 @@ export function suggestNext(run: RunState, catalog: Catalog): SuggestionResult {
   for (const check of planned) {
     const result = check.evolution.result
     for (const req of check.missing) {
-      // An evolved partner (Holy Wand for Spirit of Light) can't be picked on a level-up: suggest
-      // what it is made of. It grows in the slot of its base weapon.
-      if (req.type === 'weapon' && recipeFor(req.id, run, catalog)) {
-        for (const part of ingredientsFor(req.id, run, catalog)) {
-          need(part, req.id)
-          add(part.type, part.id, 'evolution', { type: 'partOf', via: req.id, result }, LATER_RANK)
-        }
-        continue
-      }
-      need(req, result)
       const reason: SuggestionReason =
         check.evolution.kind === 'union' ? { type: 'unionPartner', result } : { type: 'missingFor', result }
       add(req.type, req.id, 'evolution', reason, RANK.evolution)
+      // An evolved partner (Holy Wand for Spirit of Light) can't be picked on a level-up: what it is
+      // made of follows right after it. It grows in the slot of its base weapon.
+      if (req.type === 'weapon' && recipeFor(req.id, run, catalog)) {
+        for (const part of ingredientsFor(req.id, run, catalog)) {
+          need(part, req.id)
+          add(part.type, part.id, 'evolution', { type: 'partOf', via: req.id, result }, RANK.evolution + PART_OFFSET)
+        }
+      } else {
+        need(req, result)
+      }
     }
   }
 
@@ -182,12 +184,12 @@ export function suggestNext(run: RunState, catalog: Catalog): SuggestionResult {
       for (const w of rec.weapons) {
         if (ownedWeapons.has(w.id) || alreadyEvolved(w.id)) continue
         const rank = RANK.recommendation + w.priority
-        // A recommended evolved weapon can't be picked on a level-up: suggest what it is made of.
-        if (recipeFor(w.id, run, catalog)) {
-          for (const part of ingredientsFor(w.id, run, catalog)) add(part.type, part.id, 'recommendation', { type: 'partOf', via: w.id }, rank)
-          continue
-        }
         add('weapon', w.id, 'recommendation', { type: 'recommended', text: w.reason }, rank)
+        // A recommended evolved weapon can't be picked on a level-up: what it is made of follows.
+        if (recipeFor(w.id, run, catalog)) {
+          for (const part of ingredientsFor(w.id, run, catalog))
+            add(part.type, part.id, 'recommendation', { type: 'partOf', via: w.id }, rank + PART_OFFSET)
+        }
       }
       for (const p of rec.passives) {
         if (!ownedPassives.has(p.id))
@@ -225,11 +227,42 @@ export function suggestNext(run: RunState, catalog: Catalog): SuggestionResult {
     if (catalog.passive(id)?.stageOnly) hints.push({ type: 'stageOnly', passive: id })
   }
 
+  // An evolved weapon needs a free slot only for base weapons you don't have yet.
+  const weaponSlotNeeded = (id: string) =>
+    !recipeFor(id, run, catalog) || ingredientsFor(id, run, catalog).some((p) => p.type === 'weapon')
+
   const suggestions = [...collected.values()]
     .filter((s) => !(s.type === 'weapon' && (ownedWeapons.has(s.id) || alreadyEvolved(s.id))))
     .filter((s) => !(s.type === 'passive' && ownedPassives.has(s.id)))
-    .filter((s) => (s.type === 'weapon' ? freeWeapons > 0 : freePassives > 0 || !slotNeeded(s.id)))
+    .filter((s) => (s.type === 'weapon' ? freeWeapons > 0 || !weaponSlotNeeded(s.id) : freePassives > 0 || !slotNeeded(s.id)))
     .sort((a, b) => a.rank - b.rank || b.reasons.length - a.reasons.length)
+    // After sorting: a recommendation still counts as a reason of its own for the order.
+    .map((s) => ({ ...s, reasons: withoutRepeats(s.reasons, catalog) }))
 
   return { suggestions, warnings, hints }
+}
+
+/** The weapons a reason names: what an evolution results in, and the evolved weapon a part is for. */
+const namedWeapons = (r: SuggestionReason): string[] =>
+  r.type === 'partOf' ? [r.via, ...(r.result ? [r.result] : [])] : 'result' in r ? [r.result] : []
+
+/**
+ * Leaves out a recommendation that only repeats another reason: "Partner for the union Spirit of
+ * Light." next to "Union partner for Spirit of Light". One that adds something ("Partner for
+ * Bloody Tear and more health.") stays. The recommendations' texts follow these patterns.
+ */
+function withoutRepeats(reasons: SuggestionReason[], catalog: Catalog): SuggestionReason[] {
+  const named = reasons.flatMap(namedWeapons)
+  const repeats = (text: LocalizedText) =>
+    named.some((id) => {
+      const weapon = catalog.weapon(id)
+      if (!weapon) return false
+      const en = weapon.name
+      const de = weapon.nameDe ?? weapon.name
+      return (
+        [`Needed for ${en}.`, `Partner for ${en}.`, `Partner for the union ${en}.`].includes(text.en) &&
+        [`Nötig für ${de}.`, `Partner für ${de}.`, `Partner für die Union ${de}.`].includes(text.de)
+      )
+    })
+  return reasons.filter((r) => r.type !== 'recommended' || !repeats(r.text))
 }
