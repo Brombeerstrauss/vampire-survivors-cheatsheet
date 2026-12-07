@@ -270,10 +270,12 @@ internal sealed class EvolutionAdvisor
             var row = new WeaponRow { Weapon = MakeIcon(weapon, me.Levels["w:" + weapon]) };
             panel.Rows.Add(row);
 
+            // Not with content from DLCs that aren't installed: Thousand Edge has no Million Cut
+            // without Valmanway (Ode to Castlevania).
             var candidates = _data.Evolutions
                 .Where(e => e.Weapons.Any(w => w.Id == weapon))
                 .Where(e => e.Characters == null || (me.Character != null && e.Characters.Contains(me.Character)))
-                .Where(e => !me.Weapons.Contains(e.Result))
+                .Where(e => !me.Weapons.Contains(e.Result) && InGame(e, inGame))
                 .Select(e => Check(e, weapon, me, team))
                 .OrderBy(r => r.Missing * 10 + r.NotMax)
                 .ToList();

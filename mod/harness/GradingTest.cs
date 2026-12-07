@@ -11,14 +11,24 @@ public static class GradingTest
     static string G(string appId) => Data.Weapons.Concat(Data.Passives).First(kv => kv.Value == appId).Key;
     static ItemSnapshot I(string appId, int level) => new() { Type = G(appId), Level = level };
 
+    /// <summary>Which game IDs the game has (DLCs installed); null: all.</summary>
+    static Func<string, bool> InGame;
+    /// <summary>A second player in co-op whose items count for evolutions (shared items); null: alone.</summary>
+    static PlayerSnapshot Partner;
+    /// <summary>Also print the overlay's weapon rows.</summary>
+    static bool ShowRows;
+
     static void Run(string title, string character, List<ItemSnapshot> weapons, List<ItemSnapshot> passives, params string[] offers)
     {
         var snap = new RunSnapshot { InRun = true };
         var p = new PlayerSnapshot { Index = 0, Character = character, Weapons = weapons, Passives = passives };
         p.Offers.AddRange(offers.Select(G));
         snap.Players.Add(p);
-        var panel = Plugin.Advisor.Build(snap, true)[0];
+        if (Partner != null) snap.Players.Add(Partner);
+        var panel = Plugin.Advisor.Build(snap, true, InGame)[0];
         Console.WriteLine($"--- {title}");
+        if (ShowRows)
+            foreach (var r in panel.Rows) Console.WriteLine($"  = {r.Weapon.Name} -> {r.Result?.Name ?? "-"}: {r.StatusText}");
         foreach (var o in panel.Offers) Console.WriteLine($"  {o.Grade,-2} {o.Score,4:0.##}  {o.Item.Name,-22} {o.Reason}");
     }
 
@@ -106,6 +116,21 @@ public static class GradingTest
             "whip", "hollow-heart", "axe");
         Run("Evolved partner: Blackmore, Spirit of Light needs Holy Wand (Magic Wand + Empty Tome)", "TP_BLACKMORE",
             new() { I("summon-spirit", 2) }, new() { I("armor", 1) }, "magic-wand", "empty-tome", "axe");
+        // Content from a DLC that isn't installed: Million Cut needs Valmanway (Ode to Castlevania).
+        ShowRows = true;
+        List<ItemSnapshot> edge() => new() { I("thousand-edge", 1), I("whip", 2), I("garlic", 2), I("axe", 2), I("cross", 2) };
+        Run("DLC installed: last weapon slot kept for Valmanway (Million Cut)", "ANTONIO", edge(), new() { I("hollow-heart", 1) },
+            "lightning-ring", "king-bible");
+        InGame = g => g != G("valmanway");
+        Run("DLC missing: no Valmanway in the game, Thousand Edge stays as it is", "ANTONIO", edge(), new() { I("hollow-heart", 1) },
+            "lightning-ring", "king-bible");
+        InGame = null;
+        // Co-op with shared items: P2's Hollow Heart counts for P1's Whip.
+        Partner = new PlayerSnapshot { Index = 1, Character = "IMELDA", Weapons = new() { I("magic-wand", 2) }, Passives = new() { I("hollow-heart", 2) } };
+        Run("Co-op: P2's Hollow Heart counts for P1's Whip", "ANTONIO", new() { I("whip", 3) }, new() { I("armor", 1) },
+            "hollow-heart", "empty-tome", "axe");
+        Partner = null;
+        ShowRows = false;
         Run("Your example: Alucard with Bracer, Duplicator, Empty Tome", "TP_ALUCARD", new() { I("alucart-sworb", 3) },
             new() { I("bracer", 1), I("duplicator", 1), I("empty-tome", 1) },
             "knife", "king-bible", "whip", "garlic", "santa-water", "runetracer");
@@ -131,6 +156,17 @@ public static class GradingTest
             "candelabrador", "wings");
         Run("Inherited stats: Bloody Tear uses Candelabrador (same grade as community, stats come first)", "TP_ALUCARD", new() { I("bloody-tear", 1) }, new() { I("candelabrador", 2) },
             "bloody-tear");
+        // Every character once, whatever its profile, recommendations and advice: no exceptions.
+        int graded = 0;
+        foreach (string character in Data.Characters.Keys)
+        {
+            var snap = new RunSnapshot { InRun = true };
+            var p = new PlayerSnapshot { Index = 0, Character = character, Weapons = new() { I("whip", 3), I("knife", 1) }, Passives = new() { I("armor", 1) } };
+            p.Offers.AddRange(new[] { "whip", "magic-wand", "garlic", "hollow-heart", "empty-tome", "spinach" }.Select(G));
+            snap.Players.Add(p);
+            graded += Plugin.Advisor.Build(snap, true)[0].Offers.Count(o => o.Grade != "?");
+        }
+        Console.WriteLine($"--- Every character ({Data.Characters.Count} game IDs): {graded} choices graded");
         Plugin.Advisor = new EvolutionAdvisor(Data, "de");
         Run("German", "TP_ALUCARD", new() { I("knife", 2), I("garlic", 2) }, new() { I("candelabrador", 1) },
             "whip", "duplicator", "axe");

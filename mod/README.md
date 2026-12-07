@@ -78,8 +78,9 @@ During a run the mod reads the character, weapons and passive items of every pla
   missing), yellow (everything there, but a level is still missing; below it "Needed to evolve"
   with current/required level), green (ready, next chest) or white (evolved or no
   evolution). If the evolved weapon can evolve again (e.g. a union with it), a faded "then:"
-  line shows that step too, up to two steps ahead; steps with content from DLCs that are not
-  installed are left out. At the very bottom a "missing:" line lists all missing ingredients.
+  line shows that step too, up to two steps ahead. Evolutions with content from DLCs that are
+  not installed are left out, also in the grades (without Ode to Castlevania, Thousand Edge has
+  no Million Cut). At the very bottom a "missing:" line lists all missing ingredients.
 - Language: by default the overlay follows the game's language (German or English). Weapon and
   item names then come from the game itself, exactly as it shows them. If the game's texts
   can't be read, the names come from the app's data: in German the official name or the app's

@@ -297,16 +297,21 @@ steht eine empfohlene Karte vor einer nicht empfohlenen (Kern vor gut vor option
 
 - Alles ist auf `main`, es gibt keine offenen Branches oder PRs (zuletzt PR #22). App 0.5.0, live:
   Die Charakterseite (auch die statische) zeigt "Was zum Bonus passt" aus `character-profiles.json`.
-  "Als Nächstes" im Run schlägt statt einer entwickelten Waffe (Union-Partner oder Empfehlung, z. B.
-  Holy Wand bei Blackmore) ihre Teile vor (Magic Wand, Empty Tome; `ingredientsFor` in
-  `src/logic/evolution.ts`), danach Teile der übernächsten Entwicklung ("Später für Million Cut"); die
-  Entwicklungskarte schreibt "Holy Wand fehlt (aus Magic Wand + Empty Tome)".
+  "Als Nächstes" im Run zeigt eine entwickelte Waffe (Union-Partner oder Empfehlung, z. B. Holy Wand
+  bei Blackmore) weiter als Ziel mit "Entsteht aus Zauberstab + Leerer Foliant", direkt danach ihre
+  Teile (`ingredientsFor` in `src/logic/evolution.ts`). "+" (auch in der Auswahl) trägt sie wie die
+  Entwicklung im Slot der Basiswaffe ein (`takeWeapon` in `src/logic/run.ts`). Danach Teile der
+  übernächsten Entwicklung ("Später für Million Cut"). Empfehlungstexte, die nur den Grund wiederholen
+  ("Partner for the union …", "Needed for …"), blendet die Liste aus (`withoutRepeats` in
+  `src/logic/suggestions.ts`). Die Entwicklungskarte schreibt "Heiliger Zauberstab fehlt (aus …)".
 - Spieldaten am 6. Dezember 2026 erneut mit dem Wiki abgeglichen (`tools/wiki-import/run.sh`): keine
   Änderungen. Der Import braucht `vampire.survivors.wiki`, `docs.google.com` und
   `doc-0c-58-sheets.googleusercontent.com` (deutsche Namensliste von poncle).
 - Mod **0.15.0**: Level-up-Noten berücksichtigen den Bonus jedes Charakters (Charakterprofile für alle 225
   Charaktere, 109 mit Inhalt), Unions aus drei oder vier Waffen nur, wenn die Slots reichen, und Zutaten
-  für die Entwicklung danach ("später für Million Cut"); PR #22, im Spiel ungetestet. 0.14.1: kein grünes Quadrat mehr um die
+  für die Entwicklung danach ("später für Million Cut"). Overlay-Zeilen ohne Inhalte nicht installierter
+  DLCs (vorher zeigte Thousand Edge ohne Ode to Castlevania "fehlt: Valmanway", und die Noten hielten
+  dafür einen Waffen-Slot frei). PR #22, im Spiel ungetestet. 0.14.1: kein grünes Quadrat mehr um die
   eigene Figur auf der Minimap (PR #21). 0.14.0: Level-up-Noten berücksichtigen freie Slots stärker (PR #20 von JonasArtmeier: Waffen-Slots
   für Union-Partner freihalten, entwickelte Partner zählen als ihre Basiswaffe, letzter Slot nur für Lohnendes, Upgrade-Bonus gestaffelt; im Spiel noch
   ungetestet). 0.13.1: Windows-Build repariert (PR #19 von JonasArtmeier: CS0656, Überwachter Ordnerzugriff;
@@ -383,6 +388,9 @@ Projektpfad, deshalb gibt es keine.
 - Die Charakterprofile stammen aus den Bonustexten des Wikis, nicht aus Spielwerten. Bei manchen
   Fähigkeiten (vor allem Ode to Castlevania) ist unklar, welche Stats sie wirklich verstärken; dort steht
   im Zweifel nichts.
+- Mod und App rechnen mit 6 Waffen- und 6 Item-Slots. Perkeo (bis 100 Items) und Congregation (mehr
+  Item-Slots mit Wiederbelebungen) haben mehr; ihre Slot-Warnungen und -Abzüge stimmen dann nicht. Ob
+  das Spiel die echte Slot-Zahl irgendwo bereitstellt, weiß ich nicht.
 - Feldnamen des Spiels stammen aus dekompiliertem Code anderer Mods (VSEvolutionHelperEx, jev_vampire_survivors,
   vampiresurvivors-modding) und können sich mit Spiel-Updates ändern; `/debug` zeigt die echten Namen.
 
