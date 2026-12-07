@@ -198,6 +198,31 @@ export interface AvoidedItem {
   reason: LocalizedText
 }
 
+/**
+ * What a character's bonus does to stats and weapons, read by hand from its bonus text
+ * (src/data/character-profiles.json). The mod's level-up grades use it: a weapon that scales
+ * with a boosted stat fits the character, an item that feeds the ability or makes up for a
+ * weakness helps, one whose stats the character ignores doesn't.
+ */
+export interface CharacterProfile {
+  character: CharacterId
+  /** Stats the bonus raises for the whole run, flat or per level (Gennaro: amount). */
+  boosts?: Stat[]
+  /** Stats the character's ability depends on (Space Dude: cooldown; overheal abilities: recovery). */
+  uses?: Stat[]
+  /** Stats the character starts with a penalty in (Poe: maxHealth). */
+  lacks?: Stat[]
+  /** Stats that do nothing for the character (armor and maxHealth for one who can't be damaged). */
+  ignores?: Stat[]
+  /** Weapons the bonus names: the character is adept with them, or the ability triggers them. */
+  weapons?: WeaponId[]
+}
+
+export interface CharacterProfiles {
+  /** One entry per character; one with only `character` means: checked, nothing applies. */
+  profiles: CharacterProfile[]
+}
+
 /** A community tier list that src/data/community-tiers.json is based on. */
 export interface CommunityTierSource {
   id: string

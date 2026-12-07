@@ -70,6 +70,25 @@ public static class GradingTest
         Run("Slots: Antonio, Kaiser Knuckle + Bracelet (Tri-Bracelet in two steps, no slot kept)", "ANTONIO",
             new() { I("kaiser-knuckle", 2), I("bracelet", 2), I("garlic", 2), I("axe", 2), I("cross", 2) }, new() { I("hollow-heart", 1) },
             "lightning-ring", "king-bible");
+        // The character's own bonus (src/data/character-profiles.json).
+        Run("Profile: Gennaro, +1 projectile (weapons with Amount fit)", "GENNARO", new() { I("knife", 2) }, new() { I("bracer", 1) },
+            "garlic", "axe", "laurel");
+        Run("Profile: Dommario, +Duration and Speed, -Move Speed", "DOMMARIO", new() { I("king-bible", 2) }, new() { I("spellbinder", 1) },
+            "runetracer", "santa-water", "lightning-ring", "wings");
+        Run("Profile: Space Dude, Empty Tome feeds his ability", "SPACEDUDE", new() { I("phas3r", 2) }, new() { I("duplicator", 1) },
+            "empty-tome", "spinach", "armor");
+        Run("Profile: Poe, -30 Max Health", "CAMILLO", new() { I("garlic", 2) }, new() { I("pummarola", 1) },
+            "hollow-heart", "armor", "crown");
+        Run("Profile: Ghost Lino can't be damaged", "C1_GHOST", new() { I("lifesign-scan", 2) }, new() { I("mini-ghost", 1) },
+            "armor", "hollow-heart", "spinach");
+        Run("Profile: Zephyr, adept with knives", "TP_ZEPHYR", new() { I("knife", 2) }, new() { I("bracer", 1) },
+            "curved-knife", "pocket-knife", "axe");
+        Run("Profile: Boon Marrabbio, -110% Speed", "NEO", new() { I("thousand-edge", 1) }, new() { I("hollow-heart", 1) },
+            "axe", "garlic");
+        Run("Recommended evolution: Hugh, Knife for Thousand Edge", "TP_HUGH", new() { I("valmanway", 2) }, new() { I("armor", 1) },
+            "knife", "axe");
+        Run("Recommended evolution: Morris, Bracelet for Tri-Bracelet", "TP_MORRIS", new() { I("kaiser-knuckle", 2) }, new() { I("armor", 1) },
+            "bracelet", "axe");
         Run("Your example: Alucard with Bracer, Duplicator, Empty Tome", "TP_ALUCARD", new() { I("alucart-sworb", 3) },
             new() { I("bracer", 1), I("duplicator", 1), I("empty-tome", 1) },
             "knife", "king-bible", "whip", "garlic", "santa-water", "runetracer");

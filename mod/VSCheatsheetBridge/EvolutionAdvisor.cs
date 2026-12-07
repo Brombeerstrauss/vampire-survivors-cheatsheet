@@ -27,6 +27,8 @@ internal sealed class CheatsheetData
     public Dictionary<string, List<string>> ItemStats { get; set; } = new();
     /// <summary>Passive items that don't take one of the 6 slots (e.g. gifts from DLCs).</summary>
     public List<string> NoSlot { get; set; } = new();
+    /// <summary>Character -> what its bonus does to stats and weapons (src/data/character-profiles.json).</summary>
+    public Dictionary<string, CharacterProfile> Profiles { get; set; } = new();
 
     public static CheatsheetData Load(string path)
     {
@@ -57,6 +59,21 @@ internal sealed class Ingredient
 {
     public string Id { get; set; }
     public bool Max { get; set; }
+}
+
+/// <summary>What a character's bonus does, read by hand from its bonus text (src/data/types.ts).</summary>
+internal sealed class CharacterProfile
+{
+    /// <summary>Stats the bonus raises for the whole run, e.g. Gennaro: amount.</summary>
+    public List<string> Boosts { get; set; } = new();
+    /// <summary>Stats the character's ability depends on, e.g. Space Dude: cooldown; overheal: recovery.</summary>
+    public List<string> Uses { get; set; } = new();
+    /// <summary>Stats the character starts with a penalty in, e.g. Poe: max health.</summary>
+    public List<string> Lacks { get; set; } = new();
+    /// <summary>Stats that do nothing for the character, e.g. armor for one who can't be damaged.</summary>
+    public List<string> Ignores { get; set; } = new();
+    /// <summary>Weapons the bonus names: adept with them, or the ability triggers them.</summary>
+    public List<string> Weapons { get; set; } = new();
 }
 
 // ---- What the overlay shows -------------------------------------------------------------
@@ -311,7 +328,15 @@ internal sealed class EvolutionAdvisor
     //                 otherwise 2.
     //      Pairing    a new weapon that evolves with items you have: 2; with items your build
     //                 still wants: 1.
-    //      Character  the app's recommendation, core/good/optional (priority 1/2/3): 4/3/2.
+    //      Character  the app's recommendation, core/good/optional (priority 1/2/3): 4/3/2. A
+    //                 recommended evolved weapon counts for the weapons it comes from.
+    //      Bonus      the character's own bonus (src/data/character-profiles.json): a weapon that
+    //                 scales with a stat the bonus raises: 1 per stat, at most 2 (not Might and
+    //                 Cooldown, which help every weapon); one that scales with a stat the
+    //                 character lacks: -1. A weapon the bonus names (adept, or the ability
+    //                 triggers it): 3. An item that feeds the ability: 2; one that makes up for a
+    //                 weakness: 1; one that does nothing for the character: -2 (unless an
+    //                 evolution or the build plan wants it).
     //      Build      a weapon is affected by stats your items raise: 1 per item you have, 0.5
     //                 per item the build still wants, half that for Might and Cooldown, which
     //                 affect almost every weapon. An item raises a stat that affects your
@@ -333,11 +358,14 @@ internal sealed class EvolutionAdvisor
     private const int Slots = 6;
 
     private const double Owned = 1, Planned = 0.5, MaxBuild = 3;
+    /// <summary>Character bonus: at most 2 for a weapon's stats, 3 for a weapon the bonus names.</summary>
+    private const double MaxBonus = 2, AbilityWeapon = 3;
 
     private List<OfferRow> GradeOffers(PlayerItems me, List<PlayerItems> team, Func<string, bool> inGame, List<WeaponRow> weaponRows)
     {
         var rows = new List<OfferRow>();
         BuildPlan plan = Plan(me, inGame);
+        CharacterProfile profile = Profile(me.Character);
 
         // Free slots, and the items your weapons still need for their next evolution (the one the
         // overlay shows): they need passive slots.
@@ -417,6 +445,28 @@ internal sealed class EvolutionAdvisor
             int priority = Priority(me.Character, id);
             if (priority > 0) Add("character", 5 - priority, T("empfohlen", "recommended"));
 
+            // The character's own bonus.
+            if (profile != null)
+            {
+                if (isWeapon)
+                {
+                    HashSet<string> scales = ScalesOf(id);
+                    List<string> fits = profile.Boosts.Where(s => scales.Contains(s) && !Universal.Contains(s)).ToList();
+                    List<string> hurts = profile.Lacks.Where(s => scales.Contains(s) && !Universal.Contains(s)).ToList();
+                    if (fits.Count > 0) Add("bonus", Math.Min(MaxBonus, fits.Count), T("Bonus: ", "bonus: ") + StatList(fits));
+                    if (hurts.Count > 0) Add("weakness", -1, T("Schwäche: ", "weakness: ") + StatList(hurts));
+                    if (profile.Weapons.Contains(id)) Add("ability", AbilityWeapon, T("Charakterfähigkeit", "character ability"));
+                }
+                else
+                {
+                    HashSet<string> raises = RaisesOf(id, gameId);
+                    List<string> feeds = profile.Uses.Where(raises.Contains).ToList();
+                    List<string> offsets = profile.Lacks.Where(raises.Contains).ToList();
+                    if (feeds.Count > 0) Add("ability", 2, T("Fähigkeit: ", "ability: ") + StatList(feeds));
+                    else if (offsets.Count > 0) Add("ability", 1, T("gleicht aus: ", "offsets: ") + StatList(offsets));
+                }
+            }
+
             // Build: does the choice fit your weapons and items, and the build the run is heading for?
             if (!isWeapon)
             {
@@ -459,6 +509,15 @@ internal sealed class EvolutionAdvisor
                 Add("community", tier == 1 ? 2 : tier == 2 ? 1.5 : 1,
                     via == null ? T("Community", "community") : T("Community: ", "community: ") + Name(via));
 
+            // An item whose stats do nothing for the character (armor for one who can't be damaged),
+            // unless an evolution or the build plan wants it.
+            if (!isWeapon && profile != null && profile.Ignores.Count > 0 && !evolves && !plan.Passives.Contains(id))
+            {
+                HashSet<string> raises = RaisesOf(id, gameId);
+                if (raises.Count > 0 && raises.All(profile.Ignores.Contains))
+                    Add("useless", -2, T("wirkt nicht: ", "no effect: ") + StatList(raises));
+            }
+
             // Slots: does the choice take a slot that something more important needs? Only the
             // first finding counts.
             bool takesSlot = isNew && (isWeapon || !_data.NoSlot.Contains(id));
@@ -466,7 +525,7 @@ internal sealed class EvolutionAdvisor
             // Worth the last slot: brings an evolution closer, is a core or good recommendation, or
             // fits what you have (a weapon that evolves with your items; an item your build wants).
             bool worthLastSlot = evolves || (priority >= 1 && priority <= 2)
-                || (isWeapon ? found.Any(f => f.check == "pairing") : plan.Passives.Contains(id));
+                || (isWeapon ? found.Any(f => f.check == "pairing" || f.check == "ability") : plan.Passives.Contains(id));
             if (isWeapon && takesSlot && !neededWeapons.Contains(id) && freeWeapons - 1 < neededWeapons.Count)
                 Add("slots", -2, T("kein Platz mehr für ", "no room left for ") + NameList(neededWeapons));
             else if (!isWeapon && takesSlot && !needed.Contains(id) && freePassives - 1 < needed.Count)
@@ -484,7 +543,8 @@ internal sealed class EvolutionAdvisor
             {
                 // Evolution first: at least A; A+ if it also fits your build or the character.
                 bool fits = found.Any(f => f.check == "character")
-                    || found.Any(f => f.check == "build" && f.owned);
+                    || found.Any(f => f.check == "build" && f.owned)
+                    || found.Any(f => (f.check == "bonus" || f.check == "ability") && f.points > 0);
                 grade = fits ? "A+" : "A";
             }
             var positive = found.Where(f => f.points > 0).OrderByDescending(f => f.points).Take(2);
@@ -566,6 +626,16 @@ internal sealed class EvolutionAdvisor
                 else if (_data.Weapons.ContainsValue(rec.Key) && !me.Weapons.Contains(rec.Key)) plan.Weapons.Add(rec.Key);
             }
         }
+        // The character's own bonus: items that feed its ability or make up for a weakness, and the
+        // weapons it names.
+        CharacterProfile profile = Profile(me.Character);
+        if (profile != null)
+        {
+            foreach (string item in profile.Uses.Concat(profile.Lacks).SelectMany(ItemsFor))
+                if (!me.Passives.Contains(item) && !plan.Passives.Contains(item) && Wanted(item)) plan.Passives.Add(item);
+            foreach (string weapon in profile.Weapons)
+                if (!me.Weapons.Contains(weapon) && !plan.Weapons.Contains(weapon) && Wanted(weapon)) plan.Weapons.Add(weapon);
+        }
         foreach (string weapon in me.Weapons)
         {
             foreach (EvolutionEntry e in _data.Evolutions)
@@ -632,14 +702,56 @@ internal sealed class EvolutionAdvisor
     {
         if (character == null || !_data.Recommendations.TryGetValue(character, out Dictionary<string, int> items)) return 0;
         int best = items.TryGetValue(id, out int own) ? own : 0;
+        void Take(int prio) { if (prio >= 1 && prio <= 3 && (best == 0 || prio < best)) best = prio; }
+        // An evolved weapon counts with the priority of the weapons it comes from.
         foreach (EvolutionEntry e in _data.Evolutions)
         {
             if (e.Result != id) continue;
             foreach (Ingredient w in e.Weapons)
-                if (items.TryGetValue(w.Id, out int prio) && prio >= 1 && prio <= 3 && (best == 0 || prio < best)) best = prio;
+                if (items.TryGetValue(w.Id, out int prio)) Take(prio);
         }
+        // A weapon counts with the priority of what it evolves into, also over several steps:
+        // Thousand Edge recommended -> Knife; Tri-Bracelet -> Bi-Bracelet -> Bracelet.
+        Take(PriorityOfResults(id, items, 0));
         return best >= 1 && best <= 3 ? best : 0;
     }
+
+    // The best priority among the weapons `id` evolves into (directly or later), 0 if none.
+    private int PriorityOfResults(string id, Dictionary<string, int> items, int depth)
+    {
+        if (depth >= 4) return 0;
+        int best = 0;
+        foreach (EvolutionEntry e in _data.Evolutions)
+        {
+            if (!e.Weapons.Any(w => w.Id == id)) continue;
+            int prio = items.TryGetValue(e.Result, out int own) ? own : 0;
+            int later = PriorityOfResults(e.Result, items, depth + 1);
+            foreach (int p in new[] { prio, later })
+                if (p >= 1 && p <= 3 && (best == 0 || p < best)) best = p;
+        }
+        return best;
+    }
+
+    private CharacterProfile Profile(string character) =>
+        character != null && _data.Profiles.TryGetValue(character, out CharacterProfile p) ? p : null;
+
+    // The passive items that raise a stat (Wings for move speed ...), from the app's stat items.
+    private IEnumerable<string> ItemsFor(string stat) =>
+        _data.ItemStats.Where(kv => kv.Value.Contains(stat)).Select(kv => kv.Key);
+
+    // Stat names as the app shows them (src/i18n/strings.ts, "stat").
+    private static readonly Dictionary<string, (string de, string en)> StatNames = new()
+    {
+        ["might"] = ("Macht", "Might"), ["area"] = ("Fläche", "Area"), ["speed"] = ("Geschwindigkeit", "Speed"),
+        ["duration"] = ("Dauer", "Duration"), ["amount"] = ("Anzahl", "Amount"), ["cooldown"] = ("Abklingzeit", "Cooldown"),
+        ["luck"] = ("Glück", "Luck"), ["maxHealth"] = ("Max. Gesundheit", "Max Health"), ["recovery"] = ("Erholung", "Recovery"),
+        ["armor"] = ("Rüstung", "Armor"), ["moveSpeed"] = ("Bewegungsgeschwindigkeit", "Move Speed"), ["magnet"] = ("Magnet", "Magnet"),
+        ["growth"] = ("Wachstum", "Growth"), ["greed"] = ("Gier", "Greed"), ["curse"] = ("Fluch", "Curse"),
+        ["revival"] = ("Wiederbelebung", "Revival"),
+    };
+
+    private string StatList(IEnumerable<string> stats) =>
+        string.Join(", ", stats.Select(s => StatNames.TryGetValue(s, out var n) ? T(n.de, n.en) : s));
 
     // What the result of an evolution can become afterwards: evolutions with it as a weapon
     // (mostly unions, e.g. Mannajja + Arrow of Goth -> Dies Irae).

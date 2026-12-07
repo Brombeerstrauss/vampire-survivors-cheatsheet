@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { EvolutionLine } from '../components/EvolutionLine.tsx'
 import {
   Card,
@@ -13,7 +13,9 @@ import {
   UnverifiedBadge,
 } from '../components/ui.tsx'
 import { buttonClass, matches } from '../components/styles.ts'
-import type { AvoidedItem, Character, RecommendedItem } from '../data/types.ts'
+import { profileFor, WEAPON_FIT_STATS } from '../data/profiles.ts'
+import { STAT_ITEMS } from '../data/stats.ts'
+import type { AvoidedItem, Character, RecommendedItem, Stat } from '../data/types.ts'
 import { useI18n } from '../i18n/index.ts'
 import { searchNames, sortByName } from '../i18n/names.ts'
 import type { Catalog } from '../logic/catalog.ts'
@@ -153,6 +155,8 @@ function CharacterDetail({ character }: { character: Character }) {
         )}
       </Section>
 
+      <ProfileFacts character={character} />
+
       <Section title={t.recommendations}>
         {recWeapons.length === 0 && recPassives.length === 0 ? (
           <EmptyHint>{t.noRecommendations(name)}</EmptyHint>
@@ -239,6 +243,60 @@ function AvoidList({ items }: { items: AvoidedItem[] }) {
         })}
       </ul>
     </div>
+  )
+}
+
+/** What fits the character's bonus (src/data/character-profiles.json), as short lines with links. */
+function ProfileFacts({ character }: { character: Character }) {
+  const { catalog } = useAppState()
+  const { t, lang, shortName } = useI18n()
+  const profile = profileFor(character.id)
+  if (!profile) return null
+
+  const link = (href: string, label: string) => (
+    <a key={href} href={href} className="underline decoration-white/30 underline-offset-2 hover:decoration-white">
+      {label}
+    </a>
+  )
+  const joined = (parts: ReactNode[]) => parts.flatMap((part, i) => (i === 0 ? [part] : [', ', part]))
+  // A stat with the passive item that raises it: "Recovery (Pummarola)"; just the item when
+  // both are called the same ("Armor").
+  const withItems = (stats: Stat[]) =>
+    joined(
+      stats.map((stat) => {
+        const item = catalog.passive(STAT_ITEMS[stat])
+        if (item && shortName(item) === t.stat[stat]) return link(passiveHref(item.id), t.stat[stat])
+        return (
+          <span key={stat}>
+            {t.stat[stat]}
+            {item && <> ({link(passiveHref(item.id), shortName(item))})</>}
+          </span>
+        )
+      }),
+    )
+  const fitStats = (profile.boosts ?? []).filter((stat) => WEAPON_FIT_STATS.includes(stat))
+  const weapons = (profile.weapons ?? []).flatMap((id) => {
+    const weapon = catalog.weapon(id)
+    return weapon ? [link(weaponHref(id), shortName(weapon))] : []
+  })
+  const lines: ReactNode[] = []
+  const list = new Intl.ListFormat(lang, { type: 'conjunction' })
+  if (fitStats.length) lines.push(t.profileBoosts(list.format(fitStats.map((stat) => t.stat[stat]))))
+  if (weapons.length) lines.push(<>{t.profileWeapons} {joined(weapons)}</>)
+  if (profile.uses?.length) lines.push(<>{t.profileUses} {withItems(profile.uses)}</>)
+  if (profile.lacks?.length) lines.push(<>{t.profileLacks} {withItems(profile.lacks)}</>)
+  if (profile.ignores?.length) lines.push(<>{t.profileIgnores} {withItems(profile.ignores)}</>)
+  if (lines.length === 0) return null
+
+  return (
+    <Section title={t.profileTitle}>
+      <ul className="list-disc space-y-1 pl-5 text-white/80">
+        {lines.map((line, i) => (
+          <li key={i}>{line}</li>
+        ))}
+      </ul>
+      <p className="mt-2 text-sm text-white/50">{t.profileHint}</p>
+    </Section>
   )
 }
 

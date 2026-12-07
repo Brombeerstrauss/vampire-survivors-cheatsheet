@@ -1,7 +1,7 @@
 {
   "name": "vampire-survivors-cheatsheet",
   "private": true,
-  "version": "0.4.0",
+  "version": "0.5.0",
   "type": "module",
   "description": "Unofficial companion app (PWA) for Vampire Survivors in English and German: evolutions, run tracker, recommendations",
   "license": "MIT",

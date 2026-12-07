@@ -100,13 +100,26 @@ During a run the mod reads the character, weapons and passive items of every pla
      that don't and gets at least an A: a missing ingredient ("for Bloody Tear"), a level a
      weapon needs while all ingredients are there ("max for ..."), or a new weapon whose
      evolution items you already have ("pairs with Bracer"). **A+** if it also fits your
-     current build or is recommended for the character.
+     current build, is recommended for the character or fits its bonus.
   2. **Within each group, points** (per check only its best finding counts):
      - *Evolution:* ingredient or max level with all ingredients 3, max level with ingredients
        still missing 2. *Pairing:* evolves with items you have 2, with items your build still
        wants 1.
      - *Character:* the app's recommendation, core/good/optional = 4/3/2, the strongest check after
-       evolutions: a good recommendation alone is an A.
+       evolutions: a good recommendation alone is an A. A recommended evolved weapon counts for
+       the weapons it comes from (Thousand Edge recommended: Knife counts as recommended).
+     - *Bonus:* what the character's own bonus does, read by hand from its bonus text
+       (`src/data/character-profiles.json`, one line per character). A weapon affected by a stat
+       the bonus raises: 1 per stat, at most 2 ("bonus: Amount" for Gennaro's extra projectile;
+       Might and Cooldown don't count, they help every weapon); one affected by a stat the
+       character lacks: -1 ("weakness: Speed"). A weapon the bonus names, because the character
+       is adept with it or the ability triggers it: 3 ("character ability", Zephyr and knives).
+       An item that feeds the ability: 2 ("ability: Cooldown" for Space Dude, "ability:
+       Recovery" for overheal abilities); one that makes up for a weakness: 1 ("offsets: Max
+       Health" for Poe); one whose stats do nothing for the character: -2 ("no effect: Armor"
+       for characters who can't be damaged), unless an evolution or the build wants it. The
+       items for the ability and the weakness, and the weapons the bonus names, also count as
+       what "your build still wants" below.
      - *Build:* a weapon is affected by stats your items raise (the wiki's "Stats and passive
        items" table, the app's `affectedBy`; otherwise the stats its level-ups raise in the
        game's data): 1 per item you have ("uses Bracer, Duplicator"), 0.5 per item your build
@@ -410,7 +423,7 @@ curl http://127.0.0.1:47321/state
 Example for `/state`:
 
 ```json
-{"v":1,"plugin":"0.14.1","inRun":true,"time":1731600000000,
+{"v":1,"plugin":"0.15.0","inRun":true,"time":1731600000000,
  "players":[{"index":0,"character":"ANTONIO",
    "weapons":[{"type":"WHIP","level":3}],
    "passives":[{"type":"MAXHEALTH","level":1}]}]}

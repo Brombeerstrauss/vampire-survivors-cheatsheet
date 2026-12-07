@@ -43,13 +43,47 @@
 --- Slots: Antonio, Kaiser Knuckle + Bracelet (Tri-Bracelet in two steps, no slot kept)
   A  6.25  King Bible             recommended · fits the build: Spinach, Spellbinder +1
   D  0.75  Lightning Ring         community: Thunder Loop · fits the build: Spinach, Candelabrador · last weapon slot
+--- Profile: Gennaro, +1 projectile (weapons with Amount fit)
+  A   4.5  Axe                    uses Bracer · community: Death Spiral
+  B  2.25  Laurel                 community: Crimson Shroud · fits the build: Empty Tome
+  C   1.5  Garlic                 community: Soul Eater · fits the build: Empty Tome, Spinach
+--- Profile: Dommario, +Duration and Speed, -Move Speed
+  A  8.25  Runetracer             recommended · bonus: Duration, Speed
+  A  7.25  Santa Water            recommended · uses Spellbinder
+  A     5  Wings                  recommended · offsets: Move Speed
+  C  1.75  Lightning Ring         community: Thunder Loop · fits the build: Candelabrador, Empty Tome
+--- Profile: Space Dude, Empty Tome feeds his ability
+  A+   14  Empty Tome             recommended · for Photonstorm
+  A   4.5  Spinach                boosts Phas3r · community
+  C     1  Armor                  community
+--- Profile: Poe, -30 Max Health
+  A   5.5  Hollow Heart           recommended · community
+  B     2  Crown                  community
+  C     1  Armor                  community
+--- Profile: Ghost Lino can't be damaged
+  B     2  Spinach                community
+  D  -0.5  Hollow Heart           community · no effect: Max Health
+  D    -1  Armor                  community · no effect: Armor
+--- Profile: Zephyr, adept with knives
+  A+    7  Curved Knife           character ability · pairs with Bracer
+  A     4  Pocket Knife           character ability · uses Bracer
+  B   2.5  Axe                    community: Death Spiral · uses Bracer
+--- Profile: Boon Marrabbio, -110% Speed
+  C     1  Axe                    community: Death Spiral · fits the build: Bracer · weakness: Speed
+  C     1  Garlic                 community: Soul Eater
+--- Recommended evolution: Hugh, Knife for Thousand Edge
+  A     5  Knife                  recommended · community: Thousand Edge
+  C   1.5  Axe                    community: Death Spiral
+--- Recommended evolution: Morris, Bracelet for Tri-Bracelet
+  A     7  Bracelet               recommended · character ability
+  C   1.5  Axe                    community: Death Spiral
 --- Your example: Alucard with Bracer, Duplicator, Empty Tome
   A+  4.5  Knife                  uses Bracer, Duplicator +1 · pairs with Bracer
   A     4  Runetracer             uses Bracer, Duplicator +1 · community: NO FUTURE
   A   3.5  King Bible             uses Bracer, Duplicator +1 · community
   A     3  Santa Water            uses Duplicator, Empty Tome · community: La Borra
   B   2.5  Whip                   uses Duplicator, Empty Tome · community: Bloody Tear
-  C   1.5  Garlic                 community: Soul Eater · uses Empty Tome
+  B   2.5  Garlic                 fits the build: Pummarola · community: Soul Eater
 --- Few items: Antonio with Whip only
   A  5.75  King Bible             recommended · fits the build: Spellbinder
   A  4.25  Garlic                 recommended · community: Soul Eater
@@ -63,12 +97,12 @@
   C   1.5  Bracer                 community · fits the build: King Bible
   C     1  Wings                  community
 --- Babi-Onna: Empty Tome is to be avoided
-  A     6  Lifesign Scan          recommended · community: Paranormal Scan
+  A   6.5  Lifesign Scan          recommended · community: Paranormal Scan
   A     5  Wings                  recommended · community
   A     5  Spinach                boosts Mirage Robe · community
   D    -1  Empty Tome             avoid: Completely worthless per the wiki: Babi-Onna ignores Cooldown.
 --- Congregation: Tirajisu now recommended
-  A   4.5  Tirajisú               recommended · community
+  A   6.5  Tirajisú               recommended · ability: Revival
   A     3  Empty Tome             community · boosts Screams from the Void
 --- Congregation, start: Screams from the Void L1
   A     3  Empty Tome             community · boosts Screams from the Void
@@ -98,8 +132,8 @@
   A     3  Axe                    uses Duplicator · community: Death Spiral
   B   2.5  King Bible             uses Duplicator · community
   B   2.5  Magic Wand             uses Duplicator · community: Holy Wand
+  B     2  Garlic                 fits the build: Pummarola · community: Soul Eater
   C   1.5  Spellbinder            community
-  C     1  Garlic                 community: Soul Eater
   C     1  Armor                  community
 --- Evolved Bloody Tear owned: inherits Whip stats
   A   4.5  Candelabrador          boosts Bloody Tear · community

@@ -6,7 +6,8 @@ apply to the game data.
 ## What is the game data?
 
 - all files under `src/data/packs/` and the files `src/data/packs.json`,
-  `src/data/community-tiers.json` and `src/data/stat-items.json`
+  `src/data/community-tiers.json`, `src/data/character-profiles.json` and
+  `src/data/stat-items.json`
 - the German texts under `tools/wiki-import/texts/`
 - the file `cheatsheet-data.json` that the mod's build makes from this data (it is part of the
   mod's release ZIP)

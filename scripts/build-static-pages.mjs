@@ -25,6 +25,9 @@ const weapons = load('weapons', 'weapons')
 const passives = load('passives', 'passives')
 const evolutions = load('evolutions', 'evolutions')
 const recommendations = load('recommendations', 'recommendations')
+// What each character's bonus does (src/data/character-profiles.json) and the item for each stat.
+const profiles = new Map(read('src/data/character-profiles.json').profiles.map((p) => [p.character, p]))
+const statItems = read('src/data/stat-items.json')
 const byId = new Map([...characters, ...weapons, ...passives].map((e) => [e.id, e]))
 const packName = (id, lang) => packs.find((p) => p.id === id)?.name[lang] ?? id
 
@@ -102,6 +105,17 @@ const L = {
     avoid: 'Better avoid',
     noRecs: 'No recommendations yet.',
     priority: { 1: 'core', 2: 'good', 3: 'optional' },
+    profile: 'What fits the bonus',
+    profileBoosts: (stats) => `Weapons that scale with ${stats} get more out of the bonus.`,
+    profileUses: 'Feeds the ability:',
+    profileLacks: 'Makes up for the weakness:',
+    profileIgnores: 'Does nothing:',
+    profileWeapons: 'The ability works with:',
+    stat: {
+      might: 'Might', area: 'Area', speed: 'Speed', duration: 'Duration', amount: 'Amount', cooldown: 'Cooldown',
+      luck: 'Luck', maxHealth: 'Max Health', recovery: 'Recovery', armor: 'Armor', moveSpeed: 'Move Speed',
+      magnet: 'Magnet', growth: 'Growth', greed: 'Greed', curse: 'Curse', revival: 'Revival',
+    },
     openInApp: 'Open in the app',
     allChars: 'All characters',
   },
@@ -165,6 +179,18 @@ const L = {
     avoid: 'Eher meiden',
     noRecs: 'Noch keine Empfehlungen.',
     priority: { 1: 'Kern', 2: 'gut', 3: 'optional' },
+    profile: 'Was zum Bonus passt',
+    profileBoosts: (stats) => `Waffen, die mit ${stats} skalieren, holen mehr aus dem Bonus.`,
+    profileUses: 'Stärkt die Fähigkeit:',
+    profileLacks: 'Gleicht die Schwäche aus:',
+    profileIgnores: 'Bringt nichts:',
+    profileWeapons: 'Fähigkeit wirkt mit:',
+    stat: {
+      might: 'Macht', area: 'Fläche', speed: 'Geschwindigkeit', duration: 'Dauer', amount: 'Anzahl',
+      cooldown: 'Abklingzeit', luck: 'Glück', maxHealth: 'Max. Gesundheit', recovery: 'Erholung', armor: 'Rüstung',
+      moveSpeed: 'Bewegungsgeschwindigkeit', magnet: 'Magnet', growth: 'Wachstum', greed: 'Gier', curse: 'Fluch',
+      revival: 'Wiederbelebung',
+    },
     openInApp: 'In der App öffnen',
     allChars: 'Alle Charaktere',
   },
@@ -342,6 +368,34 @@ function recsFor(id) {
   }
 }
 
+// What fits the character's bonus, as in the app (CharactersView, ProfileFacts); '' if nothing applies.
+const WEAPON_FIT_STATS = ['area', 'amount', 'duration', 'speed', 'luck']
+function profileBlock(id, lang) {
+  const p = profiles.get(id)
+  if (!p) return ''
+  const t = L[lang]
+  const list = (items) => new Intl.ListFormat(lang, { type: 'conjunction' }).format(items)
+  // A stat with the item that raises it, "Recovery (Pummarola)"; just "Armor" when both are called the same.
+  const withItems = (stats) =>
+    stats
+      .map((s) => {
+        const item = statItems[s] ? nameOf(statItems[s], lang) : ''
+        return esc(t.stat[s]) + (item && item !== t.stat[s] ? ` (${esc(item)})` : '')
+      })
+      .join(', ')
+  const fit = (p.boosts ?? []).filter((s) => WEAPON_FIT_STATS.includes(s))
+  const lines = [
+    fit.length ? esc(t.profileBoosts(list(fit.map((s) => t.stat[s])))) : '',
+    p.weapons?.length ? `${t.profileWeapons} ${esc(p.weapons.map((w) => nameOf(w, lang)).join(', '))}` : '',
+    p.uses?.length ? `${t.profileUses} ${withItems(p.uses)}` : '',
+    p.lacks?.length ? `${t.profileLacks} ${withItems(p.lacks)}` : '',
+    p.ignores?.length ? `${t.profileIgnores} ${withItems(p.ignores)}` : '',
+  ].filter(Boolean)
+  return lines.length ? `      <h2>${t.profile}</h2>
+      <ul>${lines.map((l) => `<li>${l}</li>`).join('')}</ul>
+` : ''
+}
+
 function recList(items, lang) {
   const t = L[lang]
   return (
@@ -400,6 +454,7 @@ for (const c of characters) {
       (c.note ? `      <p class="muted">${esc(text(c.note, lang))}</p>\n` : '') +
       `      <h2>${t.starting(c.startingWeapons.length)}</h2>\n` +
       (starts.length ? `      <ul class="recs">${starts.join('')}</ul>\n` : `      <p class="muted">${t.noStart}</p>\n`) +
+      profileBlock(c.id, lang) +
       `      <h2>${t.recs}</h2>\n` +
       recs.summaries.map((s) => `      <p>${esc(text(s, lang))}</p>\n`).join('') +
       (recs.weapons.length ? `      <h3>${t.recWeapons}</h3>\n      ${recList(recs.weapons, lang)}\n` : '') +

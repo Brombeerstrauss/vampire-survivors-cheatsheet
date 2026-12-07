@@ -2,10 +2,11 @@ import Ajv from 'ajv'
 import { describe, expect, it } from 'vitest'
 import { checkIntegrity } from './integrity.ts'
 import { loadGameData, PACK_FILES } from './load.ts'
+import characterProfilesFile from './character-profiles.json'
 import communityTiersFile from './community-tiers.json'
 import { STAT_ITEMS } from './stats.ts'
 import packsFile from './packs.json'
-import type { CommunityTiers, GameData, LocalizedText } from './types.ts'
+import type { CharacterProfiles, CommunityTiers, GameData, LocalizedText } from './types.ts'
 
 const both = (text: string): LocalizedText => ({ de: text, en: text })
 
@@ -96,6 +97,30 @@ describe('Community tiers', () => {
       if (seen.has(entry.id)) problems.push(`"${entry.id}" appears more than once`)
       seen.add(entry.id)
       for (const source of entry.sources) if (!sources.has(source)) problems.push(`"${entry.id}": unknown source "${source}"`)
+    }
+    expect(problems).toEqual([])
+  })
+})
+
+describe('Character profiles', () => {
+  const file = characterProfilesFile as CharacterProfiles
+
+  it('character-profiles.json matches its schema', () => {
+    expect(schemaErrors('character-profiles', characterProfilesFile)).toEqual([])
+  })
+
+  // A new character needs a line, even an empty one: { "character": "<id>" } = checked, nothing applies.
+  it('has exactly one entry per character, in order, naming known weapons', () => {
+    const { data } = loadGameData(packsFile, files)
+    const weapons = new Set(data.weapons.map((w) => w.id))
+    const problems: string[] = []
+    const ids = file.profiles.map((p) => p.character)
+    if (JSON.stringify(ids) !== JSON.stringify(data.characters.map((c) => c.id)))
+      problems.push('the entries differ from the characters (missing, extra, twice or in another order)')
+    for (const p of file.profiles) {
+      for (const id of p.weapons ?? []) if (!weapons.has(id)) problems.push(`${p.character}: unknown weapon "${id}"`)
+      const both = (p.boosts ?? []).filter((s) => p.lacks?.includes(s) || p.ignores?.includes(s))
+      if (both.length) problems.push(`${p.character}: ${both.join(', ')} both boosted and lacking or ignored`)
     }
     expect(problems).toEqual([])
   })
