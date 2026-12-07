@@ -103,8 +103,16 @@ During a run the mod reads the character, weapons and passive items of every pla
      current build, is recommended for the character or fits its bonus.
   2. **Within each group, points** (per check only its best finding counts):
      - *Evolution:* ingredient or max level with all ingredients 3, max level with ingredients
-       still missing 2. *Pairing:* evolves with items you have 2, with items your build still
-       wants 1.
+       still missing 2. Only evolutions that still fit into your slots count: a union needs a
+       slot for each of its weapons at once (Spellstrom three: with one weapon slot left,
+       Spellstream gets no points for it). *A step later* (not "evolution first"): an
+       ingredient for the evolution after the next one, up to two steps on ("later for Million
+       Cut": Valmanway while you have the Knife, which first becomes Thousand Edge; "later for
+       Argent Flow": Torrona's Box with Silver Wind), or for an evolved weapon your next
+       evolution needs (Whip and Hollow Heart for Bloody Tear, which Fuwalafuwaloo needs next
+       to Vento Sacro): 2; a level such an evolution still needs for an item you have: 1. Items
+       for these evolutions also count as what "your build still wants" below. *Pairing:*
+       evolves with items you have 2, with items your build still wants 1.
      - *Character:* the app's recommendation, core/good/optional = 4/3/2, the strongest check after
        evolutions: a good recommendation alone is an A. A recommended evolved weapon counts for
        the weapons it comes from (Thousand Edge recommended: Knife counts as recommended).
@@ -136,9 +144,11 @@ During a run the mod reads the character, weapons and passive items of every pla
        weapons still need for their next evolution (e.g. Ebony Wings for Peachone's union; a
        partner that is an evolved weapon, like Bloody Tear, counts as its base weapon, and needs
        no slot if you have that): -2 ("no room left for Hollow Heart"); a new weapon whose own evolution item would find
-       no room: -1; a new weapon or item that takes the last slot of its kind without being
-       worth it (it brings no evolution closer, isn't a core or good recommendation, and a
-       weapon doesn't pair with your items, an item isn't one your build wants): -1 ("last
+       no room: -1; a new weapon that evolves only in unions whose other weapons would find no
+       room: -1 ("no room for SpellStream, SpellStrike"); a new weapon or item that takes the
+       last slot of its kind without being worth it (it brings no evolution closer, isn't a
+       core or good recommendation, and a weapon doesn't pair with your items or evolve later,
+       an item isn't one your build wants): -1 ("last
        weapon slot", "last item slot"); upgrading something you have when that kind has two
        slots left: +0.5, at most one: +1 ("no new slot"). Only the first that applies counts.
        Characters with extra slots aren't known yet, the check assumes 6.

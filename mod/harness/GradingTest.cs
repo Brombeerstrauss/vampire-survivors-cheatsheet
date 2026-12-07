@@ -89,6 +89,21 @@ public static class GradingTest
             "knife", "axe");
         Run("Recommended evolution: Morris, Bracelet for Tri-Bracelet", "TP_MORRIS", new() { I("kaiser-knuckle", 2) }, new() { I("armor", 1) },
             "bracelet", "axe");
+        // Unions of three weapons and evolutions that need another evolution first.
+        Run("Union of three: Spellstring, room for both partners", "ANTONIO", new() { I("whip", 2), I("spellstring", 2) }, new() { I("armor", 1) },
+            "spellstream", "spellstrike", "axe");
+        Run("Union of three: Spellstring, one weapon slot left", "ANTONIO",
+            new() { I("whip", 2), I("spellstring", 2), I("garlic", 2), I("king-bible", 2), I("magic-wand", 2) }, new() { I("armor", 1) },
+            "spellstream", "axe");
+        Run("Union of three: new Spellstring, two weapon slots left", "ANTONIO",
+            new() { I("whip", 2), I("garlic", 2), I("king-bible", 2), I("magic-wand", 2) }, new() { I("armor", 1) },
+            "spellstring", "axe");
+        Run("Second evolution: Knife -> Thousand Edge, then Million Cut with Valmanway", "ANTONIO", new() { I("knife", 3) }, new() { I("bracer", 1) },
+            "valmanway", "axe");
+        Run("Second evolution: Silver Wind -> Festive Winds, then Argent Flow with Torrona's Box", "ANTONIO", new() { I("silver-wind", 3) },
+            new() { I("pummarola", 1) }, "torrona-s-box", "armor");
+        Run("Evolved partner: Dommario, Vento Sacro needs Bloody Tear (Whip + Hollow Heart)", "DOMMARIO", new() { I("vento-sacro", 2) }, new() { I("armor", 1) },
+            "whip", "hollow-heart", "axe");
         Run("Your example: Alucard with Bracer, Duplicator, Empty Tome", "TP_ALUCARD", new() { I("alucart-sworb", 3) },
             new() { I("bracer", 1), I("duplicator", 1), I("empty-tome", 1) },
             "knife", "king-bible", "whip", "garlic", "santa-water", "runetracer");

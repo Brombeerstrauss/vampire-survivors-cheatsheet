@@ -208,7 +208,13 @@ des Spiels (`steamapps/compatdata/1794680/pfx/user.reg`, setzt `build-linux.sh` 
 | `VSCheatsheetBridge.csproj` | Version (`<Version>0.15.0</Version>`), Build, Daten-Export, Release-ZIP |
 
 **Level-up-Noten** (`EvolutionAdvisor.GradeOffers`): Punkte je Karte aus
-- Entwicklung (3 bzw. 2) und Partner für eine Entwicklung (2 vorhanden, 1 geplant),
+- Entwicklung (3 bzw. 2) und Partner für eine Entwicklung (2 vorhanden, 1 geplant); nur Entwicklungen,
+  für die die Slots noch reichen (eine Union braucht alle ihre Waffen gleichzeitig, Spellstrom drei;
+  seit 0.15.0, `Fits`). Eine Stufe später (zählt nicht als "Entwicklung zuerst"): Zutat für die
+  Entwicklung danach, bis zwei Schritte weiter, oder für eine entwickelte Waffe, die die nächste
+  Entwicklung braucht (Valmanway für Million Cut, solange du nur das Knife hast; Whip und Hollow Heart
+  für Bloody Tear, die Fuwalafuwaloo neben Vento Sacro braucht), 2 Punkte "später für …", Level dafür 1
+  (`LaterNeeds`); ihre Items kommen in den Build-Plan,
 - Charakter-Empfehlung (Kern/gut/optional -> 4/3/2 Punkte; nach den Entwicklungen das stärkste Kriterium,
   eine "gute" Empfehlung allein ist schon ein A); eine empfohlene entwickelte Waffe zählt für ihre
   Basiswaffen (Thousand Edge empfohlen -> Knife empfohlen),
@@ -227,10 +233,11 @@ des Spiels (`steamapps/compatdata/1794680/pfx/user.reg`, setzt `build-linux.sh` 
 - Slots (nur die erste zutreffende Regel): −2 neue Waffe bzw. neues Item blockiert nötige
   Entwicklungspartner (auch Partner-Waffen von Unions, z. B. Ebony Wings für Peachone; ist der Partner
   selbst eine entwickelte Waffe wie Bloody Tear, zählt ihre Basiswaffe, und hast du die, wird nichts
-  freigehalten: `SlotWeapons`), −1 neue Waffe
-  ohne Platz für ihren Partner, −1 neue Waffe bzw. neues Item nimmt den letzten Slot ihrer Art, ohne
-  das wert zu sein (keine Entwicklung, keine Kern-/gute Empfehlung, Waffe passt zu keinem Item und ist
-  keine Waffe der Charakterfähigkeit bzw. Item nicht im Build-Plan), Upgrade +0,5 bei 2 freien Slots, +1 bei höchstens 1 (6 Slots,
+  freigehalten: `SlotWeapons`; nur für Entwicklungen, die noch passen), −1 neue Waffe
+  ohne Platz für ihren Partner (Item, oder bei Waffen, die sich nur in Unions entwickeln, die anderen
+  Waffen), −1 neue Waffe bzw. neues Item nimmt den letzten Slot ihrer Art, ohne
+  das wert zu sein (keine Entwicklung, keine Kern-/gute Empfehlung, Waffe passt zu keinem Item, entwickelt
+  sich auch später nicht und ist keine Waffe der Charakterfähigkeit bzw. Item nicht im Build-Plan), Upgrade +0,5 bei 2 freien Slots, +1 bei höchstens 1 (6 Slots,
   `noSlot`-Items zählen nicht).
 
 A ab 3, B ab 2, C ab 1, sonst D. Bringt die Karte eine Entwicklung näher: mindestens A, A+ wenn sie
@@ -294,7 +301,8 @@ steht eine empfohlene Karte vor einer nicht empfohlenen (Kern vor gut vor option
   Änderungen. Der Import braucht `vampire.survivors.wiki`, `docs.google.com` und
   `doc-0c-58-sheets.googleusercontent.com` (deutsche Namensliste von poncle).
 - Mod **0.15.0**: Level-up-Noten berücksichtigen den Bonus jedes Charakters (Charakterprofile für alle 225
-  Charaktere, 109 mit Inhalt; PR #22, im Spiel ungetestet). 0.14.1: kein grünes Quadrat mehr um die
+  Charaktere, 109 mit Inhalt), Unions aus drei oder vier Waffen nur, wenn die Slots reichen, und Zutaten
+  für die Entwicklung danach ("später für Million Cut"); PR #22, im Spiel ungetestet. 0.14.1: kein grünes Quadrat mehr um die
   eigene Figur auf der Minimap (PR #21). 0.14.0: Level-up-Noten berücksichtigen freie Slots stärker (PR #20 von JonasArtmeier: Waffen-Slots
   für Union-Partner freihalten, entwickelte Partner zählen als ihre Basiswaffe, letzter Slot nur für Lohnendes, Upgrade-Bonus gestaffelt; im Spiel noch
   ungetestet). 0.13.1: Windows-Build repariert (PR #19 von JonasArtmeier: CS0656, Überwachter Ordnerzugriff;
@@ -332,7 +340,8 @@ Projektpfad, deshalb gibt es keine.
    bei A, z. B. King Bible statt Ebony Wings; soll das Blockieren schwerer wiegen?), die Charakterprofile
    aus 0.15.0 (wirken die Noten bei Charakteren mit Bonus sinnvoll, z. B. Gennaro, Dommario, Zephyr,
    Space Dude, Poe? Die Profile sind von Hand aus den Bonustexten gelesen; ein falsches Profil zeigt sich
-   als unpassender Grund wie "Bonus: …" oder "wirkt nicht: …" unter der Note). Wenn Ziehen oder
+   als unpassender Grund wie "Bonus: …" oder "wirkt nicht: …" unter der Note), "später für …" aus 0.15.0
+   (wiegt eine Zutat für die übernächste Entwicklung mit 2 Punkten richtig?). Wenn Ziehen oder
    Klicks nicht gehen: prüfen, ob sich das Overlay ziehen lässt; wenn nicht, kommen Maus-Eingaben unter
    Proton nicht an.
 2. **Build-Skripte auf echten Systemen testen**: `build-windows.cmd` baut und installiert auf Windows 11 (laut
