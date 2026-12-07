@@ -50,6 +50,22 @@ export function addWeapon(run: RunState, catalog: Catalog, id: WeaponId): RunSta
   return { ...run, weapons: [...run.weapons, { id }] }
 }
 
+/**
+ * Records a weapon you got. An evolved weapon whose recipe's weapons are all in the run replaces
+ * them, as the evolution does (Holy Wand takes the Magic Wand's slot); anything else is added.
+ */
+export function takeWeapon(run: RunState, catalog: Catalog, id: WeaponId): RunState {
+  const owned = new Set(run.weapons.map((w) => w.id))
+  const recipe = catalog
+    .evolutionsToWeapon(id)
+    .find(
+      (e) =>
+        (!e.characters || (run.character !== null && e.characters.includes(run.character))) &&
+        e.weapons.every((w) => owned.has(w.id)),
+    )
+  return recipe ? applyEvolution(run, catalog, recipe) : addWeapon(run, catalog, id)
+}
+
 export function addPassive(run: RunState, catalog: Catalog, id: PassiveId): RunState {
   const passive = catalog.passive(id)
   if (!passive || run.passives.some((p) => p.id === id)) return run

@@ -1,6 +1,6 @@
 // Builds the data for the mod's in-game overlay (mod/VSCheatsheetBridge) from the app's
 // game data: names in English and German, max levels, evolutions, the game ID mapping
-// (gameIds), the recommendations per character and the community tiers. That way there is
+// (gameIds), the recommendations and profiles per character and the community tiers. That way there is
 // only one data source.
 //   node scripts/export-mod-data.mjs <target.json>
 // The mod's build runs this script by itself.
@@ -22,6 +22,7 @@ const passives = load('passives', 'passives')
 const evolutions = load('evolutions', 'evolutions')
 const recommendations = load('recommendations', 'recommendations')
 const statItems = read('src/data/stat-items.json')
+const { profiles } = read('src/data/character-profiles.json')
 const { tiers: communityTiers } = read('src/data/community-tiers.json')
 
 const gameIdMap = (entries) => {
@@ -76,6 +77,11 @@ const data = {
   itemStats: Object.fromEntries(Object.entries(statItems).map(([stat, item]) => [item, [stat]])),
   // Passive items that don't take one of the 6 slots (for the level-up grades' slot check).
   noSlot: passives.filter((p) => p.noSlot).map((p) => p.id),
+  // Character -> what its bonus does (boosts, uses, lacks, ignores, weapons), for the level-up
+  // grades. Characters whose bonus says nothing of that are left out.
+  profiles: Object.fromEntries(
+    profiles.filter((p) => Object.keys(p).length > 1).map(({ character, ...profile }) => [character, profile]),
+  ),
 }
 
 try {
@@ -99,6 +105,6 @@ try {
 }
 console.log(
   `Mod data: ${evolutions.length} evolutions, ${Object.keys(names).length} names, ` +
-    `recommendations for ${Object.keys(recommended).length} characters, ` +
+    `recommendations for ${Object.keys(recommended).length} characters, profiles for ${Object.keys(data.profiles).length}, ` +
     `community tiers for ${communityTiers.length} weapons and items -> ${target}`,
 )

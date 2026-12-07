@@ -4,7 +4,7 @@ import { createCatalog } from '../logic/catalog.ts'
 import { checkEvolution } from '../logic/evolution.ts'
 import { EMPTY_RUN } from '../logic/run.ts'
 import type { SuggestionReason, SuggestionWarning } from '../logic/suggestions.ts'
-import { describeReason, describeWarning, readyText } from './describe.ts'
+import { describeReason, describeWarning, progressText, readyText } from './describe.ts'
 import { makeI18n } from './index.ts'
 import { loadSettings } from '../state/settings.ts'
 import { displayName, fullName, searchNames, sortByName } from './names.ts'
@@ -114,6 +114,23 @@ describe('Sentences from the logic', () => {
     const reason: SuggestionReason = { type: 'missingFor', result: 'bloody-tear' }
     expect(describeReason(reason, deI18n, catalog)).toBe('Fehlt für Blutige Träne')
     expect(describeReason(reason, enI18n, catalog)).toBe('Missing for Bloody Tear')
+  })
+
+  it('names the evolved weapon a part is for', () => {
+    const partOf: SuggestionReason = { type: 'partOf', via: 'holy-wand', result: 'spirit-of-light' }
+    expect(describeReason(partOf, deI18n, catalog)).toBe('Für Heiliger Zauberstab → Spirit of Light')
+    expect(describeReason(partOf, enI18n, catalog)).toBe('For Holy Wand → Spirit of Light')
+    expect(describeReason({ type: 'partOf', via: 'holy-wand' }, enI18n, catalog)).toBe('For Holy Wand')
+    expect(describeReason({ type: 'later', result: 'million-cut' }, deI18n, catalog)).toBe('Später für Million Cut')
+  })
+
+  it('says what a missing evolved weapon is made of', () => {
+    const run = { ...EMPTY_RUN, character: 'blackmore', weapons: [{ id: 'summon-spirit' }] }
+    const union = catalog.evolutionsFromWeapon('summon-spirit').find((e) => e.result === 'spirit-of-light')!
+    const check = checkEvolution(union, run, catalog)
+    expect(progressText(check, enI18n, catalog, run)).toBe('Holy Wand missing (from Magic Wand + Empty Tome)')
+    expect(progressText(check, deI18n, catalog, run)).toBe('Heiliger Zauberstab fehlt (aus Zauberstab + Leerer Foliant)')
+    expect(progressText(check, enI18n, catalog)).toBe('Holy Wand missing')
   })
 
   it('phrases warnings in both languages', () => {

@@ -7,10 +7,9 @@ import { MAX_PASSIVE_SLOTS, MAX_WEAPON_SLOTS } from '../data/types.ts'
 import { describeHint, describeReason, describeWarning, progressText, readyText } from '../i18n/describe.ts'
 import { useI18n } from '../i18n/index.ts'
 import type { Named } from '../i18n/names.ts'
-import { evolutionsForOwnedWeapon, type EvolutionCheck } from '../logic/evolution.ts'
+import { evolutionsForOwnedWeapon, recipeFor, type EvolutionCheck } from '../logic/evolution.ts'
 import {
   addPassive,
-  addWeapon,
   applyEvolution,
   canAddPassive,
   EMPTY_RUN,
@@ -20,6 +19,7 @@ import {
   removePassive,
   removeWeapon,
   startRun,
+  takeWeapon,
   usedPassiveSlots,
   type OwnedItem,
   type RunState,
@@ -277,7 +277,7 @@ function WeaponSlot({ item, run }: { item: OwnedItem; run: RunState }) {
 }
 
 function EvolutionStatus({ check }: { check: EvolutionCheck }) {
-  const { catalog, updateRun } = useAppState()
+  const { catalog, run, updateRun } = useAppState()
   const i18n = useI18n()
   const result = catalog.weapon(check.evolution.result)
   if (!result) return null
@@ -304,7 +304,7 @@ function EvolutionStatus({ check }: { check: EvolutionCheck }) {
   return (
     <div className="space-y-1.5">
       <EvolutionLine evolution={check.evolution} catalog={catalog} check={check} />
-      <p className="text-sm text-white/60">{progressText(check, i18n, catalog)}</p>
+      <p className="text-sm text-white/60">{progressText(check, i18n, catalog, run)}</p>
     </div>
   )
 }
@@ -358,7 +358,7 @@ function PassiveSlot({ item, run }: { item: OwnedItem; run: RunState }) {
 
 /** All suggestions, always fully expanded. */
 function SuggestionList({ suggestions }: { suggestions: Suggestion[] }) {
-  const { catalog, updateRun } = useAppState()
+  const { catalog, run, updateRun } = useAppState()
   const i18n = useI18n()
   const { t } = i18n
 
@@ -370,9 +370,17 @@ function SuggestionList({ suggestions }: { suggestions: Suggestion[] }) {
         const name = i18n.shortName(entry)
         const add = () =>
           updateRun(
-            (r, cat) => (s.type === 'weapon' ? addWeapon(r, cat, s.id) : addPassive(r, cat, s.id)),
+            (r, cat) => (s.type === 'weapon' ? takeWeapon(r, cat, s.id) : addPassive(r, cat, s.id)),
             t.added(name),
           )
+        // An evolved weapon can't be picked on a level-up: say what it is made of.
+        const recipe = s.type === 'weapon' ? recipeFor(s.id, run, catalog) : undefined
+        const madeFrom = recipe
+          ? [
+              ...recipe.weapons.map((w) => catalog.weapon(w.id)),
+              ...recipe.passives.map((p) => catalog.passive(p.id)),
+            ].flatMap((part) => (part ? [i18n.shortName(part)] : []))
+          : []
         return (
           <li key={`${s.type}:${s.id}`} className="flex items-start gap-2 rounded-xl bg-night-800/70 p-2 ring-1 ring-white/8">
             <a href={s.type === 'weapon' ? weaponHref(s.id) : passiveHref(s.id)} className="flex min-w-0 flex-1 items-start gap-2.5">
@@ -386,6 +394,7 @@ function SuggestionList({ suggestions }: { suggestions: Suggestion[] }) {
                 <span className="block text-sm text-white/70">
                   {s.reasons.map((r) => describeReason(r, i18n, catalog)).join(' · ')}
                 </span>
+                {madeFrom.length > 0 && <span className="block text-sm text-white/55">{t.madeFrom(madeFrom)}</span>}
               </span>
             </a>
             <button
@@ -476,7 +485,7 @@ function Pickers({
       emptyText={t.nothingFound}
       onClose={onClose}
       onPick={(id) => {
-        updateRun((r, cat) => (picker === 'weapon' ? addWeapon(r, cat, id) : addPassive(r, cat, id)))
+        updateRun((r, cat) => (picker === 'weapon' ? takeWeapon(r, cat, id) : addPassive(r, cat, id)))
         onClose()
       }}
     />

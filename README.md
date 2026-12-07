@@ -11,7 +11,7 @@ The app is available in **English and German**. It starts in English; you can sw
 - **Characters**: every character from the base game and all DLCs, with search, starting weapon, evolution and recommendations. Secret characters can be hidden. The list can be sorted as in the game or A–Z.
 - **Run tracker**: add the weapons and passive items of your current run (6 slots each). For each weapon, the app shows what is still missing for its evolution. Once all parts are there, it tells you what needs max level before the next chest brings the evolution. You don't enter levels. Unions, gifts, morphs and evolutions with several items are covered.
 - **Original images**: characters, weapons and items appear with the artwork from the game. The app loads it straight from the wiki and contains no copies itself; you can turn this off in the settings to get emojis instead.
-- **Suggestions**: missing evolution partners first, then weapons that pair with your items, then recommendations for the character. Warns when the slots won't be enough for the evolutions you are planning.
+- **Suggestions**: missing evolution partners first, then weapons that pair with your items, then recommendations for the character. An evolved weapon can't be picked on a level-up: one that is needed or recommended (Holy Wand for the union Spirit of Light) stays in the list as the goal with what it is made of, and its parts follow right after it (Magic Wand, Empty Tome). Its "+" records it like the evolution, in the slot of its base weapon. Parts of the evolution after the next one (Valmanway for Million Cut while you have the Knife) follow after the direct partners. Warns when the slots won't be enough for the evolutions you are planning.
 - **Weapons and items**: browse everything with description, evolution, origin and matching characters. For weapons also how they work and what triggers them, and which stats boost them, each with the passive item for it. Sorted as in the game or A–Z.
 - **DLC filter**: choose the DLCs you own in the settings. Evolutions across DLC boundaries only appear when all the content involved is enabled.
 - **Reset** the run with one tap, with an undo button.
@@ -63,6 +63,8 @@ All game data lives as JSON under `src/data/`:
 src/data/
 ├── packs.json                 list of packs (base game and DLCs)
 ├── community-tiers.json       general strength of weapons and items from community tier lists
+├── character-profiles.json    what each character's bonus does to stats and weapons
+├── stat-items.json            the passive item for each stat (might -> spinach)
 ├── packs/<pack>/
 │   ├── characters.json        characters
 │   ├── weapons.json           base and evolved weapons
@@ -88,6 +90,10 @@ Key rules:
 After every change, `npm test` checks that all files match their schema and that all references point to existing entries.
 
 **Adding a new DLC:** create a folder under `src/data/packs/` with the five files and add the pack to `packs.json`. No code changes are needed.
+
+### Character profiles
+
+`character-profiles.json` says, for every character, what its bonus does, read by hand from the bonus text: which stats it raises for the whole run (`boosts`, Gennaro: amount), which stats its ability depends on (`uses`, Space Dude: cooldown, overheal abilities: recovery), where it starts with a penalty (`lacks`, Poe: maxHealth), which stats do nothing for it (`ignores`, armor for a character who can't be damaged) and which weapons the bonus names (`weapons`, Zephyr is adept with knives). Temporary effects (at the start, at low health, after reviving) don't count. A character whose bonus says nothing of that has a line with only its ID, so `npm test` can check that no character is missing; a new character needs a line too. The app shows the profile on the character page ("What fits the bonus"), and the mod weighs it in its level-up grades.
 
 ### Community tiers
 
@@ -137,7 +143,7 @@ Tech: Vite, React, TypeScript, Tailwind CSS, vite-plugin-pwa (service worker for
 
 ## State of the data
 
-Checked against the wiki on 6 December 2026 (no changes since the import: base data 14 November 2026, weapon effects and the wiki's character tips 18 November 2026; community tiers as of 18 November 2026). Included are the base game and all eight DLCs released by then: Legacy of the Moonspell, Tides of the Foscari, Emergency Meeting, Operation Guns, Ode to Castlevania, Emerald Diorama, Ante Chamber and Legacy of the Bloodmoon. Together that is 225 characters, 352 weapons, 36 passive items and 165 evolutions.
+Checked against the wiki on 6 December 2026 (no changes since the import: base data 14 November 2026, weapon effects and the wiki's character tips 18 November 2026; community tiers as of 18 November 2026). Included are the base game and all eight DLCs released by then: Legacy of the Moonspell, Tides of the Foscari, Emergency Meeting, Operation Guns, Ode to Castlevania, Emerald Diorama, Ante Chamber and Legacy of the Bloodmoon. Together that is 225 characters, 352 weapons, 36 passive items and 165 evolutions. The character profiles (`character-profiles.json`) were read from these bonus texts on 7 December 2026.
 
 Every evolution was checked automatically against three pages of the wiki (evolution list, weapon list, item list), and every starting weapon against the character page and the weapon list. Where this was not clear, the entry has `verified: false`:
 

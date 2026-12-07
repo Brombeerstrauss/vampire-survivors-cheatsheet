@@ -1,6 +1,6 @@
 # Übergabe: Vampire Survivors Cheatsheet
 
-Stand: 06.12.2026. Für die Weiterarbeit mit einer anderen KI (z. B. in Mammouth AI) oder von Hand.
+Stand: 07.12.2026. Für die Weiterarbeit mit einer anderen KI (z. B. in Mammouth AI) oder von Hand.
 Abschnitt 1 ist zum Einfügen als erste Nachricht oder Projektanweisung gedacht, der Rest ist
 Nachschlagewerk. Lade diese Datei bei jeder neuen Unterhaltung mit hoch.
 
@@ -36,7 +36,7 @@ Zwei Teile in einem Repo:
    Waffen, Items, Entwicklungen, Run-Tracker, Empfehlungen, DLC-Filter, sortierbar ("wie im Spiel" oder A–Z).
    Live: https://brombeerstrauss.github.io/vampire-survivors-cheatsheet/ (wird bei jedem Push auf `main`
    automatisch über GitHub Actions gebaut und veröffentlicht, `.github/workflows/deploy.yml`). App-Version
-   0.4.0 (`package.json`). Dazu statische Seiten für Suchmaschinen: Entwicklungstabelle (`/evolutions/`,
+   0.5.0 (`package.json`). Dazu statische Seiten für Suchmaschinen: Entwicklungstabelle (`/evolutions/`,
    `/evolutions/de/`), eine Seite je Charakter (`/characters/<id>/`, `/characters/de/<id>/`, plus Übersicht)
    und Mod-Seiten (`/mod/`, `/mod/de/`). Ist der Mod verbunden und älter als die Version, die die App kennt, zeigt sie einen Update-Hinweis.
 2. **Mod `VSCheatsheetBridge`** (`mod/`): BepInEx-6-Plugin (IL2CPP) mit einem Overlay im Spiel:
@@ -62,6 +62,7 @@ was noch nicht ausdrücklich bestätigt ist, steht in Abschnitt 8.
 | `src/data/packs.json` | Liste der Packs |
 | `src/data/community-tiers.json` | Stärke aus Community-Tierlisten (Tier 1–3), Quellen stehen in der Datei |
 | `src/data/stat-items.json` | Stat -> passives Item (z. B. might -> spinach) |
+| `src/data/character-profiles.json` | was der Bonus jedes Charakters bewirkt, von Hand aus dem Bonustext gelesen: erhöhte Stats (`boosts`), Stats für die Fähigkeit (`uses`), Malus (`lacks`), Stats ohne Wirkung (`ignores`), genannte Waffen (`weapons`). Eine Zeile je Charakter; die App zeigt es auf der Charakterseite ("Was zum Bonus passt", `src/data/profiles.ts`), der Mod nutzt es für die Level-up-Noten. Der Wiki-Import überschreibt die Datei nicht |
 | `src/data/schema/` | JSON-Schemas; `src/data/data.test.ts` prüft Schema und Verweise |
 | `src/data/types.ts` | TypeScript-Typen mit Beschreibung jedes Felds |
 | `src/logic/` | Entwicklungslogik, Run, Vorschläge, Mod-Anbindung (mit Tests) |
@@ -118,6 +119,9 @@ und werden nur vom Wiki eingebunden, nie kopiert.
   deutscher Name, `nameDeHint` = eigene Übersetzung.
 - `verified: false`, wenn nicht sicher gegen das Wiki geprüft.
 - Neues DLC: Ordner unter `src/data/packs/` mit den fünf Dateien + Eintrag in `packs.json`, kein Code nötig.
+- Neuer Charakter: eine Zeile in `src/data/character-profiles.json`, aus dem Bonustext gelesen (nur
+  `character`, wenn der Bonus zu Stats und Waffen nichts sagt). `npm test` schlägt fehl, wenn einer fehlt.
+  Nur was den ganzen Run gilt; Effekte zum Start, bei wenig Leben oder nach dem Wiederbeleben zählen nicht.
 - Quellen nennen (Wiki, Tierlisten); keine Daten erfinden.
 
 **Mod-Technik (wichtig, sonst stürzt das Spiel ab oder es geht kaputt)**
@@ -201,22 +205,39 @@ des Spiels (`steamapps/compatdata/1794680/pfx/user.reg`, setzt `build-linux.sh` 
 | `TapHold.cs` | unterscheidet Tippen und Halten auf einer Taste (F7-Menü ohne Maus) |
 | `NullableAttributes.cs` | eigene `NullableAttribute`/`NullableContextAttribute`: ohne sie bricht der Build unter Windows mit CS0656 ab, weil eine Interop-DLL eine unvollständige Fassung mitbringt (PR #19). Nicht löschen |
 | `UpdateCheck.cs` | nur mit `CheckForUpdates = true` (Standard aus, wegen der IP bei GitHub): fragt einmal pro Spielstart im Hintergrund die `<Version>` der Projektdatei auf `main` ab (raw.githubusercontent.com); ist sie neuer, zeigt das Overlay einen Hinweis. Lädt nichts herunter. Ohne diese Abfrage melden die Skripte einen älteren Ordner, und die App vergleicht die Version des verbundenen Mods (`plugin` in `/state`) mit `__MOD_VERSION__` aus ihrem Build (`src/components/ModUpdateNotice.tsx`) |
-| `VSCheatsheetBridge.csproj` | Version (`<Version>0.14.1</Version>`), Build, Daten-Export, Release-ZIP |
+| `VSCheatsheetBridge.csproj` | Version (`<Version>0.15.0</Version>`), Build, Daten-Export, Release-ZIP |
 
 **Level-up-Noten** (`EvolutionAdvisor.GradeOffers`): Punkte je Karte aus
-- Entwicklung (3 bzw. 2) und Partner für eine Entwicklung (2 vorhanden, 1 geplant),
+- Entwicklung (3 bzw. 2) und Partner für eine Entwicklung (2 vorhanden, 1 geplant); nur Entwicklungen,
+  für die die Slots noch reichen (eine Union braucht alle ihre Waffen gleichzeitig, Spellstrom drei;
+  seit 0.15.0, `Fits`). Eine Stufe später (zählt nicht als "Entwicklung zuerst"): Zutat für die
+  Entwicklung danach, bis zwei Schritte weiter, oder für eine entwickelte Waffe, die die nächste
+  Entwicklung braucht (Valmanway für Million Cut, solange du nur das Knife hast; Whip und Hollow Heart
+  für Bloody Tear, die Fuwalafuwaloo neben Vento Sacro braucht), 2 Punkte "später für …", Level dafür 1
+  (`LaterNeeds`); ihre Items kommen in den Build-Plan,
 - Charakter-Empfehlung (Kern/gut/optional -> 4/3/2 Punkte; nach den Entwicklungen das stärkste Kriterium,
-  eine "gute" Empfehlung allein ist schon ein A),
+  eine "gute" Empfehlung allein ist schon ein A); eine empfohlene entwickelte Waffe zählt für ihre
+  Basiswaffen (Thousand Edge empfohlen -> Knife empfohlen),
+- Bonus des Charakters (`character-profiles.json`, seit 0.15.0): Waffe skaliert mit Stats, die der Bonus
+  erhöht, 1 je Stat, höchstens 2 (Might/Cooldown zählen nicht, die helfen jeder Waffe; "Bonus: Anzahl" bei
+  Gennaro); Waffe skaliert mit einem Stat, in dem der Charakter einen Malus hat, −1 ("Schwäche:
+  Geschwindigkeit" bei Boon Marrabbio); Waffe, die der Bonus nennt (geübt damit oder von der Fähigkeit
+  ausgelöst), 3 ("Charakterfähigkeit", Zephyr und Messer). Item, das die Fähigkeit stärkt, 2 ("Fähigkeit:
+  Abklingzeit" bei Space Dude, Erholung bei Overheal-Fähigkeiten); Item, das eine Schwäche ausgleicht, 1
+  ("gleicht aus: Max. Gesundheit" bei Poe); Item, dessen Stats beim Charakter nichts bewirken, −2 ("wirkt nicht:
+  Rüstung", wenn er keinen Schaden nehmen kann), außer eine Entwicklung oder der Build braucht es. Items für
+  Fähigkeit und Schwäche und die genannten Waffen kommen auch in den Build-Plan,
 - Build: Waffe profitiert von vorhandenen Items (1 je Item, 0,5 geplant, Might/Cooldown halb) bzw. Item
   verstärkt vorhandene Waffen (1 je Waffe, 0,5 je empfohlener Waffe), höchstens 3,
 - Community-Tier (2 / 1,5 / 1),
 - Slots (nur die erste zutreffende Regel): −2 neue Waffe bzw. neues Item blockiert nötige
   Entwicklungspartner (auch Partner-Waffen von Unions, z. B. Ebony Wings für Peachone; ist der Partner
   selbst eine entwickelte Waffe wie Bloody Tear, zählt ihre Basiswaffe, und hast du die, wird nichts
-  freigehalten: `SlotWeapons`), −1 neue Waffe
-  ohne Platz für ihren Partner, −1 neue Waffe bzw. neues Item nimmt den letzten Slot ihrer Art, ohne
-  das wert zu sein (keine Entwicklung, keine Kern-/gute Empfehlung, Waffe passt zu keinem Item bzw.
-  Item nicht im Build-Plan), Upgrade +0,5 bei 2 freien Slots, +1 bei höchstens 1 (6 Slots,
+  freigehalten: `SlotWeapons`; nur für Entwicklungen, die noch passen), −1 neue Waffe
+  ohne Platz für ihren Partner (Item, oder bei Waffen, die sich nur in Unions entwickeln, die anderen
+  Waffen), −1 neue Waffe bzw. neues Item nimmt den letzten Slot ihrer Art, ohne
+  das wert zu sein (keine Entwicklung, keine Kern-/gute Empfehlung, Waffe passt zu keinem Item, entwickelt
+  sich auch später nicht und ist keine Waffe der Charakterfähigkeit bzw. Item nicht im Build-Plan), Upgrade +0,5 bei 2 freien Slots, +1 bei höchstens 1 (6 Slots,
   `noSlot`-Items zählen nicht).
 
 A ab 3, B ab 2, C ab 1, sonst D. Bringt die Karte eine Entwicklung näher: mindestens A, A+ wenn sie
@@ -274,11 +295,24 @@ steht eine empfohlene Karte vor einer nicht empfohlenen (Kern vor gut vor option
 
 ## 7. Aktueller Stand
 
-- Alles ist auf `main`, es gibt keine offenen Branches oder PRs (zuletzt PR #21). App 0.4.0, live.
+- Alles ist auf `main`, es gibt keine offenen Branches oder PRs (zuletzt PR #22). App 0.5.0, live:
+  Die Charakterseite (auch die statische) zeigt "Was zum Bonus passt" aus `character-profiles.json`.
+  "Als Nächstes" im Run zeigt eine entwickelte Waffe (Union-Partner oder Empfehlung, z. B. Holy Wand
+  bei Blackmore) weiter als Ziel mit "Entsteht aus Zauberstab + Leerer Foliant", direkt danach ihre
+  Teile (`ingredientsFor` in `src/logic/evolution.ts`). "+" (auch in der Auswahl) trägt sie wie die
+  Entwicklung im Slot der Basiswaffe ein (`takeWeapon` in `src/logic/run.ts`). Danach Teile der
+  übernächsten Entwicklung ("Später für Million Cut"). Empfehlungstexte, die nur den Grund wiederholen
+  ("Partner for the union …", "Needed for …"), blendet die Liste aus (`withoutRepeats` in
+  `src/logic/suggestions.ts`). Die Entwicklungskarte schreibt "Heiliger Zauberstab fehlt (aus …)".
 - Spieldaten am 6. Dezember 2026 erneut mit dem Wiki abgeglichen (`tools/wiki-import/run.sh`): keine
   Änderungen. Der Import braucht `vampire.survivors.wiki`, `docs.google.com` und
   `doc-0c-58-sheets.googleusercontent.com` (deutsche Namensliste von poncle).
-- Mod **0.14.1**: kein grünes Quadrat mehr um die eigene Figur auf der Minimap (PR #21). 0.14.0: Level-up-Noten berücksichtigen freie Slots stärker (PR #20 von JonasArtmeier: Waffen-Slots
+- Mod **0.15.0**: Level-up-Noten berücksichtigen den Bonus jedes Charakters (Charakterprofile für alle 225
+  Charaktere, 109 mit Inhalt), Unions aus drei oder vier Waffen nur, wenn die Slots reichen, und Zutaten
+  für die Entwicklung danach ("später für Million Cut"). Overlay-Zeilen ohne Inhalte nicht installierter
+  DLCs (vorher zeigte Thousand Edge ohne Ode to Castlevania "fehlt: Valmanway", und die Noten hielten
+  dafür einen Waffen-Slot frei). PR #22, im Spiel ungetestet. 0.14.1: kein grünes Quadrat mehr um die
+  eigene Figur auf der Minimap (PR #21). 0.14.0: Level-up-Noten berücksichtigen freie Slots stärker (PR #20 von JonasArtmeier: Waffen-Slots
   für Union-Partner freihalten, entwickelte Partner zählen als ihre Basiswaffe, letzter Slot nur für Lohnendes, Upgrade-Bonus gestaffelt; im Spiel noch
   ungetestet). 0.13.1: Windows-Build repariert (PR #19 von JonasArtmeier: CS0656, Überwachter Ordnerzugriff;
   von ihm auf Windows 11 getestet). 0.13.0: Level-up-Noten gewichten Empfehlungen stärker; Minimap (Gegner und Bosse, Ziehen, F8-Reihenfolge, F7-Menü, Kartenbild der Stage,
@@ -312,7 +346,11 @@ Projektpfad, deshalb gibt es keine.
    auf einer Steam-Deck-Rücktaste, die stärkere Gewichtung empfohlener Karten in den Level-up-Noten (0.13.0:
    wirken die Noten im Spiel sinnvoll, oder ziehen Empfehlungen jetzt zu stark?), die Slot-Regeln aus 0.14.0
    (offen: eine Kern-Empfehlung, die den letzten Waffen-Slot eines Union-Partners nimmt, bleibt mit +4 und −2
-   bei A, z. B. King Bible statt Ebony Wings; soll das Blockieren schwerer wiegen?). Wenn Ziehen oder
+   bei A, z. B. King Bible statt Ebony Wings; soll das Blockieren schwerer wiegen?), die Charakterprofile
+   aus 0.15.0 (wirken die Noten bei Charakteren mit Bonus sinnvoll, z. B. Gennaro, Dommario, Zephyr,
+   Space Dude, Poe? Die Profile sind von Hand aus den Bonustexten gelesen; ein falsches Profil zeigt sich
+   als unpassender Grund wie "Bonus: …" oder "wirkt nicht: …" unter der Note), "später für …" aus 0.15.0
+   (wiegt eine Zutat für die übernächste Entwicklung mit 2 Punkten richtig?). Wenn Ziehen oder
    Klicks nicht gehen: prüfen, ob sich das Overlay ziehen lässt; wenn nicht, kommen Maus-Eingaben unter
    Proton nicht an.
 2. **Build-Skripte auf echten Systemen testen**: `build-windows.cmd` baut und installiert auf Windows 11 (laut
@@ -334,7 +372,7 @@ Projektpfad, deshalb gibt es keine.
    - Google Search Console (Property "URL-Präfix" `https://brombeerstrauss.github.io/vampire-survivors-cheatsheet/`,
      Bestätigung per HTML-Tag: der `content`-Wert kommt als `<meta name="google-site-verification">` in
      `index.html`), dann `sitemap.xml` einreichen; Bing Webmaster Tools per Import aus der Search Console.
-   - Release `mod-v0.14.1` mit ZIP (Ablauf: `mod/README.md` "Making a release"), Seite auf Nexus Mods,
+   - Release `mod-v0.15.0` mit ZIP (Ablauf: `mod/README.md` "Making a release"), Seite auf Nexus Mods,
      Beitrag auf r/VampireSurvivors.
 8. Möglich, aber nicht begonnen: weitere statische Seiten (z. B. je Waffe), Spieldaten regelmäßig mit dem
    Wiki abgleichen (`tools/wiki-import/run.sh`, danach `git diff`).
@@ -347,6 +385,12 @@ Projektpfad, deshalb gibt es keine.
   ist ungeklärt (vielleicht eine andere .NET-SDK-Version).
 - Auf dem Steam Deck laufen Overlay, Minimap und Kartenbild; Eingaben über `user32.dll` (Ziehen, Klicks)
   und die Build-Skripte sind kaum bestätigt, andere Linux-Systeme nicht ausprobiert.
+- Die Charakterprofile stammen aus den Bonustexten des Wikis, nicht aus Spielwerten. Bei manchen
+  Fähigkeiten (vor allem Ode to Castlevania) ist unklar, welche Stats sie wirklich verstärken; dort steht
+  im Zweifel nichts.
+- Mod und App rechnen mit 6 Waffen- und 6 Item-Slots. Perkeo (bis 100 Items) und Congregation (mehr
+  Item-Slots mit Wiederbelebungen) haben mehr; ihre Slot-Warnungen und -Abzüge stimmen dann nicht. Ob
+  das Spiel die echte Slot-Zahl irgendwo bereitstellt, weiß ich nicht.
 - Feldnamen des Spiels stammen aus dekompiliertem Code anderer Mods (VSEvolutionHelperEx, jev_vampire_survivors,
   vampiresurvivors-modding) und können sich mit Spiel-Updates ändern; `/debug` zeigt die echten Namen.
 
@@ -356,7 +400,8 @@ Projektpfad, deshalb gibt es keine.
 |---|---|
 | Immer | `HANDOVER.md` |
 | Minimap | `mod/VSCheatsheetBridge/MinimapReader.cs`, `MinimapOverlay.cs`, `StageMap.cs`, `Plugin.cs`, `RunReader.cs`, `mod/harness/FakeGame.cs`, `MinimapTest.cs`, `StageMapTest.cs`, passende Log-Zeilen |
-| Level-up-Noten / Overlay | `EvolutionAdvisor.cs`, `UiOverlay.cs`, `RunSnapshot.cs`, `scripts/export-mod-data.mjs`, `mod/harness/GradingTest.cs` |
+| Level-up-Noten / Overlay | `EvolutionAdvisor.cs`, `UiOverlay.cs`, `RunSnapshot.cs`, `scripts/export-mod-data.mjs`, `mod/harness/GradingTest.cs`, `src/data/character-profiles.json` |
+| Charakterprofile | `src/data/character-profiles.json`, `src/data/schema/character-profiles.schema.json`, `src/data/profiles.ts`, `src/views/CharactersView.tsx`, die `characters.json` des Packs (Bonustexte) |
 | App-Ansicht | die View aus `src/views/`, `src/components/ui.tsx`, `src/i18n/strings.ts`, ggf. `src/data/types.ts` |
 | Spieldaten | die JSON-Datei, das Schema aus `src/data/schema/`, `src/data/types.ts`, Wiki-Quelle |
 | Fehler im Spiel | `BepInEx/LogOutput.log` (Zeilen des Plugins), Ausgabe von `/debug`, betroffene `.cs`-Datei |

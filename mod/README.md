@@ -78,8 +78,9 @@ During a run the mod reads the character, weapons and passive items of every pla
   missing), yellow (everything there, but a level is still missing; below it "Needed to evolve"
   with current/required level), green (ready, next chest) or white (evolved or no
   evolution). If the evolved weapon can evolve again (e.g. a union with it), a faded "then:"
-  line shows that step too, up to two steps ahead; steps with content from DLCs that are not
-  installed are left out. At the very bottom a "missing:" line lists all missing ingredients.
+  line shows that step too, up to two steps ahead. Evolutions with content from DLCs that are
+  not installed are left out, also in the grades (without Ode to Castlevania, Thousand Edge has
+  no Million Cut). At the very bottom a "missing:" line lists all missing ingredients.
 - Language: by default the overlay follows the game's language (German or English). Weapon and
   item names then come from the game itself, exactly as it shows them. If the game's texts
   can't be read, the names come from the app's data: in German the official name or the app's
@@ -100,13 +101,34 @@ During a run the mod reads the character, weapons and passive items of every pla
      that don't and gets at least an A: a missing ingredient ("for Bloody Tear"), a level a
      weapon needs while all ingredients are there ("max for ..."), or a new weapon whose
      evolution items you already have ("pairs with Bracer"). **A+** if it also fits your
-     current build or is recommended for the character.
+     current build, is recommended for the character or fits its bonus.
   2. **Within each group, points** (per check only its best finding counts):
      - *Evolution:* ingredient or max level with all ingredients 3, max level with ingredients
-       still missing 2. *Pairing:* evolves with items you have 2, with items your build still
-       wants 1.
+       still missing 2. Only evolutions that still fit into your slots count: a union needs a
+       slot for each of its weapons at once (Spellstrom three: with one weapon slot left,
+       Spellstream gets no points for it). *A step later* (not "evolution first"): an
+       ingredient for the evolution after the next one, up to two steps on ("later for Million
+       Cut": Valmanway while you have the Knife, which first becomes Thousand Edge; "later for
+       Argent Flow": Torrona's Box with Silver Wind), or for an evolved weapon your next
+       evolution needs (Whip and Hollow Heart for Bloody Tear, which Fuwalafuwaloo needs next
+       to Vento Sacro): 2; a level such an evolution still needs for an item you have: 1. Items
+       for these evolutions also count as what "your build still wants" below. *Pairing:*
+       evolves with items you have 2, with items your build still wants 1.
      - *Character:* the app's recommendation, core/good/optional = 4/3/2, the strongest check after
-       evolutions: a good recommendation alone is an A.
+       evolutions: a good recommendation alone is an A. A recommended evolved weapon counts for
+       the weapons it comes from (Thousand Edge recommended: Knife counts as recommended).
+     - *Bonus:* what the character's own bonus does, read by hand from its bonus text
+       (`src/data/character-profiles.json`, one line per character). A weapon affected by a stat
+       the bonus raises: 1 per stat, at most 2 ("bonus: Amount" for Gennaro's extra projectile;
+       Might and Cooldown don't count, they help every weapon); one affected by a stat the
+       character lacks: -1 ("weakness: Speed"). A weapon the bonus names, because the character
+       is adept with it or the ability triggers it: 3 ("character ability", Zephyr and knives).
+       An item that feeds the ability: 2 ("ability: Cooldown" for Space Dude, "ability:
+       Recovery" for overheal abilities); one that makes up for a weakness: 1 ("offsets: Max
+       Health" for Poe); one whose stats do nothing for the character: -2 ("no effect: Armor"
+       for characters who can't be damaged), unless an evolution or the build wants it. The
+       items for the ability and the weakness, and the weapons the bonus names, also count as
+       what "your build still wants" below.
      - *Build:* a weapon is affected by stats your items raise (the wiki's "Stats and passive
        items" table, the app's `affectedBy`; otherwise the stats its level-ups raise in the
        game's data): 1 per item you have ("uses Bracer, Duplicator"), 0.5 per item your build
@@ -123,9 +145,11 @@ During a run the mod reads the character, weapons and passive items of every pla
        weapons still need for their next evolution (e.g. Ebony Wings for Peachone's union; a
        partner that is an evolved weapon, like Bloody Tear, counts as its base weapon, and needs
        no slot if you have that): -2 ("no room left for Hollow Heart"); a new weapon whose own evolution item would find
-       no room: -1; a new weapon or item that takes the last slot of its kind without being
-       worth it (it brings no evolution closer, isn't a core or good recommendation, and a
-       weapon doesn't pair with your items, an item isn't one your build wants): -1 ("last
+       no room: -1; a new weapon that evolves only in unions whose other weapons would find no
+       room: -1 ("no room for SpellStream, SpellStrike"); a new weapon or item that takes the
+       last slot of its kind without being worth it (it brings no evolution closer, isn't a
+       core or good recommendation, and a weapon doesn't pair with your items or evolve later,
+       an item isn't one your build wants): -1 ("last
        weapon slot", "last item slot"); upgrading something you have when that kind has two
        slots left: +0.5, at most one: +1 ("no new slot"). Only the first that applies counts.
        Characters with extra slots aren't known yet, the check assumes 6.
@@ -410,7 +434,7 @@ curl http://127.0.0.1:47321/state
 Example for `/state`:
 
 ```json
-{"v":1,"plugin":"0.14.1","inRun":true,"time":1731600000000,
+{"v":1,"plugin":"0.15.0","inRun":true,"time":1731600000000,
  "players":[{"index":0,"character":"ANTONIO",
    "weapons":[{"type":"WHIP","level":3}],
    "passives":[{"type":"MAXHEALTH","level":1}]}]}

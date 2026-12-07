@@ -10,6 +10,7 @@ import {
   EMPTY_RUN,
   sanitizeRun,
   startRun,
+  takeWeapon,
   type RunState,
 } from './run.ts'
 import { suggestNext } from './suggestions.ts'
@@ -297,6 +298,61 @@ describe('Real data', () => {
     const union = catalog.evolutionsFromWeapon('peachone').find((e) => e.kind === 'union')
     expect(union?.result).toBe('vandalier')
     expect(union?.weapons.map((w) => w.id).sort()).toEqual(['ebony-wings', 'peachone'])
+  })
+
+  it('keeps an evolved union partner as the goal, with what it is made of right after it (Blackmore)', () => {
+    const r = run({ character: 'blackmore', weapons: [{ id: 'summon-spirit' }] })
+    const { suggestions, warnings } = suggestNext(r, catalog)
+    expect(suggestions.slice(0, 3).map((s) => s.id)).toEqual(['holy-wand', 'magic-wand', 'empty-tome'])
+    // The recommendation "Partner for the union Spirit of Light." only repeats the reason.
+    expect(suggestions[0]!.reasons).toEqual([{ type: 'unionPartner', result: 'spirit-of-light' }])
+    // The recommendation "For Holy Wand" says nothing new next to "For Holy Wand -> Spirit of Light".
+    const partOf = [{ type: 'partOf', via: 'holy-wand', result: 'spirit-of-light' }]
+    expect(suggestions[1]).toMatchObject({ type: 'weapon', source: 'evolution', reasons: partOf })
+    expect(suggestions[2]).toMatchObject({ type: 'passive', source: 'evolution', reasons: partOf })
+    // Holy Wand grows in the Magic Wand's slot: one weapon slot, one item slot.
+    expect(warnings).toEqual([])
+  })
+
+  it('keeps a recommendation that adds something to the evolution', () => {
+    const { suggestions } = suggestNext(run({ character: 'antonio-belpaese', weapons: [{ id: 'whip' }] }), catalog)
+    const reasons = suggestions.find((s) => s.id === 'hollow-heart')?.reasons
+    expect(reasons?.map((r) => r.type)).toEqual(['missingFor', 'recommended'])
+  })
+
+  it('keeps a recommended evolved weapon, with what it is made of', () => {
+    const { suggestions } = suggestNext(run({ character: 'blackmore', weapons: [] }), catalog)
+    expect(suggestions).toContainEqual(expect.objectContaining({ id: 'holy-wand', source: 'recommendation' }))
+    expect(suggestions).toContainEqual(
+      expect.objectContaining({ id: 'magic-wand', source: 'recommendation', reasons: [{ type: 'partOf', via: 'holy-wand' }] }),
+    )
+  })
+
+  it('shows an evolved weapon whose parts are all there without a free weapon slot', () => {
+    const weapons = ['summon-spirit', 'magic-wand', 'whip', 'knife', 'axe', 'garlic'].map((id) => ({ id }))
+    const { suggestions } = suggestNext(run({ character: 'blackmore', weapons, passives: [{ id: 'empty-tome' }] }), catalog)
+    expect(suggestions.map((s) => s.id)).toContain('holy-wand')
+  })
+
+  it('records an evolved weapon in the slot of what it is made of', () => {
+    const r = run({ weapons: [{ id: 'magic-wand' }, { id: 'summon-spirit' }], passives: [{ id: 'empty-tome' }] })
+    expect(takeWeapon(r, catalog, 'holy-wand').weapons.map((w) => w.id)).toEqual(['holy-wand', 'summon-spirit'])
+    // Without its base weapon it is simply added.
+    expect(takeWeapon(run({ weapons: [{ id: 'whip' }] }), catalog, 'holy-wand').weapons.map((w) => w.id)).toEqual(['whip', 'holy-wand'])
+  })
+
+  it('suggests nothing for an evolved weapon already used up in a union', () => {
+    const { suggestions } = suggestNext(run({ character: 'blackmore', weapons: [{ id: 'spirit-of-light' }] }), catalog)
+    expect(suggestions.map((s) => s.id)).not.toContain('magic-wand')
+    expect(suggestions.map((s) => s.id)).not.toContain('empty-tome')
+  })
+
+  it('suggests parts of the evolution after the next one, after the direct ones', () => {
+    const { suggestions } = suggestNext(run({ weapons: [{ id: 'knife' }] }), catalog)
+    expect(suggestions[0]).toMatchObject({ id: 'bracer', reasons: [{ type: 'missingFor', result: 'thousand-edge' }] })
+    expect(suggestions).toContainEqual(
+      expect.objectContaining({ id: 'valmanway', source: 'evolution', reasons: [{ type: 'later', result: 'million-cut' }] }),
+    )
   })
 
   it('every character starts with existing weapons', () => {

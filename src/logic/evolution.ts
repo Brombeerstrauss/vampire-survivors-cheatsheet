@@ -56,6 +56,41 @@ export function checkEvolution(evolution: Evolution, run: RunState, catalog: Cat
 }
 
 /**
+ * How to get a weapon that isn't in the run: its recipe for the selected character, the one that
+ * needs the fewest weapons you don't have yet. undefined for a base weapon.
+ */
+export function recipeFor(weaponId: string, run: RunState, catalog: Catalog): Evolution | undefined {
+  const owned = new Set(run.weapons.map((w) => w.id))
+  const missing = (e: Evolution) => e.weapons.filter((w) => !owned.has(w.id)).length
+  return catalog
+    .evolutionsToWeapon(weaponId)
+    .filter((e) => !e.characters || (run.character !== null && e.characters.includes(run.character)))
+    .sort((a, b) => missing(a) - missing(b))[0]
+}
+
+/** A weapon or item to get. */
+export interface Part {
+  type: 'weapon' | 'passive'
+  id: string
+}
+
+/**
+ * What you still need for a weapon that isn't in the run: the weapon itself, or for an evolved
+ * weapon, which can't be picked on a level-up, the weapons and items of its recipe, over several
+ * steps (Holy Wand: Magic Wand and Empty Tome).
+ */
+export function ingredientsFor(weaponId: string, run: RunState, catalog: Catalog, depth = 0): Part[] {
+  if (run.weapons.some((w) => w.id === weaponId)) return []
+  const recipe = depth < 4 ? recipeFor(weaponId, run, catalog) : undefined
+  if (!recipe) return [{ type: 'weapon', id: weaponId }]
+  const parts: Part[] = [
+    ...recipe.weapons.flatMap((w) => ingredientsFor(w.id, run, catalog, depth + 1)),
+    ...recipe.passives.filter((p) => !run.passives.some((q) => q.id === p.id)).map((p) => ({ type: 'passive' as const, id: p.id })),
+  ]
+  return parts.filter((p, i) => parts.findIndex((q) => q.type === p.type && q.id === p.id) === i)
+}
+
+/**
  * All evolutions of a weapon in the run, ready ones first.
  * Evolutions bound to other characters are left out.
  */
