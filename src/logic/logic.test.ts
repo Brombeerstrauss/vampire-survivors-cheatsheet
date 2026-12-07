@@ -299,6 +299,40 @@ describe('Real data', () => {
     expect(union?.weapons.map((w) => w.id).sort()).toEqual(['ebony-wings', 'peachone'])
   })
 
+  it('suggests what an evolved union partner is made of, not the evolved weapon (Blackmore)', () => {
+    const r = run({ character: 'blackmore', weapons: [{ id: 'summon-spirit' }] })
+    const { suggestions, warnings } = suggestNext(r, catalog)
+    const ids = suggestions.map((s) => s.id)
+    expect(ids).not.toContain('holy-wand')
+    const partOf = [{ type: 'partOf', via: 'holy-wand', result: 'spirit-of-light' }]
+    // The recommendation "For Holy Wand" says nothing new next to it.
+    expect(suggestions).toContainEqual(expect.objectContaining({ type: 'weapon', id: 'magic-wand', source: 'evolution', reasons: partOf }))
+    expect(suggestions).toContainEqual(expect.objectContaining({ type: 'passive', id: 'empty-tome', source: 'evolution', reasons: partOf }))
+    expect(warnings).toEqual([])
+  })
+
+  it('suggests what a recommended evolved weapon is made of', () => {
+    const { suggestions } = suggestNext(run({ character: 'blackmore', weapons: [] }), catalog)
+    expect(suggestions.map((s) => s.id)).not.toContain('holy-wand')
+    expect(suggestions).toContainEqual(
+      expect.objectContaining({ id: 'magic-wand', source: 'recommendation', reasons: [{ type: 'partOf', via: 'holy-wand' }] }),
+    )
+  })
+
+  it('suggests nothing for an evolved weapon already used up in a union', () => {
+    const { suggestions } = suggestNext(run({ character: 'blackmore', weapons: [{ id: 'spirit-of-light' }] }), catalog)
+    expect(suggestions.map((s) => s.id)).not.toContain('magic-wand')
+    expect(suggestions.map((s) => s.id)).not.toContain('empty-tome')
+  })
+
+  it('suggests parts of the evolution after the next one, after the direct ones', () => {
+    const { suggestions } = suggestNext(run({ weapons: [{ id: 'knife' }] }), catalog)
+    expect(suggestions[0]).toMatchObject({ id: 'bracer', reasons: [{ type: 'missingFor', result: 'thousand-edge' }] })
+    expect(suggestions).toContainEqual(
+      expect.objectContaining({ id: 'valmanway', source: 'evolution', reasons: [{ type: 'later', result: 'million-cut' }] }),
+    )
+  })
+
   it('every character starts with existing weapons', () => {
     for (const character of catalog.characters) {
       for (const id of character.startingWeapons) expect(catalog.weapon(id), `${character.id} → ${id}`).toBeDefined()

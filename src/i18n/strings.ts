@@ -94,6 +94,7 @@ export const de = {
   alreadyEvolved: 'Bereits entwickelt.',
   noEvolutionShort: 'Keine Entwicklung.',
   missing: (name: string) => `${name} fehlt`,
+  missingFrom: (name: string, parts: string[]) => `${name} fehlt (aus ${parts.join(' + ')})`,
   gotEvolution: (name: string) => `✓ ${name} erhalten`,
   evolutionAdded: (name: string) => `${name} eingetragen.`,
   neededFor: 'Gebraucht für',
@@ -112,6 +113,8 @@ export const de = {
   reasonMissingFor: (result: string) => `Fehlt für ${result}`,
   reasonUnionPartner: (result: string) => `Union-Partner für ${result}`,
   reasonPairing: (passive: string, result: string) => `Entwickelt sich mit ${passive} zu ${result}`,
+  reasonPartOf: (via: string, result?: string) => (result ? `Für ${via} → ${result}` : `Für ${via}`),
+  reasonLater: (result: string) => `Später für ${result}`,
   warnPassiveSlotsFull: (results: string[], passive: string) =>
     `${results.join(', ')}: ${passive} fehlt, aber alle passiven Slots sind belegt.`,
   warnWeaponSlotsFull: (results: string[], weapon: string) =>
@@ -308,6 +311,7 @@ export const en: Strings = {
   alreadyEvolved: 'Already evolved.',
   noEvolutionShort: 'No evolution.',
   missing: (name: string) => `${name} missing`,
+  missingFrom: (name: string, parts: string[]) => `${name} missing (from ${parts.join(' + ')})`,
   gotEvolution: (name: string) => `✓ Got ${name}`,
   evolutionAdded: (name: string) => `${name} added.`,
   neededFor: 'Needed for',
@@ -325,6 +329,8 @@ export const en: Strings = {
   reasonMissingFor: (result: string) => `Missing for ${result}`,
   reasonUnionPartner: (result: string) => `Union partner for ${result}`,
   reasonPairing: (passive: string, result: string) => `Evolves into ${result} with ${passive}`,
+  reasonPartOf: (via: string, result?: string) => (result ? `For ${via} → ${result}` : `For ${via}`),
+  reasonLater: (result: string) => `Later for ${result}`,
   warnPassiveSlotsFull: (results: string[], passive: string) =>
     `${results.join(', ')}: ${passive} is missing, but all passive slots are full.`,
   warnWeaponSlotsFull: (results: string[], weapon: string) =>

@@ -297,6 +297,10 @@ steht eine empfohlene Karte vor einer nicht empfohlenen (Kern vor gut vor option
 
 - Alles ist auf `main`, es gibt keine offenen Branches oder PRs (zuletzt PR #22). App 0.5.0, live:
   Die Charakterseite (auch die statische) zeigt "Was zum Bonus passt" aus `character-profiles.json`.
+  "Als Nächstes" im Run schlägt statt einer entwickelten Waffe (Union-Partner oder Empfehlung, z. B.
+  Holy Wand bei Blackmore) ihre Teile vor (Magic Wand, Empty Tome; `ingredientsFor` in
+  `src/logic/evolution.ts`), danach Teile der übernächsten Entwicklung ("Später für Million Cut"); die
+  Entwicklungskarte schreibt "Holy Wand fehlt (aus Magic Wand + Empty Tome)".
 - Spieldaten am 6. Dezember 2026 erneut mit dem Wiki abgeglichen (`tools/wiki-import/run.sh`): keine
   Änderungen. Der Import braucht `vampire.survivors.wiki`, `docs.google.com` und
   `doc-0c-58-sheets.googleusercontent.com` (deutsche Namensliste von poncle).

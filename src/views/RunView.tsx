@@ -277,7 +277,7 @@ function WeaponSlot({ item, run }: { item: OwnedItem; run: RunState }) {
 }
 
 function EvolutionStatus({ check }: { check: EvolutionCheck }) {
-  const { catalog, updateRun } = useAppState()
+  const { catalog, run, updateRun } = useAppState()
   const i18n = useI18n()
   const result = catalog.weapon(check.evolution.result)
   if (!result) return null
@@ -304,7 +304,7 @@ function EvolutionStatus({ check }: { check: EvolutionCheck }) {
   return (
     <div className="space-y-1.5">
       <EvolutionLine evolution={check.evolution} catalog={catalog} check={check} />
-      <p className="text-sm text-white/60">{progressText(check, i18n, catalog)}</p>
+      <p className="text-sm text-white/60">{progressText(check, i18n, catalog, run)}</p>
     </div>
   )
 }
