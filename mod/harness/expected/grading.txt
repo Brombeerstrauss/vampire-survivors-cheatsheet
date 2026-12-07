@@ -97,6 +97,10 @@
   A  4.75  Whip                   later for Fuwalafuwaloo · fits the build: Hollow Heart
   A  4.25  Axe                    community: Death Spiral · fits the build: Candelabrador
   A   3.5  Hollow Heart           later for Fuwalafuwaloo · community
+--- Evolved partner: Blackmore, Spirit of Light needs Holy Wand (Magic Wand + Empty Tome)
+  A  8.25  Magic Wand             recommended · later for Spirit of Light
+  A   5.5  Empty Tome             later for Spirit of Light · community
+  C  1.75  Axe                    community: Death Spiral · fits the build: Empty Tome
 --- Your example: Alucard with Bracer, Duplicator, Empty Tome
   A+  4.5  Knife                  uses Bracer, Duplicator +1 · pairs with Bracer
   A     4  Runetracer             uses Bracer, Duplicator +1 · community: NO FUTURE

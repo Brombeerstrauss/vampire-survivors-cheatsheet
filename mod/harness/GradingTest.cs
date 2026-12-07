@@ -104,6 +104,8 @@ public static class GradingTest
             new() { I("pummarola", 1) }, "torrona-s-box", "armor");
         Run("Evolved partner: Dommario, Vento Sacro needs Bloody Tear (Whip + Hollow Heart)", "DOMMARIO", new() { I("vento-sacro", 2) }, new() { I("armor", 1) },
             "whip", "hollow-heart", "axe");
+        Run("Evolved partner: Blackmore, Spirit of Light needs Holy Wand (Magic Wand + Empty Tome)", "TP_BLACKMORE",
+            new() { I("summon-spirit", 2) }, new() { I("armor", 1) }, "magic-wand", "empty-tome", "axe");
         Run("Your example: Alucard with Bracer, Duplicator, Empty Tome", "TP_ALUCARD", new() { I("alucart-sworb", 3) },
             new() { I("bracer", 1), I("duplicator", 1), I("empty-tome", 1) },
             "knife", "king-bible", "whip", "garlic", "santa-water", "runetracer");
