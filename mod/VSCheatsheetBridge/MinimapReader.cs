@@ -224,7 +224,8 @@ internal static class MinimapReader
         return true;
     }
 
-    // The other players in co-op (local and online), drawn last so they are on top. Players who
+    // The other players in co-op (local and online), drawn last so they are on top. Followers
+    // (enemies Siugnas turns into allies, familiars) are no players (RunReader). Players who
     // are dead are left out, and so is a character exactly where you are: in a solo run the game
     // listed a second character on your own position (seen on the Steam Deck, cause unknown; the
     // log names it once), and a co-op partner on your spot is under your own marker anyway.

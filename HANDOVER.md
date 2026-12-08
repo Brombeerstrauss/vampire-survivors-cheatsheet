@@ -1,6 +1,6 @@
 # Übergabe: Vampire Survivors Cheatsheet
 
-Stand: 07.12.2026. Für die Weiterarbeit mit einer anderen KI (z. B. in Mammouth AI) oder von Hand.
+Stand: 08.12.2026. Für die Weiterarbeit mit einer anderen KI (z. B. in Mammouth AI) oder von Hand.
 Abschnitt 1 ist zum Einfügen als erste Nachricht oder Projektanweisung gedacht, der Rest ist
 Nachschlagewerk. Lade diese Datei bei jeder neuen Unterhaltung mit hoch.
 
@@ -205,7 +205,7 @@ des Spiels (`steamapps/compatdata/1794680/pfx/user.reg`, setzt `build-linux.sh` 
 | `TapHold.cs` | unterscheidet Tippen und Halten auf einer Taste (F7-Menü ohne Maus) |
 | `NullableAttributes.cs` | eigene `NullableAttribute`/`NullableContextAttribute`: ohne sie bricht der Build unter Windows mit CS0656 ab, weil eine Interop-DLL eine unvollständige Fassung mitbringt (PR #19). Nicht löschen |
 | `UpdateCheck.cs` | nur mit `CheckForUpdates = true` (Standard aus, wegen der IP bei GitHub): fragt einmal pro Spielstart im Hintergrund die `<Version>` der Projektdatei auf `main` ab (raw.githubusercontent.com); ist sie neuer, zeigt das Overlay einen Hinweis. Lädt nichts herunter. Ohne diese Abfrage melden die Skripte einen älteren Ordner, und die App vergleicht die Version des verbundenen Mods (`plugin` in `/state`) mit `__MOD_VERSION__` aus ihrem Build (`src/components/ModUpdateNotice.tsx`) |
-| `VSCheatsheetBridge.csproj` | Version (`<Version>0.15.0</Version>`), Build, Daten-Export, Release-ZIP |
+| `VSCheatsheetBridge.csproj` | Version (`<Version>0.15.1</Version>`), Build, Daten-Export, Release-ZIP |
 
 **Level-up-Noten** (`EvolutionAdvisor.GradeOffers`): Punkte je Karte aus
 - Entwicklung (3 bzw. 2) und Partner für eine Entwicklung (2 vorhanden, 1 geplant); nur Entwicklungen,
@@ -285,7 +285,10 @@ steht eine empfohlene Karte vor einer nicht empfohlenen (Kern vor gut vor option
   Eine Figur auf der eigenen Position (unter 0,5 Welteinheiten) zählt nicht: Im Einzelspiel hatte das
   Spiel eine zweite Figur genau dort, die Minimap zeigte ein grünes Quadrat um die eigene Figur (0.14.1).
   Woher sie kommt, ist unklar; die Logzeile `[Minimap] player N of M (Typ, 'Name') is on your own position`
-  nennt sie einmal je Run.
+  nennt sie einmal je Run. Begleiter (z. B. Gegner, die Siugnas zu Verbündeten macht) stehen auch in der
+  Spielerliste des Spiels; seit 0.15.1 zählt nur, wer Waffen oder Items hat (`RunReader.FindCharacters`,
+  dieselbe Regel wie fürs Overlay). Die Logzeile `[Players] Typ 'Name' has no weapons or items` nennt
+  jeden ausgelassenen Typ einmal. Haben Begleiter doch Waffen, stünden sie auch als P2, P3 … im Overlay.
 - Online-Koop: Die Minimap folgt der Figur, die der Kamera am nächsten ist (die eigene), sonst Spieler 1
   (`MinimapReader.OwnCharacter`, `GameManager.IsOnlineMultiplayer`). Im Spiel ungetestet.
 - Joker (Ante Chamber) sind laut Wiki Gegner (z. B. Spectral Joker, ID `LEM_SPECTRAL`); ob sie als Boss
@@ -295,7 +298,7 @@ steht eine empfohlene Karte vor einer nicht empfohlenen (Kern vor gut vor option
 
 ## 7. Aktueller Stand
 
-- Alles ist auf `main`, es gibt keine offenen Branches oder PRs (zuletzt PR #22). App 0.5.0, live:
+- Alles ist auf `main`, es gibt keine offenen Branches oder PRs (zuletzt PR #23). App 0.5.0, live:
   Die Charakterseite (auch die statische) zeigt "Was zum Bonus passt" aus `character-profiles.json`.
   "Als Nächstes" im Run zeigt eine entwickelte Waffe (Union-Partner oder Empfehlung, z. B. Holy Wand
   bei Blackmore) weiter als Ziel mit "Entsteht aus Zauberstab + Leerer Foliant", direkt danach ihre
@@ -307,7 +310,8 @@ steht eine empfohlene Karte vor einer nicht empfohlenen (Kern vor gut vor option
 - Spieldaten am 6. Dezember 2026 erneut mit dem Wiki abgeglichen (`tools/wiki-import/run.sh`): keine
   Änderungen. Der Import braucht `vampire.survivors.wiki`, `docs.google.com` und
   `doc-0c-58-sheets.googleusercontent.com` (deutsche Namensliste von poncle).
-- Mod **0.15.0**: Level-up-Noten berücksichtigen den Bonus jedes Charakters (Charakterprofile für alle 225
+- Mod **0.15.1**: Begleiter (z. B. von Siugnas) ohne grünes Quadrat auf der Minimap, sie zählen nicht
+  mehr als Mitspieler (im Spiel ungetestet). 0.15.0: Level-up-Noten berücksichtigen den Bonus jedes Charakters (Charakterprofile für alle 225
   Charaktere, 109 mit Inhalt), Unions aus drei oder vier Waffen nur, wenn die Slots reichen, und Zutaten
   für die Entwicklung danach ("später für Million Cut"). Overlay-Zeilen ohne Inhalte nicht installierter
   DLCs (vorher zeigte Thousand Edge ohne Ode to Castlevania "fehlt: Valmanway", und die Noten hielten
@@ -372,7 +376,7 @@ Projektpfad, deshalb gibt es keine.
    - Google Search Console (Property "URL-Präfix" `https://brombeerstrauss.github.io/vampire-survivors-cheatsheet/`,
      Bestätigung per HTML-Tag: der `content`-Wert kommt als `<meta name="google-site-verification">` in
      `index.html`), dann `sitemap.xml` einreichen; Bing Webmaster Tools per Import aus der Search Console.
-   - Release `mod-v0.15.0` mit ZIP (Ablauf: `mod/README.md` "Making a release"), Seite auf Nexus Mods,
+   - Release `mod-v0.15.1` mit ZIP (Ablauf: `mod/README.md` "Making a release"), Seite auf Nexus Mods,
      Beitrag auf r/VampireSurvivors.
 8. Möglich, aber nicht begonnen: weitere statische Seiten (z. B. je Waffe), Spieldaten regelmäßig mit dem
    Wiki abgleichen (`tools/wiki-import/run.sh`, danach `git diff`).
