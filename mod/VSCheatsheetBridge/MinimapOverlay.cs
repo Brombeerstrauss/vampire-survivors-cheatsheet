@@ -8,9 +8,9 @@ namespace VSCheatsheetBridge;
 // A small map in a corner of the screen: the player in the middle, around it the points of
 // interest from MinimapReader (stage items, relics, chests, portals, ...) with their own sprites
 // from the world, enemies as small red dots, bosses with their own sprite and other players in
-// co-op on a green square. A faint frame marks the visible screen. Items, bosses and other
-// players beyond the range sit at the edge, smaller (items also faded), so their direction stays
-// visible. Walls and paths only come with the stage's map image (below). Can be dragged with the
+// co-op with their character, as large as bosses. A faint frame marks the visible screen. Items,
+// bosses and other players beyond the range sit at the edge, smaller (items also faded), so their
+// direction stays visible. Walls and paths only come with the stage's map image (below). Can be dragged with the
 // mouse like the overlay (Plugin.PollDrag).
 //
 // F7 opens a menu below the map (Plugin.MenuKey); a click on a button (Plugin.ClickMinimapButton):
@@ -181,15 +181,6 @@ internal sealed class MinimapOverlay
             float s = outside ? full * (friend ? 0.85f : 0.7f) : full;
             float cx = half + rel.x * (half - s / 2f);
             float cy = half - rel.y * (half - s / 2f); // world up = screen up
-            if (friend)
-            {
-                // A green square behind the other player's character, so friends stand out.
-                Image back = Icon(i++);
-                back.sprite = null;
-                float bs = s + Mathf.Max(2f, Mathf.Round(s * 0.2f));
-                Place(back, cx - bs / 2f, cy - bs / 2f, bs, bs, new Color(Friend.r, Friend.g, Friend.b, outside ? 0.7f : 0.9f));
-                back.gameObject.SetActive(true);
-            }
             Image img = Icon(i++);
             img.sprite = p.Style == MapPointStyle.Enemy ? null : p.Sprite;
             Color color = img.sprite != null ? Color.white : KindColor(p);
@@ -339,7 +330,7 @@ internal sealed class MinimapOverlay
 
     private static Color KindColor(MapPoint p)
     {
-        if (p.Style == MapPointStyle.Friend) return Color.white; // on the green square
+        if (p.Style == MapPointStyle.Friend) return Friend; // only without the character's sprite
         if (p.Style != MapPointStyle.Item) return Enemy;
         string kind = p.Kind ?? "";
         return kind == "CHEST" || kind.Contains("TREASURE") ? Chest

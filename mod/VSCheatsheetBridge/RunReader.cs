@@ -189,8 +189,32 @@ internal static class RunReader
         return null;
     }
 
-    // All players (local and online co-op), otherwise just player 1.
+    // All players (local and online co-op), otherwise just player 1. Only characters with weapons
+    // or passive items count: the game's list also holds followers (enemies Siugnas turns into
+    // allies, familiars), and they are no players. If no entry has either (not yet at the start, or
+    // after a game update renamed them), the list stays as it is.
     private static List<object> FindCharacters(object gm)
+    {
+        List<object> all = FindAllCharacters(gm);
+        List<object> players = all.Where(IsPlayer).ToList();
+        if (players.Count == 0 || players.Count == all.Count) return all;
+        foreach (object c in all)
+        {
+            if (IsPlayer(c)) continue;
+            string type = c.GetType().Name;
+            if (LoggedNotPlayers.Add(type))
+                Plugin.Logger.LogInfo($"[Players] {type} '{(c as UnityEngine.Component)?.gameObject?.name}' has no weapons or items: " +
+                    "a follower, not a player (left out of the overlay and the minimap)");
+        }
+        return players;
+    }
+
+    private static readonly HashSet<string> LoggedNotPlayers = new();
+
+    private static bool IsPlayer(object c) =>
+        Get(c, "WeaponsManager", "_weaponsManager") != null || Get(c, "AccessoriesManager", "_accessoriesManager") != null;
+
+    private static List<object> FindAllCharacters(object gm)
     {
         var result = new List<object>();
         object all = Get(gm, "AllPlayers", "_allPlayers", "Players", "AllCharacters");

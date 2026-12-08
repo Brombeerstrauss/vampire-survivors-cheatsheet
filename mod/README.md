@@ -168,8 +168,9 @@ During a run the mod reads the character, weapons and passive items of every pla
   stage items, relics, chests and other pickups around you, with their own sprites from the game
   (coloured squares if a sprite can't be read: chests gold, relics violet, others blue). Enemies
   are small red dots, bosses have their own sprite and are drawn larger. In co-op the other
-  players appear with their character on a green square (setting `Friends`, default on; a
-  character on your own position is left out). A
+  players appear with their character, as large as bosses (setting `Friends`, default on; a
+  character on your own position is left out, and so are followers such as the enemies Siugnas
+  turns into allies, which always stay near you). A
   faint frame marks the visible screen. Items, bosses and other players beyond the map's range
   sit at its edge, so their direction stays visible; enemies there are left out. Experience gems
   are left out too. Apart from the stage map image (below), it shows no walls or paths, like the
@@ -434,7 +435,7 @@ curl http://127.0.0.1:47321/state
 Example for `/state`:
 
 ```json
-{"v":1,"plugin":"0.15.0","inRun":true,"time":1731600000000,
+{"v":1,"plugin":"0.15.1","inRun":true,"time":1731600000000,
  "players":[{"index":0,"character":"ANTONIO",
    "weapons":[{"type":"WHIP","level":3}],
    "passives":[{"type":"MAXHEALTH","level":1}]}]}

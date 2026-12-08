@@ -19,7 +19,7 @@ internal enum MapPointStyle
     Enemy,
     /// <summary>A boss: its sprite, larger; beyond the range at the edge.</summary>
     Boss,
-    /// <summary>Another player in co-op: their character's sprite on a green square; beyond the range at the edge.</summary>
+    /// <summary>Another player in co-op: their character's sprite, as large as a boss; beyond the range at the edge.</summary>
     Friend,
 }
 
@@ -224,7 +224,8 @@ internal static class MinimapReader
         return true;
     }
 
-    // The other players in co-op (local and online), drawn last so they are on top. Players who
+    // The other players in co-op (local and online), drawn last so they are on top. Followers
+    // (enemies Siugnas turns into allies, familiars) are no players (RunReader). Players who
     // are dead are left out, and so is a character exactly where you are: in a solo run the game
     // listed a second character on your own position (seen on the Steam Deck, cause unknown; the
     // log names it once), and a co-op partner on your spot is under your own marker anyway.
