@@ -281,7 +281,8 @@ steht eine empfohlene Karte vor einer nicht empfohlenen (Kern vor gut vor option
   Schalter "Kartenbild" im F7-Menü. Im Spiel bestätigt ("klappt so"). Ändert ein Spiel-Update etwas,
   zeigen die `[StageMap]`-Logzeilen, wo es hängt.
 - Koop: Die anderen Spieler (aus `RunReader.AllCharacters()`, ohne die eigene Figur, ohne tote) erscheinen
-  mit ihrem Charakterbild auf einem grünen Quadrat, außerhalb der Reichweite am Rand (`Friends`).
+  mit ihrem Charakterbild in Bossgröße, außerhalb der Reichweite am Rand (`Friends`). Das grüne Quadrat
+  dahinter gibt es seit 0.15.1 nicht mehr (störte; nur ohne lesbares Bild ist der Platzhalter grün).
   Eine Figur auf der eigenen Position (unter 0,5 Welteinheiten) zählt nicht: Im Einzelspiel hatte das
   Spiel eine zweite Figur genau dort, die Minimap zeigte ein grünes Quadrat um die eigene Figur (0.14.1).
   Woher sie kommt, ist unklar; die Logzeile `[Minimap] player N of M (Typ, 'Name') is on your own position`
@@ -310,8 +311,8 @@ steht eine empfohlene Karte vor einer nicht empfohlenen (Kern vor gut vor option
 - Spieldaten am 6. Dezember 2026 erneut mit dem Wiki abgeglichen (`tools/wiki-import/run.sh`): keine
   Änderungen. Der Import braucht `vampire.survivors.wiki`, `docs.google.com` und
   `doc-0c-58-sheets.googleusercontent.com` (deutsche Namensliste von poncle).
-- Mod **0.15.1**: Begleiter (z. B. von Siugnas) ohne grünes Quadrat auf der Minimap, sie zählen nicht
-  mehr als Mitspieler (im Spiel ungetestet). 0.15.0: Level-up-Noten berücksichtigen den Bonus jedes Charakters (Charakterprofile für alle 225
+- Mod **0.15.1**: Minimap ohne grünes Quadrat (auch Mitspieler nicht mehr), Begleiter (z. B. von
+  Siugnas) zählen nicht mehr als Mitspieler und fehlen auf der Karte (PR #23, im Spiel ungetestet). 0.15.0: Level-up-Noten berücksichtigen den Bonus jedes Charakters (Charakterprofile für alle 225
   Charaktere, 109 mit Inhalt), Unions aus drei oder vier Waffen nur, wenn die Slots reichen, und Zutaten
   für die Entwicklung danach ("später für Million Cut"). Overlay-Zeilen ohne Inhalte nicht installierter
   DLCs (vorher zeigte Thousand Edge ohne Ode to Castlevania "fehlt: Valmanway", und die Noten hielten

@@ -168,7 +168,7 @@ During a run the mod reads the character, weapons and passive items of every pla
   stage items, relics, chests and other pickups around you, with their own sprites from the game
   (coloured squares if a sprite can't be read: chests gold, relics violet, others blue). Enemies
   are small red dots, bosses have their own sprite and are drawn larger. In co-op the other
-  players appear with their character on a green square (setting `Friends`, default on; a
+  players appear with their character, as large as bosses (setting `Friends`, default on; a
   character on your own position is left out, and so are followers such as the enemies Siugnas
   turns into allies, which always stay near you). A
   faint frame marks the visible screen. Items, bosses and other players beyond the map's range

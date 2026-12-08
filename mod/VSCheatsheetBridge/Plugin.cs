@@ -113,7 +113,7 @@ public class Plugin : BasePlugin
         MinimapRelics = Config.Bind("Minimap", "Relics", true, "Show relics and stage items (weapons, coffins, merchants...).");
         MinimapMinor = Config.Bind("Minimap", "Minor", true, "Show small pickups (food, rosaries, vacuums...).");
         MinimapFriends = Config.Bind("Minimap", "Friends", true,
-            "In co-op, show the other players: their character on a green square, at the map's edge when they are further away.");
+            "In co-op, show the other players: their character, as large as bosses, at the map's edge when they are further away.");
         MinimapCoins = Config.Bind("Minimap", "Coins", false,
             "Show everything that gives gold: coins, coin bags, gold piles and Gilded Clovers.");
         MinimapStageMap = Config.Bind("Minimap", "StageMap", true,

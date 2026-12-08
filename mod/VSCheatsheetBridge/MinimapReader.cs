@@ -19,7 +19,7 @@ internal enum MapPointStyle
     Enemy,
     /// <summary>A boss: its sprite, larger; beyond the range at the edge.</summary>
     Boss,
-    /// <summary>Another player in co-op: their character's sprite on a green square; beyond the range at the edge.</summary>
+    /// <summary>Another player in co-op: their character's sprite, as large as a boss; beyond the range at the edge.</summary>
     Friend,
 }
 
