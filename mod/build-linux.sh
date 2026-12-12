@@ -369,6 +369,8 @@ use_dotnet() {
   fi
   if ! [ -x "$dir/dotnet" ] || [ -z "$("$dir/dotnet" --list-sdks 2>/dev/null)" ]; then
     say "Downloading the .NET SDK $DOTNET_CHANNEL with Microsoft's install script ..."
+    printf '    A few hundred MB, then thousands of files to unpack: this usually takes 2 to 10 minutes,\n'
+    printf '    without a progress display. The script goes on by itself once it is done.\n'
     check_space
     download https://dot.net/v1/dotnet-install.sh "$TOOLS/dotnet-install.sh"
     rm -rf "${dir:?}.tmp"

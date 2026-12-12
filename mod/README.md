@@ -19,7 +19,9 @@ asks before each step that changes something, and Enter means yes.
    finds the game itself.
 2. Close the game. In the extracted folder, double-click `mod\build-windows.cmd`. If Windows
    warns about a file from the internet, choose "More info" → "Run anyway" (or "Run").
-3. Answer the questions with Enter. If BepInEx is new, the script starts the game once and asks
+3. Answer the questions with Enter. The first time, downloading the build tools takes a few
+   minutes without a progress display; don't click into the window meanwhile, or Windows pauses
+   the script (Esc lets it go on). If BepInEx is new, the script starts the game once and asks
    you to close it when BepInEx is ready (a few minutes).
 4. Start the game and begin a run: the overlay and the minimap appear.
 
@@ -38,8 +40,9 @@ Linux. On the Steam Deck, do steps 1 and 2 in Desktop Mode.
    bash mod/build-linux.sh
    ```
 
-3. Answer the questions with Enter. If BepInEx is new, the script starts the game once and asks
-   you to close it when BepInEx is ready (a few minutes).
+3. Answer the questions with Enter. The first time, downloading the build tools takes a few
+   minutes without a progress display. If BepInEx is new, the script starts the game once and
+   asks you to close it when BepInEx is ready (a few minutes).
 4. Start the game and begin a run (on the Steam Deck in Game Mode). On the Steam Deck, bind the
    keys F7, F8 and F9 to back buttons in Steam Input (e.g. L4, R4, L5).
 
