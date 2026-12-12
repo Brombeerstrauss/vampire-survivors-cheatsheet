@@ -265,6 +265,10 @@ function Use-Dotnet {
     $exe = Join-Path $dir 'dotnet.exe'
     if (-not (Test-Path -LiteralPath $exe) -or (Get-SdkMajor $exe) -lt 6) {
         Say "Downloading the .NET SDK $DotnetChannel with Microsoft's install script ..."
+        Write-Host '    A few hundred MB, then thousands of files to unpack: this usually takes 2 to 10 minutes,'
+        Write-Host '    without a progress display. The script goes on by itself once it is done.'
+        Write-Host '    Do not click into this window meanwhile: Windows then pauses the script (the title starts'
+        Write-Host '    with "Select"); press Esc to let it go on.'
         Assert-Space
         $script = Join-Path $Tools 'dotnet-install.ps1'
         Download 'https://dot.net/v1/dotnet-install.ps1' $script
