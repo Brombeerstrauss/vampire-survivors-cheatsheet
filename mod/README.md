@@ -7,7 +7,7 @@ https://brombeerstrauss.github.io/vampire-survivors-cheatsheet/mod/ (German:
 
 ## Installation
 
-You need Vampire Survivors 1.16 from Steam (on Linux and the Steam Deck its Windows version
+You need Vampire Survivors 1.17 from Steam (on Linux and the Steam Deck its Windows version
 through Proton; the script tells you if Steam uses another one) and an internet connection. A
 script sets everything up: BepInEx (the mod loader), the build tools, and the plugin itself. It
 asks before each step that changes something, and Enter means yes.
@@ -68,6 +68,18 @@ mod is older, update once by hand as described above.
 **Remove the plugin:** delete the folder `BepInEx/plugins/VSCheatsheetBridge/` in the game
 folder. **Remove BepInEx too:** also delete `BepInEx/`, `dotnet/`, `winhttp.dll`,
 `doorstop_config.ini`, `.doorstop_version` and `changelog.txt`.
+
+**Game update 1.17 (December 15, 2026): BepInEx 6.0.0-be.794 or newer is needed.** With the
+older be.788 the game crashes right at its start since that update (on Windows for example
+"Exception Processing Message 0xc0000005 - Unexpected parameters"), even without any plugin;
+see [BepInEx issue #1440](https://github.com/BepInEx/BepInEx/issues/1440). Fix: close the game,
+download the project ZIP again and run the script again: it sees the old BepInEx, offers to
+replace it and starts the game once. By hand: extract
+`BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.794+54792c7.zip` from
+[builds.bepinex.dev](https://builds.bepinex.dev/projects/bepinex_be) over the game folder,
+delete `BepInEx/interop` and start the game once. To play without mods meanwhile, rename
+`winhttp.dll` in the game folder (e.g. to `winhttp.dll.off`). With be.794 the game 1.17 and this
+mod (0.15.1) run, tested on the Steam Deck.
 
 What the scripts do in detail, and how to do it by hand, is under "Building" and "Linux and
 Steam Deck with Proton" below. Settings: see "Settings".
@@ -228,14 +240,15 @@ as the app's dev server.
 community documentation and the decompiled code used by the mods
 [VSEvolutionHelperEx](https://github.com/n3rdyguy/VSEvolutionHelperEx) and
 [jev_vampire_survivors](https://github.com/oldmoldycake/jev_vampire_survivors). The overlay and
-the minimap work in the game (game version 1.16, Steam Deck). A game update can rename fields;
-then something stays empty, and `/debug` shows the current names (see "Testing").*
+the minimap work in the game (game version 1.16, Steam Deck; not yet tested with 1.17). A game
+update can rename fields; then something stays empty, and `/debug` shows the current names (see "Testing").*
 
 ## Requirements
 
-- Vampire Survivors 1.16.x (Unity 6, IL2CPP)
-- [BepInEx 6.0.0-be.788](https://builds.bepinex.dev/projects/bepinex_be), package
-  `BepInEx-Unity.IL2CPP-win-x64`. Older MelonLoader guides no longer apply since game version
+- Vampire Survivors 1.17.x (Unity 6000.3, IL2CPP)
+- [BepInEx 6.0.0-be.794](https://builds.bepinex.dev/projects/bepinex_be) or newer, package
+  `BepInEx-Unity.IL2CPP-win-x64`. Older builds such as be.788 crash the game since its update
+  1.17. Older MelonLoader guides no longer apply since game version
   1.16.
 - .NET SDK 6 or newer and Node.js, only if you build the plugin yourself. The build scripts for
   Windows and Linux download them if they are missing.
@@ -245,7 +258,8 @@ then something stays empty, and `/debug` shows the current names (see "Testing")
 The build scripts do this for you: `mod\build-windows.cmd` on Windows, `mod/build-linux.sh` on
 Linux and the Steam Deck (see "Building"). By hand:
 
-1. Extract the ZIP into the game folder (where `VampireSurvivors.exe` is).
+1. Extract the ZIP into the game folder (where `VampireSurvivors.exe` is). When replacing an
+   older BepInEx, also delete the folder `BepInEx/interop`.
 2. Start the game once. The first start takes a few minutes because BepInEx generates the
    interop files in `BepInEx/interop`. Then close the game.
 
@@ -285,10 +299,10 @@ Nothing to install by hand.
 
 The script finds the game in your Steam libraries (also on other drives). Otherwise pass the
 game folder: `mod\build-windows.cmd "D:\SteamLibrary\steamapps\common\Vampire Survivors"`.
-If BepInEx is missing (or was extracted into a subfolder, or `winhttp.dll` is missing), it
-offers to install BepInEx 6.0.0-be.788 from builds.bepinex.dev, checked against a fixed
-checksum; files already there are replaced, except `doorstop_config.ini`, and plugins and
-settings stay. If the game has not been started with BepInEx yet, it offers to start it once
+If BepInEx is missing (or was extracted into a subfolder, or `winhttp.dll` is missing) or older
+than 6.0.0-be.794, it offers to install BepInEx 6.0.0-be.794 from builds.bepinex.dev, checked
+against a fixed checksum; files already there are replaced, except `doorstop_config.ini`, plugins
+and settings stay, and an old `BepInEx/interop` is deleted so the next start makes it anew. If the game has not been started with BepInEx yet, it offers to start it once
 through Steam, waits until BepInEx has prepared it (a few minutes) and asks you to close it; it
 never closes the game itself. If the .NET SDK or
 Node.js are not installed, it downloads them into `%LOCALAPPDATA%\vs-cheatsheet-build` (the .NET
@@ -340,9 +354,10 @@ The script finds the game in your Steam libraries, also on an SD card. Otherwise
 folder: `bash mod/build-linux.sh "/path/to/Vampire Survivors"`. Before building it sets up what
 is missing, each step after asking:
 
-- **BepInEx** missing (or extracted into a subfolder, or `winhttp.dll` missing): it installs
-  BepInEx 6.0.0-be.788 from builds.bepinex.dev, checked against a fixed checksum. Files already
-  there are replaced, except `doorstop_config.ini`; plugins and settings stay.
+- **BepInEx** missing (or extracted into a subfolder, or `winhttp.dll` missing) or older than
+  6.0.0-be.794: it installs BepInEx 6.0.0-be.794 from builds.bepinex.dev, checked against a fixed
+  checksum. Files already there are replaced, except `doorstop_config.ini`; plugins and settings
+  stay, an old `BepInEx/interop` is deleted so the next start makes it anew.
 - **Proton doesn't load BepInEx**: Proton needs `winhttp=native,builtin`. If neither the launch
   option is set in Steam nor the game's Proton prefix has it, the script can add it to the
   prefix (`steamapps/compatdata/1794680/pfx/user.reg`, as winecfg or protontricks would; the old

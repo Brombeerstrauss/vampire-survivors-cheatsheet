@@ -1,6 +1,6 @@
 # Übergabe: Vampire Survivors Cheatsheet
 
-Stand: 08.12.2026. Für die Weiterarbeit mit einer anderen KI (z. B. in Mammouth AI) oder von Hand.
+Stand: 21.12.2026. Für die Weiterarbeit mit einer anderen KI (z. B. in Mammouth AI) oder von Hand.
 Abschnitt 1 ist zum Einfügen als erste Nachricht oder Projektanweisung gedacht, der Rest ist
 Nachschlagewerk. Lade diese Datei bei jeder neuen Unterhaltung mit hoch.
 
@@ -154,13 +154,13 @@ npm run lint
 node scripts/export-mod-data.mjs <ziel.json>
 
 # Mod bauen, Windows: Doppelklick auf mod\build-windows.cmd (findet das Spiel, installiert nach
-# Rückfrage BepInEx be.788 mit fester SHA-256 und startet das Spiel einmal über Steam, lädt .NET/Node
+# Rückfrage BepInEx be.794 mit fester SHA-256, auch über ein älteres, und startet das Spiel einmal über Steam, lädt .NET/Node
 # bei Bedarf nach %LOCALAPPDATA%\vs-cheatsheet-build und baut auch dorthin, nach build\bin, build\obj,
 # build\release: der Überwachte Ordnerzugriff von Windows sperrt dotnet/node in Dokumente und Desktop),
 # oder von Hand:
 dotnet build mod/VSCheatsheetBridge -c Release -p:GameDir="<Spielordner>"
-# Mod bauen, Linux/Steam Deck (findet das Spiel, installiert nach Rückfrage BepInEx be.788 mit fester
-# SHA-256, setzt winhttp=native,builtin im Proton-Präfix, falls die Startoption fehlt, startet das Spiel
+# Mod bauen, Linux/Steam Deck (findet das Spiel, installiert nach Rückfrage BepInEx be.794 mit fester
+# SHA-256, auch über ein älteres, setzt winhttp=native,builtin im Proton-Präfix, falls die Startoption fehlt, startet das Spiel
 # einmal über Steam, lädt .NET/Node bei Bedarf nach ~/.cache)
 bash mod/build-linux.sh
 
@@ -181,8 +181,14 @@ bash tools/wiki-import/run.sh
 Im Spiel testen: Log `BepInEx/LogOutput.log`, Einstellungen `BepInEx/config/de.cheatsheet.vs.bridge.cfg`
 (nur bei geschlossenem Spiel bearbeiten), `curl http://127.0.0.1:47321/state` bzw. `/debug`.
 
-Vorausgesetzt: Vampire Survivors 1.16.x (Unity 6, IL2CPP), BepInEx 6.0.0-be.788
-(`BepInEx-Unity.IL2CPP-win-x64`, SHA-256 `f4cc496b…784817a`, fest in beiden Skripten), unter Linux/Steam Deck
+Vorausgesetzt: Vampire Survivors 1.17.x (Unity 6000.3.24f1, IL2CPP), BepInEx 6.0.0-be.794 oder neuer
+(`BepInEx-Unity.IL2CPP-win-x64`, SHA-256 `0db23e25…76ca1f60`, fest in beiden Skripten als `BEPINEX_BUILD`/
+`$BepInExBuild`; die Skripte lesen die Build-Nummer aus `BepInEx/core/BepInEx.Core.dll` und ersetzen ältere,
+dabei löschen sie `BepInEx/interop`). Seit dem Spiel-Update 1.17 (15.12.2026) stürzt das Spiel mit be.788
+direkt beim Start ab, auch ohne Plugin (Windows: "Exception Processing Message 0xc0000005", BepInEx-Issue
+#1440: "Internal CLR error 0x80131506"; im Log "Class::Init signatures have been exhausted"); be.794
+(18.12.2026) aktualisiert Il2CppInterop und Cpp2IL. Mit be.794 laufen Spiel 1.17 und Mod 0.15.1, auf dem
+Steam Deck getestet (21.12.2026); unter Windows noch ungetestet. unter Linux/Steam Deck
 die Startoption `WINEDLLOVERRIDES="winhttp=n,b" %command%` oder `winhttp=native,builtin` im Proton-Präfix
 des Spiels (`steamapps/compatdata/1794680/pfx/user.reg`, setzt `build-linux.sh` nach Rückfrage).
 
@@ -299,7 +305,7 @@ steht eine empfohlene Karte vor einer nicht empfohlenen (Kern vor gut vor option
 
 ## 7. Aktueller Stand
 
-- Alles ist auf `main`, es gibt keine offenen Branches oder PRs (zuletzt PR #23). App 0.5.0, live:
+- Alles ist auf `main`, es gibt keine offenen Branches oder PRs (zuletzt PR #25). App 0.5.0, live:
   Die Charakterseite (auch die statische) zeigt "Was zum Bonus passt" aus `character-profiles.json`.
   "Als Nächstes" im Run zeigt eine entwickelte Waffe (Union-Partner oder Empfehlung, z. B. Holy Wand
   bei Blackmore) weiter als Ziel mit "Entsteht aus Zauberstab + Leerer Foliant", direkt danach ihre
@@ -311,6 +317,9 @@ steht eine empfohlene Karte vor einer nicht empfohlenen (Kern vor gut vor option
 - Spieldaten am 6. Dezember 2026 erneut mit dem Wiki abgeglichen (`tools/wiki-import/run.sh`): keine
   Änderungen. Der Import braucht `vampire.survivors.wiki`, `docs.google.com` und
   `doc-0c-58-sheets.googleusercontent.com` (deutsche Namensliste von poncle).
+- Build-Skripte auf BepInEx **be.794** umgestellt (PR #25, Mod-Version bleibt 0.15.1): be.788 lässt das Spiel
+  seit 1.17 beim Start abstürzen (siehe Abschnitt 5, "Vorausgesetzt"). Erkennen ein altes BepInEx und ersetzen
+  es nach Rückfrage. be.794 mit Mod 0.15.1 auf dem Steam Deck im Spiel getestet, Windows noch offen.
 - Mod **0.15.1**: Minimap ohne grünes Quadrat (auch Mitspieler nicht mehr), Begleiter (z. B. von
   Siugnas) zählen nicht mehr als Mitspieler und fehlen auf der Karte (PR #23, im Spiel ungetestet). 0.15.0: Level-up-Noten berücksichtigen den Bonus jedes Charakters (Charakterprofile für alle 225
   Charaktere, 109 mit Inhalt), Unions aus drei oder vier Waffen nur, wenn die Slots reichen, und Zutaten
@@ -358,19 +367,23 @@ Projektpfad, deshalb gibt es keine.
    (wiegt eine Zutat für die übernächste Entwicklung mit 2 Punkten richtig?). Wenn Ziehen oder
    Klicks nicht gehen: prüfen, ob sich das Overlay ziehen lässt; wenn nicht, kommen Maus-Eingaben unter
    Proton nicht an.
-2. **Build-Skripte auf echten Systemen testen**: `build-windows.cmd` baut und installiert auf Windows 11 (laut
+2. **BepInEx be.794 mit dem Spiel 1.17 unter Windows testen** (auf dem Steam Deck läuft es): startet das
+   Spiel, und laufen Overlay, Minimap und Level-up-Noten? Das Spiel-Update kann außerdem Feldnamen geändert
+   haben (`/debug`); und erkennt `build-windows.cmd` das alte be.788 und ersetzt es?
+   Falls be.794 nicht reicht: BepInEx-Issue #1440 und neuere Builds auf builds.bepinex.dev beobachten.
+3. **Build-Skripte auf echten Systemen testen**: `build-windows.cmd` baut und installiert auf Windows 11 (laut
    PR #19, auch mit Überwachtem Ordnerzugriff); offen sind dort BepInEx-Installation und erster Start bei einem
    frischen Spiel, `build-linux.sh` mit frischem Spiel (BepInEx-Installation,
    `winhttp` im Proton-Präfix statt Startoption, erster Start).
-3. **Zweite Figur auf der eigenen Position**: Logzeile `[Minimap] player N of M … is on your own position`
+4. **Zweite Figur auf der eigenen Position**: Logzeile `[Minimap] player N of M … is on your own position`
    auswerten (welcher Typ, welches Objekt, welcher Charakter/welche Stage). Zeigt das Overlay dabei im
    Einzelspiel "P1"/"P2", liest auch `RunReader` die Figur doppelt.
-4. **Joker**: aus dem Log die Zeilen `[Minimap] … enemies …` und `[Minimap] boss on the stage …` in der
+5. **Joker**: aus dem Log die Zeilen `[Minimap] … enemies …` und `[Minimap] boss on the stage …` in der
    Ante Chamber auswerten; danach ggf. bestimmte Gegnertypen mit Bild statt als Punkt zeigen.
-5. **Leistung** auf dem Deck mit vielen Gegnern prüfen (alle 200 ms per Reflection). Notfalls
+6. **Leistung** auf dem Deck mit vielen Gegnern prüfen (alle 200 ms per Reflection). Notfalls
    `IntervalMs` erhöhen oder Gegner-Getter weiter optimieren.
-6. **Kleinkram-Liste** mit der Log-Zeile `[Minimap] small pickups per the game: …` abgleichen.
-7. **Auffindbarkeit, nur mit deinen Konten möglich:**
+7. **Kleinkram-Liste** mit der Log-Zeile `[Minimap] small pickups per the game: …` abgleichen.
+8. **Auffindbarkeit, nur mit deinen Konten möglich:**
    - GitHub "About": Topics setzen (`vampire-survivors`, `vampire-survivors-mod`, `bepinex`, `bepinex-plugin`,
      `il2cpp`, `unity`, `steam-deck`, `linux`, `game-mod`, `overlay`, `minimap`, `cheatsheet`,
      `evolution-chart`, `pwa`), in der Beschreibung "Windows and Steam Deck" -> "Windows, Linux, Steam Deck".
@@ -379,7 +392,7 @@ Projektpfad, deshalb gibt es keine.
      `index.html`), dann `sitemap.xml` einreichen; Bing Webmaster Tools per Import aus der Search Console.
    - Release `mod-v0.15.1` mit ZIP (Ablauf: `mod/README.md` "Making a release"), Seite auf Nexus Mods,
      Beitrag auf r/VampireSurvivors.
-8. Möglich, aber nicht begonnen: weitere statische Seiten (z. B. je Waffe), Spieldaten regelmäßig mit dem
+9. Möglich, aber nicht begonnen: weitere statische Seiten (z. B. je Waffe), Spieldaten regelmäßig mit dem
    Wiki abgleichen (`tools/wiki-import/run.sh`, danach `git diff`).
 
 ## 9. Unsicherheiten

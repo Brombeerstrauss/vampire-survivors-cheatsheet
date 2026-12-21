@@ -5,8 +5,9 @@
 #   bash mod/build-linux.sh                          finds the game in your Steam libraries
 #   bash mod/build-linux.sh "/path/to/Vampire Survivors"
 #
-# If BepInEx is missing in the game folder, the script offers to install it: BepInEx
-# 6.0.0-be.788 (IL2CPP, win-x64) from builds.bepinex.dev, checked against the checksum below.
+# If BepInEx is missing in the game folder, or older than 6.0.0-be.794 (older builds crash the
+# game since its update 1.17), the script offers to install BepInEx 6.0.0-be.794 (IL2CPP,
+# win-x64) from builds.bepinex.dev, checked against the checksum below.
 # Proton only loads it with winhttp=native,builtin: if neither the launch option in Steam nor
 # the game's Proton prefix has that, the script offers to add it to the prefix (as winecfg or
 # protontricks would; the old file is kept). If the game has not been started with BepInEx yet,
@@ -26,9 +27,10 @@ set -euo pipefail
 APP_ID=1794680                          # Vampire Survivors on Steam
 DOTNET_CHANNEL=${DOTNET_CHANNEL:-10.0}  # .NET SDK to download (current LTS)
 NODE_MAJOR=24                           # Node.js line to download (the same as the app's CI)
-BEPINEX_NAME=BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.788+5b766a3.zip
-BEPINEX_URL=https://builds.bepinex.dev/projects/bepinex_be/788/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.788%2B5b766a3.zip
-BEPINEX_SHA256=f4cc496bd098a0df4164b81e3737297707f13a47c2478dba2f60eefab784817a
+BEPINEX_BUILD=794                       # oldest BepInEx build that runs the game since 1.17 (Unity 6000.3)
+BEPINEX_NAME=BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.794+54792c7.zip
+BEPINEX_URL=https://builds.bepinex.dev/projects/bepinex_be/794/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.794%2B54792c7.zip
+BEPINEX_SHA256=0db23e255f957d8c8e1eb5fa4c3a02487b14b9440eb2864abf30e9ec76ca1f60
 LAUNCH_OPTION='WINEDLLOVERRIDES="winhttp=n,b" %command%'
 VERSION_URL=https://raw.githubusercontent.com/Brombeerstrauss/vampire-survivors-cheatsheet/main/mod/VSCheatsheetBridge/VSCheatsheetBridge.csproj
 ZIP_URL=https://github.com/Brombeerstrauss/vampire-survivors-cheatsheet/archive/refs/heads/main.zip
@@ -123,9 +125,10 @@ check_newer_version() {
 }
 
 # What the game folder still needs: NoExe, Nested (BepInEx extracted into a subfolder),
-# NoBepInEx, NoWinhttp, NotPrepared (game not started with BepInEx yet) or Ready.
+# NoBepInEx, NoWinhttp, OldBepInEx (older than BEPINEX_BUILD), NotPrepared (game not started
+# with BepInEx yet) or Ready.
 game_state() { # folder
-  local dir=$1 sub
+  local dir=$1 sub build
   if ! [ -f "$dir/VampireSurvivors.exe" ]; then echo NoExe; return; fi
   if ! [ -f "$dir/BepInEx/core/BepInEx.Unity.IL2CPP.dll" ]; then
     for sub in "$dir"/*/; do
@@ -135,8 +138,17 @@ game_state() { # folder
     return
   fi
   if ! [ -f "$dir/winhttp.dll" ]; then echo NoWinhttp; return; fi
+  build=$(bepinex_build "$dir")
+  if [ -n "$build" ] && [ "$build" -lt "$BEPINEX_BUILD" ]; then echo OldBepInEx; return; fi
   if ! [ -f "$dir/BepInEx/interop/VampireSurvivors.Runtime.dll" ]; then echo NotPrepared; return; fi
   echo Ready
+}
+
+# The build number of the BepInEx in the game folder (788 for 6.0.0-be.788), empty if unknown.
+bepinex_build() { # folder
+  local found
+  found=$(grep -a -o -m 1 '6\.0\.0-be\.[0-9]*' "$1/BepInEx/core/BepInEx.Core.dll" 2>/dev/null | head -n 1 || true)
+  printf '%s\n' "${found##*.}"
 }
 
 # Asks a yes/no question in the terminal; Enter means yes. Without a terminal: no.
@@ -165,11 +177,12 @@ extract_zip() { # zip folder
   fi
 }
 
-# Downloads BepInEx 6.0.0-be.788, checks it and copies it into the game folder. Files that are
+# Downloads BepInEx 6.0.0-be.794, checks it and copies it into the game folder. Files that are
 # there already are replaced, except doorstop_config.ini; BepInEx's plugins and config stay.
+# The interop files of an older BepInEx are deleted, so the next game start makes them anew.
 install_bepinex() { # folder
   local dir=$1 zip=$TOOLS/$BEPINEX_NAME tmp=$TOOLS/bepinex.tmp
-  say "Downloading BepInEx 6.0.0-be.788 from builds.bepinex.dev (about 35 MB) ..."
+  say "Downloading BepInEx 6.0.0-be.794 from builds.bepinex.dev (about 40 MB) ..."
   check_space
   download "$BEPINEX_URL" "$zip"
   if ! printf '%s  %s\n' "$BEPINEX_SHA256" "$zip" | sha256sum --check --status; then
@@ -180,7 +193,8 @@ install_bepinex() { # folder
   rm -rf "${tmp:?}"
   extract_zip "$zip" "$tmp"
   if [ -f "$dir/doorstop_config.ini" ]; then rm -f "$tmp/doorstop_config.ini"; fi
-  cp -rf "$tmp/." "$dir/"
+  cp -Rf "$tmp/." "$dir/"
+  rm -rf "${dir:?}/BepInEx/interop"
   rm -rf "${tmp:?}" "$zip"
   printf '    BepInEx is installed in %s\n' "$dir"
 }
@@ -331,16 +345,17 @@ prepare_game() { # folder
         "In Steam: right-click the game > Properties > Compatibility > \"Force the use of a" \
         "specific Steam Play compatibility tool\", pick Proton, let Steam download the game," \
         "then run this script again." ;;
-    Nested | NoBepInEx | NoWinhttp)
+    Nested | NoBepInEx | NoWinhttp | OldBepInEx)
       case $state in
         Nested) say "BepInEx was extracted into a subfolder of the game folder, where the game does not load it." ;;
         NoBepInEx) say "BepInEx is not installed in the game folder." ;;
+        OldBepInEx) say "BepInEx 6.0.0-be.$(bepinex_build "$dir") in the game folder is too old: since the game's update 1.17 it crashes the game. 6.0.0-be.$BEPINEX_BUILD is needed." ;;
         *) say "BepInEx is incomplete in the game folder: winhttp.dll is missing." ;;
       esac
       ! game_running || fail "Vampire Survivors is running." "Close the game and run this script again."
-      confirm "Download BepInEx 6.0.0-be.788 and install it into the game folder now?" \
+      confirm "Download BepInEx 6.0.0-be.794 and install it into the game folder now?" \
         || fail "BepInEx is needed." \
-                "Extract BepInEx-Unity.IL2CPP-win-x64 6.0.0-be.788 into the game folder by hand, see mod/README.md."
+                "Extract BepInEx-Unity.IL2CPP-win-x64 6.0.0-be.794 into the game folder by hand, see mod/README.md."
       install_bepinex "$dir"
       if [ "$state" = Nested ]; then
         printf '    The extra BepInEx folder inside the game folder is no longer needed; you can delete it.\n'

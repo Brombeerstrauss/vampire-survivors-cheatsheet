@@ -3,8 +3,9 @@
 #   Double-click mod\build-windows.cmd            finds the game in your Steam libraries
 #   mod\build-windows.cmd "D:\SteamLibrary\steamapps\common\Vampire Survivors"
 #
-# If BepInEx is missing in the game folder, the script offers to install it: BepInEx
-# 6.0.0-be.788 (IL2CPP, win-x64) from builds.bepinex.dev, checked against the checksum below.
+# If BepInEx is missing in the game folder, or older than 6.0.0-be.794 (older builds crash the
+# game since its update 1.17), the script offers to install BepInEx 6.0.0-be.794 (IL2CPP,
+# win-x64) from builds.bepinex.dev, checked against the checksum below.
 # If the game has not been started with BepInEx yet, it offers to start it once through Steam,
 # waits until BepInEx has prepared the game and asks you to close it. Both only after a yes.
 #
@@ -27,9 +28,10 @@ $ProgressPreference = 'SilentlyContinue' # downloads are much faster without the
 $AppId = 1794680 # Vampire Survivors on Steam
 $DotnetChannel = if ($env:DOTNET_CHANNEL) { $env:DOTNET_CHANNEL } else { '10.0' } # current LTS
 $NodeMajor = 24  # the same as the app's CI
-$BepInExName = 'BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.788+5b766a3.zip'
-$BepInExUrl = 'https://builds.bepinex.dev/projects/bepinex_be/788/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.788%2B5b766a3.zip'
-$BepInExSha256 = 'F4CC496BD098A0DF4164B81E3737297707F13A47C2478DBA2F60EEFAB784817A'
+$BepInExBuild = 794 # oldest BepInEx build that runs the game since 1.17 (Unity 6000.3)
+$BepInExName = 'BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.794+54792c7.zip'
+$BepInExUrl = 'https://builds.bepinex.dev/projects/bepinex_be/794/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.794%2B54792c7.zip'
+$BepInExSha256 = '0DB23E255F957D8C8E1EB5FA4C3A02487B14B9440EB2864ABF30E9EC76CA1F60'
 $VersionUrl = 'https://raw.githubusercontent.com/Brombeerstrauss/vampire-survivors-cheatsheet/main/mod/VSCheatsheetBridge/VSCheatsheetBridge.csproj'
 $ZipUrl = 'https://github.com/Brombeerstrauss/vampire-survivors-cheatsheet/archive/refs/heads/main.zip'
 $Tools = if ($env:LOCALAPPDATA) { Join-Path $env:LOCALAPPDATA 'vs-cheatsheet-build' } else { Join-Path $HOME '.vs-cheatsheet-build' }
@@ -105,8 +107,17 @@ function Find-Game {
     return $null
 }
 
+# The build number of the BepInEx in the game folder (788 for 6.0.0-be.788), $null if unknown.
+function Get-BepInExBuild([string]$Dir) {
+    $dll = Join-Path $Dir 'BepInEx\core\BepInEx.Core.dll'
+    try { $text = [System.IO.File]::ReadAllText($dll, [System.Text.Encoding]::GetEncoding(28591)) } catch { return $null }
+    if ($text -match '6\.0\.0-be\.(\d+)') { return [int]$Matches[1] }
+    return $null
+}
+
 # What the game folder still needs: NoExe, Nested (BepInEx extracted into a subfolder),
-# NoBepInEx, NoWinhttp, NotPrepared (game not started with BepInEx yet) or Ready.
+# NoBepInEx, NoWinhttp, OldBepInEx (older than $BepInExBuild), NotPrepared (game not started
+# with BepInEx yet) or Ready.
 function Get-GameState([string]$Dir) {
     if (-not (Test-Path -LiteralPath (Join-Path $Dir 'VampireSurvivors.exe'))) { return 'NoExe' }
     if (-not (Test-Path -LiteralPath (Join-Path $Dir 'BepInEx\core\BepInEx.Unity.IL2CPP.dll'))) {
@@ -116,6 +127,8 @@ function Get-GameState([string]$Dir) {
         return 'NoBepInEx'
     }
     if (-not (Test-Path -LiteralPath (Join-Path $Dir 'winhttp.dll'))) { return 'NoWinhttp' }
+    $build = Get-BepInExBuild $Dir
+    if ($null -ne $build -and $build -lt $BepInExBuild) { return 'OldBepInEx' }
     if (-not (Test-Path -LiteralPath (Join-Path $Dir 'BepInEx\interop\VampireSurvivors.Runtime.dll'))) { return 'NotPrepared' }
     return 'Ready'
 }
@@ -126,10 +139,11 @@ function Confirm-Step([string]$Question) {
     return ($answer -eq '' -or $answer -match '^(y|yes|j|ja)$')
 }
 
-# Downloads BepInEx 6.0.0-be.788, checks it and extracts it into the game folder. Files that
+# Downloads BepInEx 6.0.0-be.794, checks it and extracts it into the game folder. Files that
 # are there already are replaced, except doorstop_config.ini; BepInEx's plugins and config stay.
+# The interop files of an older BepInEx are deleted, so the next game start makes them anew.
 function Install-BepInEx([string]$Dir) {
-    Say 'Downloading BepInEx 6.0.0-be.788 from builds.bepinex.dev (about 35 MB) ...'
+    Say 'Downloading BepInEx 6.0.0-be.794 from builds.bepinex.dev (about 40 MB) ...'
     Assert-Space
     $zip = Join-Path $Tools $BepInExName
     Download $BepInExUrl $zip
@@ -155,6 +169,8 @@ function Install-BepInEx([string]$Dir) {
         $archive.Dispose()
     }
     Remove-Item -LiteralPath $zip -Force
+    $interop = Join-Path $Dir 'BepInEx\interop'
+    if (Test-Path -LiteralPath $interop) { Remove-Item -LiteralPath $interop -Recurse -Force }
     Write-Host "    BepInEx is installed in $Dir"
 }
 
@@ -213,15 +229,16 @@ function Initialize-GameFolder([string]$Dir) {
         Fail "VampireSurvivors.exe is not in this folder: $Dir" `
             'Pass the game folder: right-click the game in Steam > Manage > Browse local files.'
     }
-    if ($state -eq 'Nested' -or $state -eq 'NoBepInEx' -or $state -eq 'NoWinhttp') {
+    if ($state -eq 'Nested' -or $state -eq 'NoBepInEx' -or $state -eq 'NoWinhttp' -or $state -eq 'OldBepInEx') {
         if ($state -eq 'Nested') { Say 'BepInEx was extracted into a subfolder of the game folder, where the game does not load it.' }
         elseif ($state -eq 'NoBepInEx') { Say 'BepInEx is not installed in the game folder.' }
+        elseif ($state -eq 'OldBepInEx') { Say "BepInEx 6.0.0-be.$(Get-BepInExBuild $Dir) in the game folder is too old: since the game's update 1.17 it crashes the game. 6.0.0-be.$BepInExBuild is needed." }
         else { Say 'BepInEx is incomplete in the game folder: winhttp.dll is missing.' }
         if (Get-Process -Name 'VampireSurvivors' -ErrorAction SilentlyContinue) {
             Fail 'Vampire Survivors is running.' 'Close the game and run this script again.'
         }
-        if (-not (Confirm-Step 'Download BepInEx 6.0.0-be.788 and install it into the game folder now?')) {
-            Fail 'BepInEx is needed.' 'Install BepInEx-Unity.IL2CPP-win-x64 6.0.0-be.788 by hand, see mod/README.md.'
+        if (-not (Confirm-Step 'Download BepInEx 6.0.0-be.794 and install it into the game folder now?')) {
+            Fail 'BepInEx is needed.' 'Install BepInEx-Unity.IL2CPP-win-x64 6.0.0-be.794 by hand, see mod/README.md.'
         }
         Install-BepInEx $Dir
         if ($state -eq 'Nested') { Write-Host '    The extra BepInEx folder inside the game folder is no longer needed; you can delete it.' }
