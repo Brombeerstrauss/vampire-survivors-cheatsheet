@@ -186,8 +186,9 @@ Vorausgesetzt: Vampire Survivors 1.17.x (Unity 6000.3.24f1, IL2CPP), BepInEx 6.0
 `$BepInExBuild`; die Skripte lesen die Build-Nummer aus `BepInEx/core/BepInEx.Core.dll` und ersetzen ältere,
 dabei löschen sie `BepInEx/interop`). Seit dem Spiel-Update 1.17 (15.12.2026) stürzt das Spiel mit be.788
 direkt beim Start ab, auch ohne Plugin (Windows: "Exception Processing Message 0xc0000005", BepInEx-Issue
-#1440: "Internal CLR error 0x80131506"); be.794 (18.12.2026) aktualisiert Il2CppInterop und Cpp2IL. Ob es
-das Spiel 1.17 mit dem Mod wirklich startet, ist ungetestet (Issue #1440 war am 21.12. noch offen). unter Linux/Steam Deck
+#1440: "Internal CLR error 0x80131506"; im Log "Class::Init signatures have been exhausted"); be.794
+(18.12.2026) aktualisiert Il2CppInterop und Cpp2IL. Mit be.794 laufen Spiel 1.17 und Mod 0.15.1, auf dem
+Steam Deck getestet (21.12.2026); unter Windows noch ungetestet. unter Linux/Steam Deck
 die Startoption `WINEDLLOVERRIDES="winhttp=n,b" %command%` oder `winhttp=native,builtin` im Proton-Präfix
 des Spiels (`steamapps/compatdata/1794680/pfx/user.reg`, setzt `build-linux.sh` nach Rückfrage).
 
@@ -318,7 +319,7 @@ steht eine empfohlene Karte vor einer nicht empfohlenen (Kern vor gut vor option
   `doc-0c-58-sheets.googleusercontent.com` (deutsche Namensliste von poncle).
 - Build-Skripte auf BepInEx **be.794** umgestellt (PR #25, Mod-Version bleibt 0.15.1): be.788 lässt das Spiel
   seit 1.17 beim Start abstürzen (siehe Abschnitt 5, "Vorausgesetzt"). Erkennen ein altes BepInEx und ersetzen
-  es nach Rückfrage. Im Spiel ungetestet.
+  es nach Rückfrage. be.794 mit Mod 0.15.1 auf dem Steam Deck im Spiel getestet, Windows noch offen.
 - Mod **0.15.1**: Minimap ohne grünes Quadrat (auch Mitspieler nicht mehr), Begleiter (z. B. von
   Siugnas) zählen nicht mehr als Mitspieler und fehlen auf der Karte (PR #23, im Spiel ungetestet). 0.15.0: Level-up-Noten berücksichtigen den Bonus jedes Charakters (Charakterprofile für alle 225
   Charaktere, 109 mit Inhalt), Unions aus drei oder vier Waffen nur, wenn die Slots reichen, und Zutaten
@@ -366,8 +367,9 @@ Projektpfad, deshalb gibt es keine.
    (wiegt eine Zutat für die übernächste Entwicklung mit 2 Punkten richtig?). Wenn Ziehen oder
    Klicks nicht gehen: prüfen, ob sich das Overlay ziehen lässt; wenn nicht, kommen Maus-Eingaben unter
    Proton nicht an.
-2. **BepInEx be.794 mit dem Spiel 1.17 testen** (Windows und Steam Deck): startet das Spiel, und laufen
-   Overlay, Minimap und Level-up-Noten? Das Spiel-Update kann außerdem Feldnamen geändert haben (`/debug`).
+2. **BepInEx be.794 mit dem Spiel 1.17 unter Windows testen** (auf dem Steam Deck läuft es): startet das
+   Spiel, und laufen Overlay, Minimap und Level-up-Noten? Das Spiel-Update kann außerdem Feldnamen geändert
+   haben (`/debug`); und erkennt `build-windows.cmd` das alte be.788 und ersetzt es?
    Falls be.794 nicht reicht: BepInEx-Issue #1440 und neuere Builds auf builds.bepinex.dev beobachten.
 3. **Build-Skripte auf echten Systemen testen**: `build-windows.cmd` baut und installiert auf Windows 11 (laut
    PR #19, auch mit Überwachtem Ordnerzugriff); offen sind dort BepInEx-Installation und erster Start bei einem

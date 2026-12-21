@@ -78,8 +78,8 @@ replace it and starts the game once. By hand: extract
 `BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.794+54792c7.zip` from
 [builds.bepinex.dev](https://builds.bepinex.dev/projects/bepinex_be) over the game folder,
 delete `BepInEx/interop` and start the game once. To play without mods meanwhile, rename
-`winhttp.dll` in the game folder (e.g. to `winhttp.dll.off`). Whether be.794 runs the game 1.17
-with this mod has not been tested yet.
+`winhttp.dll` in the game folder (e.g. to `winhttp.dll.off`). With be.794 the game 1.17 and this
+mod (0.15.1) run, tested on the Steam Deck.
 
 What the scripts do in detail, and how to do it by hand, is under "Building" and "Linux and
 Steam Deck with Proton" below. Settings: see "Settings".
