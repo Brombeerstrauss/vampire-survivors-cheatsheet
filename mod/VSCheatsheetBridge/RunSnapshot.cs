@@ -22,7 +22,7 @@ internal sealed class RunSnapshot
 
     // Everything except the timestamp: only changes when the run changes.
     public string ContentKey() =>
-        (InRun ? "1" : "0") + string.Join(",", Players.Select(p => p.ToJson()));
+        (InRun ? "1" : "0") + Players.FindIndex(p => p.Own) + string.Join(",", Players.Select(p => p.ToJson()));
 
     public string ToJson()
     {
@@ -40,6 +40,8 @@ internal sealed class RunSnapshot
 internal sealed class PlayerSnapshot
 {
     public int Index;
+    /// <summary>Your own character (RunReader.OwnCharacter); not part of the JSON.</summary>
+    public bool Own;
     public string Character;
     public List<ItemSnapshot> Weapons = new();
     public List<ItemSnapshot> Passives = new();

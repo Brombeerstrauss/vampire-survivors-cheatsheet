@@ -130,6 +130,18 @@ public static class GradingTest
         Run("Co-op: P2's Hollow Heart counts for P1's Whip", "ANTONIO", new() { I("whip", 3) }, new() { I("armor", 1) },
             "hollow-heart", "empty-tome", "axe");
         Partner = null;
+        // Only your own character, also as player 2 online; the teammate's item still counts.
+        var team = new RunSnapshot { InRun = true };
+        team.Players.Add(new PlayerSnapshot { Index = 0, Character = "ANTONIO", Weapons = new() { I("whip", 3) }, Passives = new() { I("empty-tome", 1) } });
+        team.Players.Add(new PlayerSnapshot { Index = 1, Own = true, Character = "IMELDA", Weapons = new() { I("magic-wand", 8) } });
+        team.Players[0].Offers.Add(G("hollow-heart"));
+        team.Players[1].Offers.Add(G("axe"));
+        foreach (bool onlyOwn in new[] { true, false })
+        {
+            Console.WriteLine($"--- Co-op as player 2, teammates {(onlyOwn ? "hidden" : "shown")}");
+            foreach (var panel in Plugin.Advisor.Build(team, true, null, onlyOwn))
+                Console.WriteLine($"  {panel.Title}: {string.Join(", ", panel.Rows.Select(r => $"{r.Weapon.Name} {r.StatusText} [{string.Join(" ", r.Parts.Select(x => x.Name + (x.From != null ? " from " + x.From : "")))}]"))}; offers {string.Join(", ", panel.Offers.Select(o => o.Item.Name))}");
+        }
         ShowRows = false;
         Run("Your example: Alucard with Bracer, Duplicator, Empty Tome", "TP_ALUCARD", new() { I("alucart-sworb", 3) },
             new() { I("bracer", 1), I("duplicator", 1), I("empty-tome", 1) },

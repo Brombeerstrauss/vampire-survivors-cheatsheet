@@ -87,7 +87,7 @@ namespace UnityEngine
     }
     public struct Vector3 { public float x, y, z; public Vector3(float x, float y, float z) { this.x = x; this.y = y; this.z = z; } }
     public struct Scene { public bool IsValid() => true; }
-    public class Camera : Component { public static Camera main => null; public bool orthographic; public float orthographicSize, aspect; }
+    public class Camera : Component { public static Camera main; public bool orthographic; public float orthographicSize, aspect; }
     public class SpriteRenderer : Component { public Sprite sprite; }
     public static class Resources { public static Object[] FindObjectsOfTypeAll(Il2CppSystem.Type t) => Object.Registry.FindAll(o => t.Managed.IsInstanceOfType(o)).ToArray(); }
     public class Behaviour : Component { public Behaviour(IntPtr p) : base(p) { } public Behaviour() { } }

@@ -38,6 +38,7 @@ public class Plugin : BasePlugin
     internal static ConfigEntry<float> OverlayOpacity;
     internal static ConfigEntry<float> FontScale;
     internal static ConfigEntry<bool> ShareCoopPassives;
+    internal static ConfigEntry<bool> ShowTeammates;
     internal static ConfigEntry<bool> Icons;
     internal static ConfigEntry<bool> LevelUpGrades;
     internal static ConfigEntry<bool> CheckForUpdates;
@@ -84,6 +85,9 @@ public class Plugin : BasePlugin
         FontScale = Config.Bind("Overlay", "FontScale", 1f, "Font size (1 = default).");
         ShareCoopPassives = Config.Bind("Overlay", "ShareCoopPassives", true,
             "Co-op: other players' passive items count toward your own evolutions.");
+        ShowTeammates = Config.Bind("Overlay", "ShowTeammates", false,
+            "Co-op: also show the other players' evolutions and level-up grades. Off: only your own character's " +
+            "(online the one your camera follows, on one screen player 1).");
         Icons = Config.Bind("Overlay", "Icons", true, "Show game images in the overlay (off: text abbreviations only).");
         LevelUpGrades = Config.Bind("Overlay", "LevelUpGrades", true,
             "On the level-up screen, grade the offered weapons and items from A+ (best fit) to D (no fit known) " +
@@ -264,7 +268,7 @@ public class BridgeBehaviour : MonoBehaviour
             string key = snap.ContentKey();
             Plugin.Server.Publish(key, snap.ToJson(), snap.DebugJson);
             if (snap.InRun && !_inRun) _runStartedAt = now;
-            if (!snap.InRun && _inRun) { GameSprites.Reset(); MinimapReader.Reset(); _iconsReady = false; _menuOpen = false; }
+            if (!snap.InRun && _inRun) { GameSprites.Reset(); MinimapReader.Reset(); RunReader.ResetOwn(); _iconsReady = false; _menuOpen = false; }
             if (snap.InRun != _inRun) _dirty = true;
             _inRun = snap.InRun;
 
@@ -279,7 +283,7 @@ public class BridgeBehaviour : MonoBehaviour
             if (key != _key || gameDataChanged)
             {
                 _key = key;
-                _panels = Plugin.Advisor?.Build(snap, Plugin.ShareCoopPassives.Value, GameSprites.Knows);
+                _panels = Plugin.Advisor?.Build(snap, Plugin.ShareCoopPassives.Value, GameSprites.Knows, !Plugin.ShowTeammates.Value);
                 _dirty = true;
             }
             // If images were missing because the game is still loading the atlas: rebuild a few times later.

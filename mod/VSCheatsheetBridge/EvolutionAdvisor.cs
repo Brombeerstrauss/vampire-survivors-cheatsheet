@@ -251,12 +251,15 @@ internal sealed class EvolutionAdvisor
     private const int MaxFollowUps = 2;
 
     /// <param name="inGame">Does the game have this game ID (DLC installed)? null: unknown, show everything.</param>
-    public List<PlayerPanel> Build(RunSnapshot snap, bool sharePassives, Func<string, bool> inGame = null)
+    /// <param name="onlyOwn">Co-op: only your own character's panel, not your teammates'.</param>
+    public List<PlayerPanel> Build(RunSnapshot snap, bool sharePassives, Func<string, bool> inGame = null, bool onlyOwn = false)
     {
         UpdateLanguage();
         List<PlayerItems> players = snap.Players.Select(Map).ToList();
         bool coop = players.Count > 1;
-        return players.Select(p => BuildPlayer(p, coop && sharePassives ? players : null, coop, inGame)).ToList();
+        // The teammates' items still count toward your evolutions (sharePassives).
+        int own = onlyOwn ? Math.Max(0, snap.Players.FindIndex(p => p.Own)) : -1;
+        return players.Where((_, i) => own < 0 || i == own).Select(p => BuildPlayer(p, coop && sharePassives ? players : null, coop, inGame)).ToList();
     }
 
     private PlayerPanel BuildPlayer(PlayerItems me, List<PlayerItems> team, bool coop, Func<string, bool> inGame)

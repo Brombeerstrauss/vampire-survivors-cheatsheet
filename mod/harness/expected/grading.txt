@@ -122,6 +122,11 @@
   A   5.5  Hollow Heart           recommended · community
   A   4.5  Empty Tome             boosts Whip · community
   C  1.75  Axe                    community: Death Spiral · fits the build: Spinach
+--- Co-op as player 2, teammates hidden
+  P2 Imelda Belpaese: Magic Wand READY - next chest [Empty Tome from P1]; offers Axe
+--- Co-op as player 2, teammates shown
+  P1 Antonio Belpaese: Whip missing: Hollow Heart [Hollow Heart]; offers Hollow Heart
+  P2 Imelda Belpaese: Magic Wand READY - next chest [Empty Tome from P1]; offers Axe
 --- Your example: Alucard with Bracer, Duplicator, Empty Tome
   A+  4.5  Knife                  uses Bracer, Duplicator +1 · pairs with Bracer
   A     4  Runetracer             uses Bracer, Duplicator +1 · community: NO FUTURE
