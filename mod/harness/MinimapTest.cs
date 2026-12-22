@@ -120,6 +120,27 @@ public static class MinimapTest
         Plugin.MinimapFriends.Value = false;
         MinimapReader.Read(points, 95000, out _, out _);
         Console.WriteLine($"friends off: {System.Linq.Enumerable.Count(points, pt => pt.Style == MapPointStyle.Friend)}");
+
+        // Whose recommendations? Player 1 on one screen, online the character the camera follows.
+        // A teammate running through you doesn't take over; once clearly nearer, they do.
+        CharacterController first = At(new CharacterController(), 0, 0), second = At(new CharacterController(), 50, 0);
+        GM.Core.AllPlayers = new List<CharacterController> { first, second };
+        var cam = At(new UnityEngine.Camera(), 50, 0);
+        UnityEngine.Camera.main = cam;
+        string Own() => "P" + (RunReader.Read().Players.Find(p => p.Own).Index + 1);
+        Console.WriteLine($"own character on one screen: {Own()}");
+        GM.Core.IsOnlineMultiplayer = true;
+        Console.WriteLine($"online, camera at P2: {Own()}");
+        At(first, 50.1f, 0); At(second, 50.6f, 0);
+        Console.WriteLine($"P1 runs through you: {Own()}");
+        UnityEngine.Camera.main = null;
+        Console.WriteLine($"no camera for a moment: {Own()}");
+        UnityEngine.Camera.main = cam;
+        At(second, 60, 0);
+        Console.WriteLine($"camera follows P1: {Own()}");
+        UnityEngine.Camera.main = null;
+        GM.Core.IsOnlineMultiplayer = false;
+        RunReader.ResetOwn();
         GM.Core.AllPlayers = null;
 
         Plugin.OverlayVisible = new BepInEx.Configuration.ConfigEntry<bool> { Value = true };

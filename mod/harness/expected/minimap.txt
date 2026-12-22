@@ -36,5 +36,12 @@ stage map status: learning
 [Info] [Minimap] player 5 of 5 (CharacterController, '') is on your own position: not shown as a friend
 co-op: centre 10,5; friends P2 at 90,5, P4 at 12,9
 friends off: 0
+own character on one screen: P1
+[Info] [Players] online co-op: you are player 2 (nearest to the camera)
+online, camera at P2: P2
+P1 runs through you: P2
+no camera for a moment: P2
+[Info] [Players] online co-op: you are player 1 (nearest to the camera)
+camera follows P1: P1
 F8 cycle: OM -> -- -> O- -> -M -> OM
 F8 without minimap: - -> O -> -

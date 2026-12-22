@@ -56,6 +56,51 @@ internal static class RunReader
         return gm == null ? new List<object>() : FindCharacters(gm);
     }
 
+    // Your own character: player 1, except in online co-op. There each player's camera follows
+    // their own character, so the one nearest to the camera is yours (player 1 may be someone else).
+    // When a teammate runs through you, both are about equally near: the last answer stays until
+    // another character is clearly nearer.
+    private const float OwnMargin = 1f; // world units
+    private static object _ownKey;
+    private static int _loggedOwn;
+
+    /// <summary>Your own one of these characters (from <see cref="AllCharacters"/>), null if there are none.</summary>
+    public static object OwnCharacter(List<object> all)
+    {
+        if (all.Count <= 1) return all.FirstOrDefault();
+        if (Get(GameManager(), "IsOnlineMultiplayer", "_isOnlineMultiplayer") is not true) return all[0];
+        UnityEngine.Camera cam = UnityEngine.Camera.main;
+        int nearest = -1, last = -1;
+        float nearestAt = float.MaxValue, lastAt = float.MaxValue;
+        for (int i = 0; i < all.Count; i++)
+        {
+            if (all[i] is not UnityEngine.Component c || c == null) continue;
+            bool isLast = Equals(MinimapReader.Key(c), _ownKey);
+            if (isLast) last = i;
+            if (cam == null) continue;
+            UnityEngine.Vector3 a = cam.transform.position, b = c.transform.position;
+            float d = (float)Math.Sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y));
+            if (isLast) lastAt = d;
+            if (d < nearestAt) { nearestAt = d; nearest = i; }
+        }
+        int own = last >= 0 && (cam == null || lastAt <= nearestAt + OwnMargin) ? last : nearest;
+        if (own < 0) return all[0];
+        _ownKey = MinimapReader.Key((UnityEngine.Component)all[own]);
+        if (_loggedOwn != own + 1)
+        {
+            _loggedOwn = own + 1;
+            Plugin.Logger.LogInfo($"[Players] online co-op: you are player {own + 1} (nearest to the camera)");
+        }
+        return all[own];
+    }
+
+    /// <summary>Forgets which character is yours, when a run ends.</summary>
+    public static void ResetOwn()
+    {
+        _ownKey = null;
+        _loggedOwn = 0;
+    }
+
     private static readonly Dictionary<string, Type> GameTypes = new();
 
     /// <summary>A type from the game's assembly by its name (e.g. "MapManager"); null if not found (yet).</summary>
@@ -99,6 +144,7 @@ internal static class RunReader
         if (gm == null) return snap;
 
         List<object> characters = FindCharacters(gm);
+        object own = OwnCharacter(characters);
         var playerObjects = new List<object>(); // the game object of each entry in snap.Players
         for (int i = 0; i < characters.Count; i++)
         {
@@ -120,6 +166,7 @@ internal static class RunReader
             snap.Players.Add(new PlayerSnapshot
             {
                 Index = i,
+                Own = ReferenceEquals(c, own),
                 Character = EnumName(Get(c, "CharacterType", "_characterType", "CurrentCharacterType", "CharType")),
                 Weapons = ReadEquipment(weapons, "WeaponType"),
                 Passives = ReadEquipment(accessories, "ItemType"),
@@ -334,8 +381,8 @@ internal static class RunReader
             for (int i = 0; i < playerObjects.Count; i++)
                 if (PointerOf(playerObjects[i]) == controlling) return snap.Players[i];
         }
-        WarnOnce("levelUpPlayer", new InvalidOperationException("level-up screen: player not found, grades shown for player 1"));
-        return snap.Players[0];
+        WarnOnce("levelUpPlayer", new InvalidOperationException("level-up screen: player not found, grades shown for you"));
+        return snap.Players.FirstOrDefault(p => p.Own) ?? snap.Players[0];
     }
 
     private static IntPtr PointerOf(object o) => o is Il2CppObjectBase b ? b.Pointer : IntPtr.Zero;

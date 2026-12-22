@@ -1,6 +1,6 @@
 # Übergabe: Vampire Survivors Cheatsheet
 
-Stand: 21.12.2026. Für die Weiterarbeit mit einer anderen KI (z. B. in Mammouth AI) oder von Hand.
+Stand: 22.12.2026. Für die Weiterarbeit mit einer anderen KI (z. B. in Mammouth AI) oder von Hand.
 Abschnitt 1 ist zum Einfügen als erste Nachricht oder Projektanweisung gedacht, der Rest ist
 Nachschlagewerk. Lade diese Datei bei jeder neuen Unterhaltung mit hoch.
 
@@ -211,7 +211,7 @@ des Spiels (`steamapps/compatdata/1794680/pfx/user.reg`, setzt `build-linux.sh` 
 | `TapHold.cs` | unterscheidet Tippen und Halten auf einer Taste (F7-Menü ohne Maus) |
 | `NullableAttributes.cs` | eigene `NullableAttribute`/`NullableContextAttribute`: ohne sie bricht der Build unter Windows mit CS0656 ab, weil eine Interop-DLL eine unvollständige Fassung mitbringt (PR #19). Nicht löschen |
 | `UpdateCheck.cs` | nur mit `CheckForUpdates = true` (Standard aus, wegen der IP bei GitHub): fragt einmal pro Spielstart im Hintergrund die `<Version>` der Projektdatei auf `main` ab (raw.githubusercontent.com); ist sie neuer, zeigt das Overlay einen Hinweis. Lädt nichts herunter. Ohne diese Abfrage melden die Skripte einen älteren Ordner, und die App vergleicht die Version des verbundenen Mods (`plugin` in `/state`) mit `__MOD_VERSION__` aus ihrem Build (`src/components/ModUpdateNotice.tsx`) |
-| `VSCheatsheetBridge.csproj` | Version (`<Version>0.15.1</Version>`), Build, Daten-Export, Release-ZIP |
+| `VSCheatsheetBridge.csproj` | Version (`<Version>0.16.0</Version>`), Build, Daten-Export, Release-ZIP |
 
 **Level-up-Noten** (`EvolutionAdvisor.GradeOffers`): Punkte je Karte aus
 - Entwicklung (3 bzw. 2) und Partner für eine Entwicklung (2 vorhanden, 1 geplant); nur Entwicklungen,
@@ -295,9 +295,11 @@ steht eine empfohlene Karte vor einer nicht empfohlenen (Kern vor gut vor option
   nennt sie einmal je Run. Begleiter (z. B. Gegner, die Siugnas zu Verbündeten macht) stehen auch in der
   Spielerliste des Spiels; seit 0.15.1 zählt nur, wer Waffen oder Items hat (`RunReader.FindCharacters`,
   dieselbe Regel wie fürs Overlay). Die Logzeile `[Players] Typ 'Name' has no weapons or items` nennt
-  jeden ausgelassenen Typ einmal. Haben Begleiter doch Waffen, stünden sie auch als P2, P3 … im Overlay.
-- Online-Koop: Die Minimap folgt der Figur, die der Kamera am nächsten ist (die eigene), sonst Spieler 1
-  (`MinimapReader.OwnCharacter`, `GameManager.IsOnlineMultiplayer`). Im Spiel ungetestet.
+  jeden ausgelassenen Typ einmal. Haben Begleiter doch Waffen, zählen sie als P2, P3 … (im Overlay nur mit `ShowTeammates`).
+- Eigene Figur (`RunReader.OwnCharacter`, für Minimap und Overlay): im Online-Koop
+  (`GameManager.IsOnlineMultiplayer`) die, die der Kamera am nächsten ist, sonst Spieler 1. Sie wechselt erst,
+  wenn eine andere mehr als 1 Welteinheit näher ist, damit ein durchlaufender Mitspieler sie nicht übernimmt.
+  Logzeile `[Players] online co-op: you are player N`. Im Spiel ungetestet.
 - Joker (Ante Chamber) sind laut Wiki Gegner (z. B. Spectral Joker, ID `LEM_SPECTRAL`); ob sie als Boss
   zählen, ist unbekannt.
 
@@ -305,7 +307,7 @@ steht eine empfohlene Karte vor einer nicht empfohlenen (Kern vor gut vor option
 
 ## 7. Aktueller Stand
 
-- Alles ist auf `main`, es gibt keine offenen Branches oder PRs (zuletzt PR #25). App 0.5.0, live:
+- Alles ist auf `main`, es gibt keine offenen Branches oder PRs (zuletzt PR #26). App 0.5.0, live:
   Die Charakterseite (auch die statische) zeigt "Was zum Bonus passt" aus `character-profiles.json`.
   "Als Nächstes" im Run zeigt eine entwickelte Waffe (Union-Partner oder Empfehlung, z. B. Holy Wand
   bei Blackmore) weiter als Ziel mit "Entsteht aus Zauberstab + Leerer Foliant", direkt danach ihre
@@ -320,7 +322,10 @@ steht eine empfohlene Karte vor einer nicht empfohlenen (Kern vor gut vor option
 - Build-Skripte auf BepInEx **be.794** umgestellt (PR #25, Mod-Version bleibt 0.15.1): be.788 lässt das Spiel
   seit 1.17 beim Start abstürzen (siehe Abschnitt 5, "Vorausgesetzt"). Erkennen ein altes BepInEx und ersetzen
   es nach Rückfrage. be.794 mit Mod 0.15.1 auf dem Steam Deck im Spiel getestet, Windows noch offen.
-- Mod **0.15.1**: Minimap ohne grünes Quadrat (auch Mitspieler nicht mehr), Begleiter (z. B. von
+- Mod **0.16.0**: Overlay und Level-up-Noten im Koop nur noch für die eigene Figur; `ShowTeammates = true`
+  zeigt wieder alle. Items der Mitspieler zählen weiter für die eigenen Entwicklungen (`ShareCoopPassives`).
+  PR #26, im Spiel ungetestet.
+- Mod 0.15.1: Minimap ohne grünes Quadrat (auch Mitspieler nicht mehr), Begleiter (z. B. von
   Siugnas) zählen nicht mehr als Mitspieler und fehlen auf der Karte (PR #23, im Spiel ungetestet). 0.15.0: Level-up-Noten berücksichtigen den Bonus jedes Charakters (Charakterprofile für alle 225
   Charaktere, 109 mit Inhalt), Unions aus drei oder vier Waffen nur, wenn die Slots reichen, und Zutaten
   für die Entwicklung danach ("später für Million Cut"). Overlay-Zeilen ohne Inhalte nicht installierter
@@ -390,7 +395,7 @@ Projektpfad, deshalb gibt es keine.
    - Google Search Console (Property "URL-Präfix" `https://brombeerstrauss.github.io/vampire-survivors-cheatsheet/`,
      Bestätigung per HTML-Tag: der `content`-Wert kommt als `<meta name="google-site-verification">` in
      `index.html`), dann `sitemap.xml` einreichen; Bing Webmaster Tools per Import aus der Search Console.
-   - Release `mod-v0.15.1` mit ZIP (Ablauf: `mod/README.md` "Making a release"), Seite auf Nexus Mods,
+   - Release `mod-v0.16.0` mit ZIP (Ablauf: `mod/README.md` "Making a release"), Seite auf Nexus Mods,
      Beitrag auf r/VampireSurvivors.
 9. Möglich, aber nicht begonnen: weitere statische Seiten (z. B. je Waffe), Spieldaten regelmäßig mit dem
    Wiki abgleichen (`tools/wiki-import/run.sh`, danach `git diff`).

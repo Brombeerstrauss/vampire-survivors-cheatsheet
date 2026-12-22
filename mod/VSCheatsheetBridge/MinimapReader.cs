@@ -70,7 +70,6 @@ internal static class MinimapReader
     private static object _mapManager;
     private static double _retryAt;
     private static bool _loggedItems, _loggedEnemies;
-    private static int _loggedOwn;
     private static bool _loggedOnMe;
     private static readonly HashSet<string> LoggedBosses = new();
     // Small pickups (setting Minimap.Minor): the game's own list (MapManager._minorItemTypes,
@@ -147,7 +146,6 @@ internal static class MinimapReader
         _mapManager = null;
         _retryAt = 0;
         _loggedItems = _loggedEnemies = false;
-        _loggedOwn = 0;
         _loggedOnMe = false;
         _loggedSources = false;
         _runSeenAt = -1;
@@ -215,7 +213,7 @@ internal static class MinimapReader
         player = default;
         halfScreen = 0f;
         Camera cam = Camera.main;
-        character = OwnCharacter(cam);
+        character = RunReader.OwnCharacter(RunReader.AllCharacters()) as Component;
         if (character == null) return false;
         Vector3 p = character.transform.position;
         player = new Vector2(p.x, p.y);
@@ -260,32 +258,6 @@ internal static class MinimapReader
                 RunReader.WarnOnce("minimap:friends", ex);
             }
         }
-    }
-
-    // Player 1, except in online co-op: there each player's camera follows their own character,
-    // so the character nearest to the camera is yours (player 1 may be someone else).
-    private static Component OwnCharacter(Camera cam)
-    {
-        List<object> all = RunReader.AllCharacters();
-        if (all.Count == 0) return null;
-        bool online = RunReader.GetMember(RunReader.GameManager(), "IsOnlineMultiplayer", "_isOnlineMultiplayer") is bool o && o;
-        if (all.Count == 1 || !online || cam == null) return all[0] as Component;
-        Vector3 c = cam.transform.position;
-        Component own = null;
-        float best = float.MaxValue;
-        int index = 0;
-        for (int i = 0; i < all.Count; i++)
-        {
-            if (all[i] is not Component ch || ch == null) continue;
-            float d = Distance(new Vector2(c.x, c.y), ch.transform.position);
-            if (d < best) { best = d; own = ch; index = i; }
-        }
-        if (_loggedOwn != index + 1)
-        {
-            _loggedOwn = index + 1;
-            Plugin.Logger.LogInfo($"[Minimap] online co-op: the map follows player {index + 1} (nearest to the camera)");
-        }
-        return own;
     }
 
     // Enemies from the stage: within the range (squared, world units) as dots, bosses anywhere.
@@ -403,7 +375,7 @@ internal static class MinimapReader
         RunReader.EnumNameOf(Member(c, "PickupType") ?? RunReader.GetMember(c, "_pickupType", "ItemType")) ?? c.GetType().Name;
 
     // The same game object can come with different wrappers: compare the native pointer.
-    private static object Key(Component c) => c.Pointer != IntPtr.Zero ? c.Pointer : c;
+    internal static object Key(Component c) => c.Pointer != IntPtr.Zero ? c.Pointer : c;
 
     // All active pickups in the scene except experience gems, every ScanMs.
     private static void ScanScenePickups(double now)

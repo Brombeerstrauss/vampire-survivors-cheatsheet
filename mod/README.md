@@ -106,7 +106,9 @@ During a run the mod reads the character, weapons and passive items of every pla
   left mouse button anywhere on the panel moves it (the position is saved). **F8** switches in
   turn between overlay and minimap, nothing, only the overlay, only the minimap; **F9** resets
   both to the default position; **F7** opens the minimap's menu (see below).
-- Co-op: one block per player. Other players' passive items count toward your own
+- Co-op: only your own character's evolutions and level-up grades, not your teammates' (online the
+  character your camera follows, on one screen player 1). `ShowTeammates = true` adds a block for
+  each of them. Other players' passive items count toward your own
   evolutions and are then tagged with their origin ("P2"). Can be turned off with `ShareCoopPassives`.
 - **Level-up grades:** while the level-up screen is open, the overlay lists its choices, best
   first, each with a grade from A+ to D and the main reasons. The ranking follows what decides a
@@ -453,7 +455,7 @@ curl http://127.0.0.1:47321/state
 Example for `/state`:
 
 ```json
-{"v":1,"plugin":"0.15.1","inRun":true,"time":1731600000000,
+{"v":1,"plugin":"0.16.0","inRun":true,"time":1731600000000,
  "players":[{"index":0,"character":"ANTONIO",
    "weapons":[{"type":"WHIP","level":3}],
    "passives":[{"type":"MAXHEALTH","level":1}]}]}
@@ -482,7 +484,7 @@ Stage map image: `[StageMap] map image <name>@<size>, ...` once the stage has on
 -> image (u, v)` per opening and `[StageMap] ... learned from 2 of 2 samples, largest error ...`;
 `[StageMap] you moved while the map was open` means that opening didn't count. Warnings with
 `stagemap:` say where it stops (no image found in the pause map, marker missing). In online
-co-op, `[Minimap] online co-op: the map follows player N` names the character the map follows.
+co-op, `[Players] online co-op: you are player N` names the character the map and the overlay follow.
 If the map or the enemies stay empty, these lines and `/debug` show where it stops.
 
 Update check (only with `CheckForUpdates = true`): `[Update] up to date (…)`, `[Update] VS Cheatsheet Bridge … is available (you have
@@ -502,7 +504,8 @@ Plugin messages are written to `BepInEx/LogOutput.log`.
 - Section `Overlay`: `Language` (`auto` = like the game, `de` or `en`; default `auto`), `Visible`,
   `Collapsed` (only the title bar), `ToggleKey` (default `F8`), `ResetKey` (default `F9`), `Icons`,
   position `X`/`Y` and `Width` as a fraction of the screen (the width grows by itself for long
-  names, up to 0.26), `Opacity`, `FontScale`, `ShareCoopPassives`, `LevelUpGrades` (grades on the
+  names, up to 0.26), `Opacity`, `FontScale`, `ShareCoopPassives`, `ShowTeammates` (co-op: also
+  the other players' evolutions and grades, default off), `LevelUpGrades` (grades on the
   level-up screen, default on), `CheckForUpdates` (ask GitHub once per game start whether there is
   a newer version, default off; the request shows GitHub your IP address and when you play)
 - Section `Minimap`: `Enabled` (default on), `Size` (fraction of the screen height, default 0.24),
