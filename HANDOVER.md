@@ -211,7 +211,11 @@ des Spiels (`steamapps/compatdata/1794680/pfx/user.reg`, setzt `build-linux.sh` 
 | `TapHold.cs` | unterscheidet Tippen und Halten auf einer Taste (F7-Menü ohne Maus) |
 | `NullableAttributes.cs` | eigene `NullableAttribute`/`NullableContextAttribute`: ohne sie bricht der Build unter Windows mit CS0656 ab, weil eine Interop-DLL eine unvollständige Fassung mitbringt (PR #19). Nicht löschen |
 | `UpdateCheck.cs` | nur mit `CheckForUpdates = true` (Standard aus, wegen der IP bei GitHub): fragt einmal pro Spielstart im Hintergrund die `<Version>` der Projektdatei auf `main` ab (raw.githubusercontent.com); ist sie neuer, zeigt das Overlay einen Hinweis. Lädt nichts herunter. Ohne diese Abfrage melden die Skripte einen älteren Ordner, und die App vergleicht die Version des verbundenen Mods (`plugin` in `/state`) mit `__MOD_VERSION__` aus ihrem Build (`src/components/ModUpdateNotice.tsx`) |
-| `VSCheatsheetBridge.csproj` | Version (`<Version>0.16.0</Version>`), Build, Daten-Export, Release-ZIP |
+| `VSCheatsheetBridge.csproj` | Version (`<Version>0.17.0</Version>`), Build, Daten-Export, Release-ZIP |
+
+**Als Nächstes** (`EvolutionAdvisor.NextSteps`, Einstellung `NextSteps`): bis zu drei Ziele im Overlay, solange der
+Level-up-Bildschirm zu ist. Erst bereite Entwicklungen, dann die Kandidaten (`Candidates`) mit den besten
+Level-up-Noten ab C. Eigene Regeln gibt es dafür nicht: Wer die Noten ändert, ändert auch diese Liste.
 
 **Level-up-Noten** (`EvolutionAdvisor.GradeOffers`): Punkte je Karte aus
 - Entwicklung (3 bzw. 2) und Partner für eine Entwicklung (2 vorhanden, 1 geplant); nur Entwicklungen,
@@ -322,6 +326,14 @@ steht eine empfohlene Karte vor einer nicht empfohlenen (Kern vor gut vor option
 - Build-Skripte auf BepInEx **be.794** umgestellt (PR #25, Mod-Version bleibt 0.15.1): be.788 lässt das Spiel
   seit 1.17 beim Start abstürzen (siehe Abschnitt 5, "Vorausgesetzt"). Erkennen ein altes BepInEx und ersetzen
   es nach Rückfrage. be.794 mit Mod 0.15.1 auf dem Steam Deck im Spiel getestet, Windows noch offen.
+- Mod **0.17.0**: Liste "Als Nächstes" im Overlay für jeden Charakter; Entwicklungen, die man schon hat, zählen
+  in den Noten nicht mehr für ihre Basiswaffe (Axt neben Todesspirale). Empfehlungen für Mask of the Red Death,
+  Profile für 20 Charaktere, deren Bonustext nur ein Spruch ist (Werte aus "Passive bonuses" im Wiki,
+  23. Dezember 2026; jetzt 129 mit Inhalt). Von JonasArtmeier, im Spiel ungetestet.
+  Noch offen: 17 Charaktere ohne Empfehlungen (Exdash, Random, Boon Marrabbio, Minnah Mannarah, missingN▯,
+  Torino, Space Dette, Megalo Menya, Megalo Impostor Rina, Carmilla, Fleaman, Astarte, Malphas,
+  Lolo Hiss Meow and Purr, Kina, Imakoo, Nameless Saint); Inhalte aus Spielversion 1.17 (Amberborne, Cannone
+  Ladonna, Mart-Hello, Garneton, Vergamena und ihre Entwicklungen, Amimic-Geschenke) fehlen in den Daten.
 - Mod **0.16.0**: Overlay und Level-up-Noten im Koop nur noch für die eigene Figur; `ShowTeammates = true`
   zeigt wieder alle. Items der Mitspieler zählen weiter für die eigenen Entwicklungen (`ShareCoopPassives`).
   PR #26, im Spiel ungetestet.
@@ -395,7 +407,7 @@ Projektpfad, deshalb gibt es keine.
    - Google Search Console (Property "URL-Präfix" `https://brombeerstrauss.github.io/vampire-survivors-cheatsheet/`,
      Bestätigung per HTML-Tag: der `content`-Wert kommt als `<meta name="google-site-verification">` in
      `index.html`), dann `sitemap.xml` einreichen; Bing Webmaster Tools per Import aus der Search Console.
-   - Release `mod-v0.16.0` mit ZIP (Ablauf: `mod/README.md` "Making a release"), Seite auf Nexus Mods,
+   - Release `mod-v0.17.0` mit ZIP (Ablauf: `mod/README.md` "Making a release"), Seite auf Nexus Mods,
      Beitrag auf r/VampireSurvivors.
 9. Möglich, aber nicht begonnen: weitere statische Seiten (z. B. je Waffe), Spieldaten regelmäßig mit dem
    Wiki abgleichen (`tools/wiki-import/run.sh`, danach `git diff`).

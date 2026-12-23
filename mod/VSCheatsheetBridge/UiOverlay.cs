@@ -21,6 +21,9 @@ namespace VSCheatsheetBridge;
 //   [A+] [image] Hollow Heart  for Bloody Tear · recommended
 //   [D] [image] Garlic
 //   ------------------------------------
+//   Next up                                  <- while the level-up screen is closed (NextSteps)
+//   1. [image] Dark Rift  for Soul River
+//   ------------------------------------
 //   [image] Name                        5/8
 //           [ingredient] [ingredient] -> [result]
 //           missing: Empty Tome
@@ -273,6 +276,9 @@ internal sealed class UiOverlay
                 if (panel.Title != null) needed = Mathf.Max(needed, NameWidth(panel.Title));
                 foreach (OfferRow offer in panel.Offers)
                     needed = Mathf.Max(needed, GradeWidth(f) + part + 2 * gap + NameWidth(offer.Item.Name));
+                if (ShowSteps(panel))
+                    foreach (NextStep step in panel.Steps)
+                        needed = Mathf.Max(needed, StepWidth(f) + part + 2 * gap + NameWidth(step.Text));
                 foreach (WeaponRow row in panel.Rows)
                     needed = Mathf.Max(needed, icon + 2 * gap + NameWidth(row.Weapon.Name) + levelWidth);
             }
@@ -334,6 +340,13 @@ internal sealed class UiOverlay
             if (panel.Offers.Count > 0)
             {
                 y = OfferRows(panel.Offers, x, y, inner, f, gap, part, lineH, small, badge, nameWidth);
+                y += gap * 0.5f;
+                Box(x, y, inner, 1f, new Color(1f, 1f, 1f, 0.15f));
+                y += gap * 1.5f;
+            }
+            else if (ShowSteps(panel))
+            {
+                y = StepRows(panel.Steps, x, y, inner, f, gap, part, lineH, small, badge, nameWidth);
                 y += gap * 0.5f;
                 Box(x, y, inner, 1f, new Color(1f, 1f, 1f, 0.15f));
                 y += gap * 1.5f;
@@ -441,6 +454,52 @@ internal sealed class UiOverlay
                 }
                 y += part;
             }
+        }
+        return y;
+    }
+
+    // While the level-up screen is open, the grades take the place of the next steps.
+    private static bool ShowSteps(PlayerPanel panel) => Plugin.NextSteps.Value && panel.Offers.Count == 0 && panel.Steps.Count > 0;
+
+    // Wide enough for "3.".
+    private static float StepWidth(float f) => Mathf.Round(f * 1.2f);
+
+    // What to go for next, numbered. The reason follows the name, or goes on the next line if it
+    // doesn't fit.
+    private float StepRows(List<NextStep> steps, float x, float y, float inner, float f, float gap, float part,
+        float lineH, float small, float badge, System.Func<string, float> nameWidth)
+    {
+        Text(x, y, inner, lineH, Plugin.Advisor.Text("Als Nächstes", "Next up"), small, Gold, TextAlignmentOptions.MidlineLeft);
+        y += lineH;
+        float numberW = StepWidth(f);
+        float nameX = x + numberW + gap + part + gap;
+        float nameAvail = Mathf.Max(1f, x + inner - nameX);
+        for (int i = 0; i < steps.Count; i++)
+        {
+            NextStep step = steps[i];
+            float nameW = nameWidth(step.Text);
+            bool wrap = nameW > nameAvail;
+            float nameH = wrap ? Mathf.Max(MeasureText(step.Text, f, true, nameAvail).y, lineH) : lineH;
+            float rowH = Mathf.Max(part, nameH);
+            Text(x, y + (rowH - lineH) / 2f, numberW, lineH, $"{i + 1}.", f, Gold, TextAlignmentOptions.MidlineLeft, bold: true);
+            IconAt(x + numberW + gap, y + (rowH - part) / 2f, part, step.Item, 1f, badge);
+            Text(nameX, y + (rowH - nameH) / 2f, nameAvail, nameH, step.Text, f, Light, TextAlignmentOptions.MidlineLeft, bold: true, wrap: wrap);
+            if (!string.IsNullOrEmpty(step.Reason))
+            {
+                float reasonW = Measure(step.Reason, small, false);
+                float rx = nameX + Mathf.Min(nameW, nameAvail) + gap * 2;
+                if (!wrap && rx + reasonW <= x + inner)
+                {
+                    Text(rx, y + (rowH - lineH) / 2f, reasonW + 4f, lineH, step.Reason, small, Grey, TextAlignmentOptions.MidlineLeft);
+                }
+                else
+                {
+                    y += rowH;
+                    rowH = Mathf.Max(MeasureText(step.Reason, small, false, nameAvail).y, small * 1.3f);
+                    Text(nameX, y, nameAvail, rowH, step.Reason, small, Grey, TextAlignmentOptions.MidlineLeft, wrap: true);
+                }
+            }
+            y += rowH + gap * 0.5f;
         }
         return y;
     }

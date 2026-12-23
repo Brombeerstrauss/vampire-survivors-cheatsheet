@@ -938,8 +938,8 @@
         "death-spiral"
       ],
       "bonus": {
-        "de": "„Eine gotteslästerliche Verhöhnung.“",
-        "en": "A blasphemous mockery."
+        "de": "Startet mit +155 maximaler Gesundheit, +100 % Lauftempo und +20 % Macht.",
+        "en": "Starts with +155 Max Health, +100% Move Speed and +20% Might."
       },
       "secret": true,
       "emoji": "🎭",

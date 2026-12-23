@@ -2681,6 +2681,75 @@
         }
       ],
       "passives": []
+    },
+    {
+      "character": "mask-of-the-red-death",
+      "source": "base",
+      "summary": {
+        "de": "Sehr schnell und zäh, startet schon mit der entwickelten Todesspirale. Items, die ihre Sensen verstärken, bringen am meisten.",
+        "en": "Very fast and tough, and starts with the already evolved Death Spiral. Items that strengthen its scythes help most."
+      },
+      "weapons": [
+        {
+          "id": "death-spiral",
+          "reason": {
+            "de": "Startwaffe, bereits entwickelt.",
+            "en": "Starting weapon, already evolved."
+          },
+          "priority": 1
+        }
+      ],
+      "passives": [
+        {
+          "id": "empty-tome",
+          "reason": {
+            "de": "Laut Wiki wirkt kürzere Abklingzeit bei Todesspirale besonders gut.",
+            "en": "Per the wiki, Cooldown bonuses are very effective on Death Spiral."
+          },
+          "priority": 1
+        },
+        {
+          "id": "duplicator",
+          "reason": {
+            "de": "Mehr Sensen je Wurf.",
+            "en": "More scythes per throw."
+          },
+          "priority": 1
+        },
+        {
+          "id": "candelabrador",
+          "reason": {
+            "de": "Größere Sensen.",
+            "en": "Larger scythes."
+          },
+          "priority": 2
+        },
+        {
+          "id": "spinach",
+          "reason": {
+            "de": "Mehr Schaden, stapelt mit dem Macht-Bonus.",
+            "en": "More damage, stacks with the Might bonus."
+          },
+          "priority": 2
+        },
+        {
+          "id": "bracer",
+          "reason": {
+            "de": "Schnellere Sensen.",
+            "en": "Faster scythes."
+          },
+          "priority": 3
+        }
+      ],
+      "avoid": [
+        {
+          "id": "axe",
+          "reason": {
+            "de": "Lässt sich laut Wiki nicht entwickeln, weil du Todesspirale schon hast.",
+            "en": "Per the wiki it cannot evolve, because you already have Death Spiral."
+          }
+        }
+      ]
     }
   ]
 }

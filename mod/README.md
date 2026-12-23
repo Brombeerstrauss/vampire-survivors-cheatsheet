@@ -110,6 +110,13 @@ During a run the mod reads the character, weapons and passive items of every pla
   character your camera follows, on one screen player 1). `ShowTeammates = true` adds a block for
   each of them. Other players' passive items count toward your own
   evolutions and are then tagged with their origin ("P2"). Can be turned off with `ShareCoopPassives`.
+- **Next up:** while the level-up screen is closed, up to three things to go for, best first, each
+  with the main reason: "Dark Rift · for Legacy of Death: Soul River", "Whip to max · recommended".
+  Evolutions that are ready for the next chest come first, then the choices that would get the best
+  level-up grade (at least a C) if the game offered them now, so list and grades never contradict
+  each other. It works for every character, also without recommendations. Only what a level-up can
+  bring: nothing without a free slot, from a DLC you don't have, or the wiki advises against. Can be
+  turned off with `NextSteps`.
 - **Level-up grades:** while the level-up screen is open, the overlay lists its choices, best
   first, each with a grade from A+ to D and the main reasons. The ranking follows what decides a
   level-up in the game: evolutions are the biggest power spike, slots are scarce (6 weapons, 6
@@ -133,7 +140,8 @@ During a run the mod reads the character, weapons and passive items of every pla
        evolves with items you have 2, with items your build still wants 1.
      - *Character:* the app's recommendation, core/good/optional = 4/3/2, the strongest check after
        evolutions: a good recommendation alone is an A. A recommended evolved weapon counts for
-       the weapons it comes from (Thousand Edge recommended: Knife counts as recommended).
+       the weapons it comes from (Thousand Edge recommended: Knife counts as recommended), unless
+       you already have it (the Axe leads nowhere while you have Death Spiral).
      - *Bonus:* what the character's own bonus does, read by hand from its bonus text
        (`src/data/character-profiles.json`, one line per character). A weapon affected by a stat
        the bonus raises: 1 per stat, at most 2 ("bonus: Amount" for Gennaro's extra projectile;
@@ -455,7 +463,7 @@ curl http://127.0.0.1:47321/state
 Example for `/state`:
 
 ```json
-{"v":1,"plugin":"0.16.0","inRun":true,"time":1731600000000,
+{"v":1,"plugin":"0.17.0","inRun":true,"time":1731600000000,
  "players":[{"index":0,"character":"ANTONIO",
    "weapons":[{"type":"WHIP","level":3}],
    "passives":[{"type":"MAXHEALTH","level":1}]}]}
@@ -506,7 +514,7 @@ Plugin messages are written to `BepInEx/LogOutput.log`.
   position `X`/`Y` and `Width` as a fraction of the screen (the width grows by itself for long
   names, up to 0.26), `Opacity`, `FontScale`, `ShareCoopPassives`, `ShowTeammates` (co-op: also
   the other players' evolutions and grades, default off), `LevelUpGrades` (grades on the
-  level-up screen, default on), `CheckForUpdates` (ask GitHub once per game start whether there is
+  level-up screen, default on), `NextSteps` (the "Next up" list, default on), `CheckForUpdates` (ask GitHub once per game start whether there is
   a newer version, default off; the request shows GitHub your IP address and when you play)
 - Section `Minimap`: `Enabled` (default on), `Size` (fraction of the screen height, default 0.24),
   position `X`/`Y` (fractions of the screen, default top right), `Range` (from you to the map's

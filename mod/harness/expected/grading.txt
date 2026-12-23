@@ -190,9 +190,56 @@
   C     1  Wings                  community
 --- Inherited stats: Bloody Tear uses Candelabrador (same grade as community, stats come first)
   B     2  Bloody Tear            uses Candelabrador · community
+--- Red Death: recommended items, the Axe can't evolve
+  A   4.5  Dark Rift              for Legacy of Death: Soul River · fits the build: Empty Tome, Duplicator +2
+  A     7  Duplicator             recommended · community
+  A     7  Empty Tome             recommended · community
+  A   5.5  Candelabrador          recommended · community
+  C     1  Armor                  community
+  D    -1  Axe                    avoid: Per the wiki it cannot evolve, because you already have Death Spiral.
+--- Death: no pairing with an evolution you already have
+  A+    8  Dark Rift              recommended · for Legacy of Death: Soul River
+  C     1  Axe                    uses Candelabrador
+--- Next up: Red Death, start
+  1. Dark Rift              for Legacy of Death: Soul River
+  2. Empty Tome             recommended
+  3. Duplicator             recommended
+--- Next up: Red Death, start, without Ode to Castlevania
+  1. Empty Tome             recommended
+  2. Duplicator             recommended
+  3. Spinach                recommended
+--- Next up: Red Death with Dark Rift, Duplicator, Empty Tome
+  1. Dark Rift to max       for Legacy of Death: Soul River
+  2. Duplicator to max      recommended
+  3. Empty Tome to max      recommended
+--- Next up: Antonio, start
+  1. Hollow Heart           recommended
+  2. Spinach                recommended
+  3. Whip to max            recommended
+--- Next up: Antonio, Bloody Tear ready
+  1. Bloody Tear            READY - next chest
+  2. Spinach                recommended
+  3. King Bible             recommended
+--- Next up: no recommendations: Exdash, start
+  1. Peachone               for Vandalier
+  2. Ebony Wings to max     for Vandalier
+  3. Bracer                 offsets: Speed
+--- Next up: all slots full: only levels
+  1. Knife to max           for Thousand Edge
+  2. Cross to max           for Heaven Sword
+  3. King Bible to max      recommended
+--- Next up for every character: 0 without steps, 0 too long, 0 evolved weapons
 --- Every character (225 game IDs): 1350 choices graded
 [Info] [Language] setting de, game unknown -> overlay de, names from the app's data
 --- German
   A+  3.5  Axt                    passt zu Kandelabrador · nutzt Kandelabrador
   A   3.5  Verdoppler             Community · verstärkt Messer
   B     2  Peitsche               nutzt Kandelabrador · Community: Blutige Träne
+--- Next up: German: Red Death, start
+  1. Dunkler Riss           für Vermächtnis des Todes: Seelenfluss
+  2. Leerer Foliant         empfohlen
+  3. Verdoppler             empfohlen
+--- Next up: German: Antonio, Bloody Tear ready
+  1. Blutige Träne          BEREIT - nächste Truhe
+  2. Spinat                 empfohlen
+  3. Königsbibel            empfohlen

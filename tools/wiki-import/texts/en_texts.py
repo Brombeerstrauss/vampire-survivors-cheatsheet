@@ -6,6 +6,7 @@
 BONUS_EN = {
     "Boon Marrabbio": "Starts with +20 Max Health, +30% Move Speed, +20% Might, -110% Speed, -80% Greed and +10% Curse.",
     "Leda": "Starts with +5 Armor, +100% Might, +10% Area and -10% Cooldown, but -20% Move Speed and -80% Greed.",
+    "Mask of the Red Death": "Starts with +155 Max Health, +100% Move Speed and +20% Might.",
 }
 
 # Items whose game text says nothing about what they do
@@ -337,5 +338,13 @@ RECOMMENDATIONS_EN = {
         "Empty Tome": "Partner for Photonstorm and Holy Wand.",
         "Duplicator": "Phas3r scales strongly with Amount.",
         "Clover": "Photonstorm multiplies projectiles depending on Luck.",
+    }),
+    "Mask of the Red Death": ("Very fast and tough, and starts with the already evolved Death Spiral. Items that strengthen its scythes help most.", {
+        "Death Spiral": "Starting weapon, already evolved.",
+        "Empty Tome": "Per the wiki, Cooldown bonuses are very effective on Death Spiral.",
+        "Duplicator": "More scythes per throw.",
+        "Candelabrador": "Larger scythes.",
+        "Spinach": "More damage, stacks with the Might bonus.",
+        "Bracer": "Faster scythes.",
     }),
 }

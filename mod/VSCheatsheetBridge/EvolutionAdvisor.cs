@@ -139,6 +139,18 @@ internal sealed class PlayerPanel
     public List<Icon> Passives = new();
     /// <summary>Choices on the open level-up screen, best first (empty: no level-up).</summary>
     public List<OfferRow> Offers = new();
+    /// <summary>What to go for next, best first (at most MaxSteps).</summary>
+    public List<NextStep> Steps = new();
+}
+
+/// <summary>One line of the overlay's "Next up" list.</summary>
+internal sealed class NextStep
+{
+    public Icon Item;
+    /// <summary>What to do, e.g. "Dark Rift" (take it) or "Whip to max".</summary>
+    public string Text;
+    /// <summary>The main reason, e.g. "for Bloody Tear"; may be null.</summary>
+    public string Reason;
 }
 
 // What does each weapon still need for its next evolution? Same rules as the app
@@ -316,8 +328,71 @@ internal sealed class EvolutionAdvisor
         }
 
         panel.Passives = me.Passives.Select(p => MakeIcon(p, me.Levels["p:" + p])).ToList();
-        panel.Offers = GradeOffers(me, team, inGame, panel.Rows);
+        panel.Offers = GradeOffers(me, team, inGame, panel.Rows, me.Offers);
+        panel.Steps = NextSteps(me, team, inGame, panel.Rows);
         return panel;
+    }
+
+    // ---- Next steps -----------------------------------------------------------------------
+
+    /// <summary>The overlay lists at most this many next steps.</summary>
+    private const int MaxSteps = 3;
+
+    // What to go for next: first the chest for evolutions that are ready, then the choices that
+    // would get the best level-up grade if the game offered them now. The same grades as on the
+    // level-up screen, so the two never contradict each other. Works for every character: without
+    // recommendations, evolutions and the stats your weapons use decide.
+    private List<NextStep> NextSteps(PlayerItems me, List<PlayerItems> team, Func<string, bool> inGame, List<WeaponRow> weaponRows)
+    {
+        var steps = new List<NextStep>();
+        foreach (WeaponRow row in weaponRows)
+            if (row.Status == RowStatus.Ready && row.Result != null && steps.All(s => s.Item.Id != row.Result.Id))
+                steps.Add(new NextStep { Item = row.Result, Text = row.Result.Name, Reason = row.StatusText });
+        foreach (OfferRow row in GradeOffers(me, team, inGame, weaponRows, null))
+        {
+            if (row.Score < ForC) continue;
+            bool owned = me.Weapons.Contains(row.Item.Id) || me.Passives.Contains(row.Item.Id);
+            steps.Add(new NextStep
+            {
+                Item = row.Item,
+                Text = owned ? row.Item.Name + T(" auf Max", " to max") : row.Item.Name,
+                // "Dark Rift to max · for ...", not "to max · max for ..."
+                Reason = row.Reason?.Split(" · ")[0].Replace(T("Max für ", "max for "), T("für ", "for ")),
+            });
+        }
+        return steps.Take(MaxSteps).ToList();
+    }
+
+    // Game IDs worth suggesting: what you have below max level, what your evolutions and the build
+    // plan still need, and the item for each stat. Only what a level-up can bring: no evolved
+    // weapons (their ingredients instead), nothing without a free slot, no items outside the slots
+    // (gifts, stage finds), nothing the game doesn't have or the wiki advises against.
+    private List<string> Candidates(PlayerItems me, List<PlayerItems> team, Func<string, bool> inGame, BuildPlan plan,
+        IEnumerable<string> ingredients, int freeWeapons, int freePassives)
+    {
+        Dictionary<string, Dictionary<string, string>> avoided =
+            me.Character != null && _data.Avoid.TryGetValue(me.Character, out var a) ? a : null;
+        IEnumerable<string> ids = me.Weapons.Where(x => me.Levels["w:" + x] < MaxLevel(x))
+            .Concat(me.Passives.Where(x => me.Levels["p:" + x] < MaxLevel(x)))
+            .Concat(ingredients)
+            .Concat(plan.Weapons.SelectMany(x => Ingredients(x, me, team, inGame)))
+            .Concat(plan.Passives)
+            .Concat(_data.ItemStats.Keys)
+            .Distinct();
+        var offers = new List<string>();
+        foreach (string id in ids)
+        {
+            string gameId = GameId(id);
+            if (gameId == null || (inGame != null && !inGame(gameId)) || (avoided != null && avoided.ContainsKey(id))) continue;
+            bool isWeapon = _data.Weapons.ContainsKey(gameId);
+            if (!isWeapon && !_data.Passives.ContainsKey(gameId)) continue;
+            bool owned = isWeapon ? me.Weapons.Contains(id) : me.Passives.Contains(id);
+            if (owned ? me.Levels[(isWeapon ? "w:" : "p:") + id] >= MaxLevel(id)
+                : isWeapon ? freeWeapons == 0 || _data.Evolutions.Any(e => e.Result == id)
+                : freePassives == 0 || _data.NoSlot.Contains(id)) continue;
+            offers.Add(gameId);
+        }
+        return offers;
     }
 
     // ---- Level-up grades ------------------------------------------------------------------
@@ -377,8 +452,11 @@ internal sealed class EvolutionAdvisor
     /// <summary>An ingredient for an evolution that needs another evolution first; a level for one.</summary>
     private const double LaterPoints = 2, LaterMax = 1;
 
-    private List<OfferRow> GradeOffers(PlayerItems me, List<PlayerItems> team, Func<string, bool> inGame, List<WeaponRow> weaponRows)
+    /// <param name="offers">Game IDs to grade; null: everything worth suggesting (Candidates).</param>
+    private List<OfferRow> GradeOffers(PlayerItems me, List<PlayerItems> team, Func<string, bool> inGame, List<WeaponRow> weaponRows,
+        List<string> offers)
     {
+        if (offers != null && offers.Count == 0) return new List<OfferRow>();
         var rows = new List<OfferRow>();
         CharacterProfile profile = Profile(me.Character);
 
@@ -416,7 +494,8 @@ internal sealed class EvolutionAdvisor
         // one needs. Their items also join the build plan.
         Dictionary<string, (double points, string reason)> later = LaterNeeds(me, team, inGame, Applies, Fits);
         BuildPlan plan = Plan(me, inGame, later.Keys);
-        foreach (string gameId in me.Offers)
+        offers ??= Candidates(me, team, inGame, plan, needed.Concat(neededWeapons).Concat(later.Keys), freeWeapons, freePassives);
+        foreach (string gameId in offers)
         {
             string id = _data.Weapons.TryGetValue(gameId, out string w) ? w
                 : _data.Passives.TryGetValue(gameId, out string p) ? p : null;
@@ -462,7 +541,8 @@ internal sealed class EvolutionAdvisor
             {
                 foreach (EvolutionEntry e in _data.Evolutions)
                 {
-                    if (e.Passives.Count == 0 || !e.Weapons.Any(x => x.Id == id) || !Applies(e)) continue;
+                    // Not into something you already have (the Axe while you have Death Spiral).
+                    if (e.Passives.Count == 0 || !e.Weapons.Any(x => x.Id == id) || me.Weapons.Contains(e.Result) || !Applies(e)) continue;
                     bool Have(string p) => me.Passives.Contains(p) || (team != null && team.Any(t => t.Passives.Contains(p)));
                     string names = string.Join(", ", e.Passives.Select(x => Name(x.Id)));
                     if (e.Passives.All(x => Have(x.Id))) Add("pairing", 2, T("passt zu ", "pairs with ") + names);
@@ -489,7 +569,7 @@ internal sealed class EvolutionAdvisor
 
             // The character's recommendation weighs most after evolutions: core 4, good 3, optional 2,
             // so a good recommendation alone is an A.
-            int priority = Priority(me.Character, id);
+            int priority = Priority(me, id);
             if (priority > 0) Add("character", 5 - priority, T("empfohlen", "recommended"));
 
             // The character's own bonus.
@@ -803,7 +883,7 @@ internal sealed class EvolutionAdvisor
         if (!viaEvolution || !_data.Weapons.ContainsValue(id)) return best;
         foreach (EvolutionEntry e in _data.Evolutions)
         {
-            if (!e.Weapons.Any(w => w.Id == id) || !applies(e)) continue;
+            if (!e.Weapons.Any(w => w.Id == id) || me.Weapons.Contains(e.Result) || !applies(e)) continue;
             if (_data.Community.TryGetValue(e.Result, out int tier) && tier >= 1 && tier <= 3 && (best == 0 || tier < best))
             {
                 best = tier;
@@ -815,9 +895,9 @@ internal sealed class EvolutionAdvisor
 
     // Recommendation for the character: 1 to 3, 0 = none. An evolved weapon takes the best
     // priority of the weapons it evolved from.
-    private int Priority(string character, string id)
+    private int Priority(PlayerItems me, string id)
     {
-        if (character == null || !_data.Recommendations.TryGetValue(character, out Dictionary<string, int> items)) return 0;
+        if (me.Character == null || !_data.Recommendations.TryGetValue(me.Character, out Dictionary<string, int> items)) return 0;
         int best = items.TryGetValue(id, out int own) ? own : 0;
         void Take(int prio) { if (prio >= 1 && prio <= 3 && (best == 0 || prio < best)) best = prio; }
         // An evolved weapon counts with the priority of the weapons it comes from.
@@ -828,21 +908,22 @@ internal sealed class EvolutionAdvisor
                 if (items.TryGetValue(w.Id, out int prio)) Take(prio);
         }
         // A weapon counts with the priority of what it evolves into, also over several steps:
-        // Thousand Edge recommended -> Knife; Tri-Bracelet -> Bi-Bracelet -> Bracelet.
-        Take(PriorityOfResults(id, items, 0));
+        // Thousand Edge recommended -> Knife; Tri-Bracelet -> Bi-Bracelet -> Bracelet. Not of what
+        // you already have: with Death Spiral, the Axe leads nowhere.
+        Take(PriorityOfResults(id, items, me, 0));
         return best >= 1 && best <= 3 ? best : 0;
     }
 
     // The best priority among the weapons `id` evolves into (directly or later), 0 if none.
-    private int PriorityOfResults(string id, Dictionary<string, int> items, int depth)
+    private int PriorityOfResults(string id, Dictionary<string, int> items, PlayerItems me, int depth)
     {
         if (depth >= 4) return 0;
         int best = 0;
         foreach (EvolutionEntry e in _data.Evolutions)
         {
-            if (!e.Weapons.Any(w => w.Id == id)) continue;
+            if (!e.Weapons.Any(w => w.Id == id) || me.Weapons.Contains(e.Result)) continue;
             int prio = items.TryGetValue(e.Result, out int own) ? own : 0;
-            int later = PriorityOfResults(e.Result, items, depth + 1);
+            int later = PriorityOfResults(e.Result, items, me, depth + 1);
             foreach (int p in new[] { prio, later })
                 if (p >= 1 && p <= 3 && (best == 0 || p < best)) best = p;
         }

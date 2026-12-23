@@ -18,6 +18,16 @@ public static class GradingTest
     /// <summary>Also print the overlay's weapon rows.</summary>
     static bool ShowRows;
 
+    /// <summary>Prints the overlay's "Next up" list.</summary>
+    static void Steps(string title, string character, List<ItemSnapshot> weapons, List<ItemSnapshot> passives)
+    {
+        var snap = new RunSnapshot { InRun = true };
+        snap.Players.Add(new PlayerSnapshot { Index = 0, Character = character, Weapons = weapons, Passives = passives });
+        Console.WriteLine($"--- Next up: {title}");
+        int n = 0;
+        foreach (var s in Plugin.Advisor.Build(snap, true, InGame)[0].Steps) Console.WriteLine($"  {++n}. {s.Text,-22} {s.Reason}");
+    }
+
     static void Run(string title, string character, List<ItemSnapshot> weapons, List<ItemSnapshot> passives, params string[] offers)
     {
         var snap = new RunSnapshot { InRun = true };
@@ -168,6 +178,35 @@ public static class GradingTest
             "candelabrador", "wings");
         Run("Inherited stats: Bloody Tear uses Candelabrador (same grade as community, stats come first)", "TP_ALUCARD", new() { I("bloody-tear", 1) }, new() { I("candelabrador", 2) },
             "bloody-tear");
+        Run("Red Death: recommended items, the Axe can't evolve", "NOSTRO", new() { I("death-spiral", 1) }, new(),
+            "axe", "dark-rift", "duplicator", "empty-tome", "candelabrador", "armor");
+        Run("Death: no pairing with an evolution you already have", "TP_DEATH", new() { I("death-spiral", 1) }, new() { I("candelabrador", 1) },
+            "axe", "dark-rift");
+        Steps("Red Death, start", "NOSTRO", new() { I("death-spiral", 1) }, new());
+        InGame = id => !id.StartsWith("TP_");
+        Steps("Red Death, start, without Ode to Castlevania", "NOSTRO", new() { I("death-spiral", 1) }, new());
+        InGame = null;
+        Steps("Red Death with Dark Rift, Duplicator, Empty Tome", "NOSTRO", new() { I("death-spiral", 1), I("dark-rift", 3) },
+            new() { I("duplicator", 1), I("empty-tome", 2) });
+        Steps("Antonio, start", "ANTONIO", new() { I("whip", 1) }, new());
+        Steps("Antonio, Bloody Tear ready", "ANTONIO", new() { I("whip", 8) }, new() { I("hollow-heart", 1) });
+        Steps("no recommendations: Exdash, start", "EXDASH", new() { I("ebony-wings", 1) }, new());
+        Steps("all slots full: only levels", "ANTONIO",
+            new() { I("whip", 8), I("knife", 2), I("garlic", 2), I("axe", 2), I("cross", 2), I("king-bible", 2) },
+            new() { I("armor", 1), I("wings", 1), I("clover", 1), I("crown", 1), I("attractorb", 1), I("bracer", 1) });
+        // Every character has next steps, also without recommendations; none is an evolved weapon
+        // to pick up, and no list is longer than the overlay shows.
+        int without = 0, evolvedSteps = 0, tooLong = 0;
+        foreach (string character in Data.Characters.Keys)
+        {
+            var snap = new RunSnapshot { InRun = true };
+            snap.Players.Add(new PlayerSnapshot { Index = 0, Character = character, Weapons = new() { I("whip", 3) }, Passives = new() });
+            var steps = Plugin.Advisor.Build(snap, true)[0].Steps;
+            if (steps.Count == 0) without++;
+            if (steps.Count > 3) tooLong++;
+            evolvedSteps += steps.Count(s => Data.Evolutions.Any(e => e.Result == s.Item.Id));
+        }
+        Console.WriteLine($"--- Next up for every character: {without} without steps, {tooLong} too long, {evolvedSteps} evolved weapons");
         // Every character once, whatever its profile, recommendations and advice: no exceptions.
         int graded = 0;
         foreach (string character in Data.Characters.Keys)
@@ -182,5 +221,7 @@ public static class GradingTest
         Plugin.Advisor = new EvolutionAdvisor(Data, "de");
         Run("German", "TP_ALUCARD", new() { I("knife", 2), I("garlic", 2) }, new() { I("candelabrador", 1) },
             "whip", "duplicator", "axe");
+        Steps("German: Red Death, start", "NOSTRO", new() { I("death-spiral", 1) }, new());
+        Steps("German: Antonio, Bloody Tear ready", "ANTONIO", new() { I("whip", 8) }, new() { I("hollow-heart", 1) });
     }
 }
