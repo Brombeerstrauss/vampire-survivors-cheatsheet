@@ -248,6 +248,41 @@
 --- Silver Wind without
   B  2.25  Silver Wind            community: Festive Winds · fits the build: Spinach, Spellbinder
   C  1.75  Knife                  community: Thousand Edge · possible later: Million Cut
+--- Next up: Red Death, Dark Rift locked
+  1. Empty Tome             recommended · from level-ups
+  2. Duplicator             recommended · from level-ups
+  3. Spinach                recommended · from level-ups
+  Not in level-ups, how to get them:
+  - Dark Rift: Buy it from the Master Librarian (merchant in the stage Ode to Castlevania, needs a free weapon slot). In level-ups only once you have bought all 16 of his weapons.
+--- Next up: Red Death, everything unlocked
+  1. Dark Rift              for Legacy of Death: Soul River · from level-ups
+  2. Empty Tome             recommended · from level-ups
+  3. Duplicator             recommended · from level-ups
+--- Next up: Red Death, Dark Rift banished
+  1. Empty Tome             recommended · from level-ups
+  2. Duplicator             recommended · from level-ups
+  3. Spinach                recommended · from level-ups
+--- Next up: Red Death, pool not readable
+  1. Dark Rift              for Legacy of Death: Soul River
+  2. Empty Tome             recommended
+  3. Duplicator             recommended
+  If still locked:
+  - Dark Rift: Buy it from the Master Librarian (merchant in the stage Ode to Castlevania, needs a free weapon slot). In level-ups only once you have bought all 16 of his weapons.
+  - Empty Tome: Have 6 different weapons simultaneously.
+  - Duplicator: Get Magic Wand to Level 7.
+--- Next up: King Bible and Death Spiral, Icebrand and Dark Rift locked: the same way, one line
+  1. Spellbinder            for Unholy Vespers · from level-ups
+  2. Empty Tome             recommended · from level-ups
+  3. Duplicator             recommended · from level-ups
+  Not in level-ups, how to get them:
+  - Dark Rift, Icebrand: Buy it from the Master Librarian (merchant in the stage Ode to Castlevania, needs a free weapon slot). In level-ups only once you have bought all 16 of his weapons.
+--- Next up: Knife, last weapon slot, Valmanway and Bracer locked
+  1. Spellbinder            for Unholy Vespers · from level-ups
+  2. Candelabrador          for Death Spiral · from level-ups
+  3. Clover                 for Heaven Sword · from level-ups
+  Not in level-ups, how to get them:
+  - Bracer: Get King Bible to Level 4.
+  - Valmanway: Buy it from the Master Librarian (merchant in the stage Ode to Castlevania, needs a free weapon slot). In level-ups only once you have bought all 16 of his weapons.
 --- Next up for every character: 0 without steps, 0 too long, 0 evolved weapons
 --- Every character (225 game IDs): 1350 choices graded
 [Info] [Language] setting de, game unknown -> overlay de, names from the app's data
@@ -259,6 +294,13 @@
   1. Dunkler Riss           für Vermächtnis des Todes: Seelenfluss
   2. Leerer Foliant         empfohlen
   3. Verdoppler             empfohlen
+--- Next up: German: Red Death, Dark Rift locked
+  1. Leerer Foliant         empfohlen · beim Level-up
+  2. Spinat                 empfohlen · beim Level-up
+  3. Kandelabrador          empfohlen · beim Level-up
+  Nicht beim Level-up, so bekommst du sie:
+  - Dunkler Riss: Beim Händler Master Librarian kaufen (Stage Ode to Castlevania, freier Waffen-Slot nötig). Beim Level-up erst, wenn du alle 16 seiner Waffen gekauft hast.
+  - Verdoppler: Zauberstab auf Stufe 7 bringen.
 --- Next up: German: Antonio, Bloody Tear ready
   1. Blutige Träne          BEREIT - nächste Truhe
   2. Spinat                 empfohlen

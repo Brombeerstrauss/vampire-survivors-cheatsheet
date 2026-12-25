@@ -29,6 +29,8 @@ internal sealed class CheatsheetData
     public List<string> NoSlot { get; set; } = new();
     /// <summary>Character -> what its bonus does to stats and weapons (src/data/character-profiles.json).</summary>
     public Dictionary<string, CharacterProfile> Profiles { get; set; } = new();
+    /// <summary>Weapon or item -> how to unlock it, in German and English (src/data/unlocks.json).</summary>
+    public Dictionary<string, Dictionary<string, string>> Unlocks { get; set; } = new();
 
     public static CheatsheetData Load(string path)
     {
@@ -144,6 +146,20 @@ internal sealed class PlayerPanel
     public List<OfferRow> Offers = new();
     /// <summary>What to go for next, best first (at most MaxSteps).</summary>
     public List<NextStep> Steps = new();
+    /// <summary>Weapons and items you still need that level-ups don't offer, and how to get them.</summary>
+    public List<NextStep> Unlocks = new();
+    public string UnlocksTitle;
+}
+
+/// <summary>Can a weapon or item come up in this run's level-ups?</summary>
+internal enum PoolState
+{
+    /// <summary>The game's answer could not be read.</summary>
+    Unknown,
+    Available,
+    /// <summary>Not in the level-up pool: usually not unlocked yet.</summary>
+    Missing,
+    Banished,
 }
 
 /// <summary>One line of the overlay's "Next up" list.</summary>
@@ -230,6 +246,9 @@ internal sealed class EvolutionAdvisor
 
     private string T(string de, string en) => _german ? de : en;
 
+    /// <summary>Is this game ID a passive item (not a weapon)?</summary>
+    public bool IsItem(string gameId) => _data.Passives.ContainsKey(gameId);
+
     /// <summary>Text in the overlay language.</summary>
     public string Text(string de, string en) => T(de, en);
 
@@ -266,10 +285,13 @@ internal sealed class EvolutionAdvisor
     private const int MaxFollowUps = 2;
 
     /// <param name="inGame">Does the game have this game ID (DLC installed)? null: unknown, show everything.</param>
+    /// <param name="pool">Can level-ups offer this game ID? null: not known yet.</param>
     /// <param name="onlyOwn">Co-op: only your own character's panel, not your teammates'.</param>
-    public List<PlayerPanel> Build(RunSnapshot snap, bool sharePassives, Func<string, bool> inGame = null, bool onlyOwn = false)
+    public List<PlayerPanel> Build(RunSnapshot snap, bool sharePassives, Func<string, bool> inGame = null, bool onlyOwn = false,
+        Func<string, PoolState> pool = null)
     {
         UpdateLanguage();
+        _pool = pool;
         List<PlayerItems> players = snap.Players.Select(Map).ToList();
         bool coop = players.Count > 1;
         // The teammates' items still count toward your evolutions (sharePassives).
@@ -334,8 +356,61 @@ internal sealed class EvolutionAdvisor
         panel.Passives = me.Passives.Select(p => MakeIcon(p, me.Levels["p:" + p])).ToList();
         panel.Offers = GradeOffers(me, team, inGame, panel.Rows, me.Offers);
         panel.Steps = NextSteps(me, team, inGame, panel.Rows);
+        AddUnlocks(panel, me, team, inGame);
         return panel;
     }
+
+    // ---- What level-ups can't offer -------------------------------------------------------
+
+    private Func<string, PoolState> _pool;
+
+    /// <summary>The overlay explains at most this many weapons and items (same way: one line).</summary>
+    private const int MaxUnlocks = 3;
+
+    // The state of a weapon or item you don't have. Only for those the wiki names a condition for:
+    // evolved weapons, stage finds and gifts are never in the level-up pool.
+    private PoolState StateOf(string id) =>
+        _pool == null || GameId(id) is not string gameId || !_data.Unlocks.ContainsKey(id) ? PoolState.Available : _pool(gameId);
+
+    // Can you still get it in this run through level-ups? If unknown: yes.
+    private bool Obtainable(string id, PlayerItems me) =>
+        me.Weapons.Contains(id) || me.Passives.Contains(id) || me.Offers.Contains(GameId(id))
+        || StateOf(id) is PoolState.Available or PoolState.Unknown;
+
+    // Can you still get everything this evolution needs, over all steps?
+    private bool Obtainable(EvolutionEntry e, PlayerItems me, List<PlayerItems> team, Func<string, bool> inGame) =>
+        _pool == null || (e.Weapons.SelectMany(w => Ingredients(w.Id, me, team, inGame)).All(x => Obtainable(x, me))
+            && e.Passives.All(p => Obtainable(p.Id, me) || (team != null && team.Any(t => t.Passives.Contains(p.Id)))));
+
+    // How to get what your weapons' evolutions (as shown: the next one and "then: ...") and the
+    // character's recommendations need, but level-ups don't offer. The same way is one line.
+    private void AddUnlocks(PlayerPanel panel, PlayerItems me, List<PlayerItems> team, Func<string, bool> inGame)
+    {
+        if (_pool == null) return;
+        IEnumerable<string> Missing(IEnumerable<Icon> parts) => parts.Where(p => !p.Owned)
+            .SelectMany(p => _data.Weapons.ContainsValue(p.Id) ? Ingredients(p.Id, me, team, inGame) : new[] { p.Id });
+        IEnumerable<string> wanted = panel.Rows.SelectMany(r => Missing(r.Parts))
+            .Concat(panel.Rows.SelectMany(r => r.Next).SelectMany(s => Missing(s.Parts)));
+        if (me.Character != null && _data.Recommendations.TryGetValue(me.Character, out Dictionary<string, int> recs))
+            wanted = wanted.Concat(recs.Where(r => r.Value <= 2).OrderBy(r => r.Value)
+                .SelectMany(r => _data.Weapons.ContainsValue(r.Key) ? Ingredients(r.Key, me, team, inGame) : new[] { r.Key }));
+        List<string> open = wanted.Distinct()
+            .Where(x => !me.Weapons.Contains(x) && !me.Passives.Contains(x) && _data.Unlocks.ContainsKey(x)
+                && (inGame == null || GameId(x) == null || inGame(GameId(x)))).ToList();
+        List<string> missing = open.Where(x => StateOf(x) == PoolState.Missing).ToList();
+        panel.UnlocksTitle = T("Nicht beim Level-up, so bekommst du sie:", "Not in level-ups, how to get them:");
+        if (missing.Count == 0)
+        {
+            // The game didn't tell: say how, without claiming that they are locked.
+            missing = open.Where(x => StateOf(x) == PoolState.Unknown).ToList();
+            panel.UnlocksTitle = T("Falls noch gesperrt:", "If still locked:");
+        }
+        panel.Unlocks = missing.GroupBy(How).Take(MaxUnlocks)
+            .Select(g => new NextStep { Item = MakeIcon(g.First(), 0), Text = string.Join(", ", g.Select(Name)), Reason = g.Key }).ToList();
+    }
+
+    private string How(string id) =>
+        _data.Unlocks.TryGetValue(id, out var how) && how.TryGetValue(_german ? "de" : "en", out string text) ? text : "";
 
     // ---- Next steps -----------------------------------------------------------------------
 
@@ -361,7 +436,12 @@ internal sealed class EvolutionAdvisor
                 Item = row.Item,
                 Text = owned ? row.Item.Name + T(" auf Max", " to max") : row.Item.Name,
                 // "Dark Rift to max · for ...", not "to max · max for ..."
-                Reason = row.Reason?.Split(" · ")[0].Replace(T("Max für ", "max for "), T("für ", "for ")),
+                // And where a new one comes from, if the game says level-ups can offer it.
+                Reason = string.Join(" · ", new[]
+                {
+                    row.Reason?.Split(" · ")[0].Replace(T("Max für ", "max for "), T("für ", "for ")),
+                    !owned && _pool != null && _pool(row.Item.GameId) == PoolState.Available ? T("beim Level-up", "from level-ups") : null,
+                }.Where(x => x != null)),
             });
         }
         return steps.Take(MaxSteps).ToList();
@@ -370,7 +450,8 @@ internal sealed class EvolutionAdvisor
     // Game IDs worth suggesting: what you have below max level, what your evolutions and the build
     // plan still need, and the item for each stat. Only what a level-up can bring: no evolved
     // weapons (their ingredients instead), nothing without a free slot, no items outside the slots
-    // (gifts, stage finds), nothing the game doesn't have or the wiki advises against.
+    // (gifts, stage finds), nothing the game doesn't have or level-ups can't offer (still locked),
+    // nothing the wiki advises against.
     private List<string> Candidates(PlayerItems me, List<PlayerItems> team, Func<string, bool> inGame, BuildPlan plan,
         IEnumerable<string> ingredients, int freeWeapons, int freePassives)
     {
@@ -387,7 +468,7 @@ internal sealed class EvolutionAdvisor
         foreach (string id in ids)
         {
             string gameId = GameId(id);
-            if (gameId == null || (inGame != null && !inGame(gameId)) || (avoided != null && avoided.ContainsKey(id))) continue;
+            if (gameId == null || !Obtainable(id, me) || (inGame != null && !inGame(gameId)) || (avoided != null && avoided.ContainsKey(id))) continue;
             bool isWeapon = _data.Weapons.ContainsKey(gameId);
             if (!isWeapon && !_data.Passives.ContainsKey(gameId)) continue;
             bool owned = isWeapon ? me.Weapons.Contains(id) : me.Passives.Contains(id);
@@ -470,7 +551,8 @@ internal sealed class EvolutionAdvisor
         CharacterProfile profile = Profile(me.Character);
 
         bool Applies(EvolutionEntry e) =>
-            (e.Characters == null || (me.Character != null && e.Characters.Contains(me.Character))) && InGame(e, inGame);
+            (e.Characters == null || (me.Character != null && e.Characters.Contains(me.Character))) && InGame(e, inGame)
+            && Obtainable(e, me, team, inGame);
 
         // Free slots. An evolution counts only while its missing parts still fit: a union needs a
         // slot for each of its weapons at once (Spellstrom three); an evolved weapon it needs grows
@@ -484,8 +566,9 @@ internal sealed class EvolutionAdvisor
         }
 
         // The items your weapons still need for their next evolution (the one the overlay shows),
-        // if it still fits: they need passive slots.
-        List<WeaponRow> next = weaponRows.Where(r => Fits(r.Parts)).ToList();
+        // if it still fits: they need passive slots. No slots for what you can't get in this run.
+        List<WeaponRow> next = weaponRows
+            .Where(r => Fits(r.Parts) && (r.Evolution == null || Obtainable(r.Evolution, me, team, inGame))).ToList();
         List<string> needed = SlotItemsOf(next.SelectMany(r => r.Parts), me, team, inGame);
         // The same for weapons: partners your weapons still need for their next evolution (unions
         // such as Peachone + Ebony Wings); they need weapon slots. A partner that is an evolved
@@ -828,7 +911,7 @@ internal sealed class EvolutionAdvisor
             {
                 if (!paths.TryGetValue(row, out SlotPath path)) continue;
                 EvolutionStep step = i < row.Next.Count ? row.Next[i] : null;
-                if (step == null) { paths.Remove(row); continue; }
+                if (step == null || !Obtainable(step.Evolution, me, team, inGame)) { paths.Remove(row); continue; }
                 SlotPath after = Advance(path, step.Parts, me, team, inGame);
                 List<string> newWeapons = after.Weapons.Where(x => !neededWeapons.Contains(x) && !weapons.Contains(x)).ToList();
                 List<string> newItems = after.Items.Where(x => !needed.Contains(x) && !items.Contains(x)).ToList();
@@ -934,7 +1017,7 @@ internal sealed class EvolutionAdvisor
         var plan = new BuildPlan();
         Dictionary<string, Dictionary<string, string>> avoided =
             me.Character != null && _data.Avoid.TryGetValue(me.Character, out var a) ? a : null;
-        bool Wanted(string id) => avoided == null || !avoided.ContainsKey(id);
+        bool Wanted(string id) => (avoided == null || !avoided.ContainsKey(id)) && Obtainable(id, me);
 
         if (me.Character != null && _data.Recommendations.TryGetValue(me.Character, out Dictionary<string, int> recs))
         {

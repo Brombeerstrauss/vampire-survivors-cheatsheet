@@ -23,6 +23,7 @@ const evolutions = load('evolutions', 'evolutions')
 const recommendations = load('recommendations', 'recommendations')
 const statItems = read('src/data/stat-items.json')
 const { profiles } = read('src/data/character-profiles.json')
+const { unlocks } = read('src/data/unlocks.json')
 const { tiers: communityTiers } = read('src/data/community-tiers.json')
 
 const gameIdMap = (entries) => {
@@ -75,6 +76,15 @@ const data = {
   // raises: for the level-up grades (does an item boost your weapons?).
   scales: Object.fromEntries(weapons.filter((w) => w.affectedBy?.length).map((w) => [w.id, w.affectedBy])),
   itemStats: Object.fromEntries(Object.entries(statItems).map(([stat, item]) => [item, [stat]])),
+  // Weapon or item -> how to unlock it, in both languages. With the characters who start with it
+  // where that is another way to it (`starters`).
+  unlocks: Object.fromEntries(
+    unlocks.map(({ id, how, starters }) => {
+      const who = starters ? characters.filter((c) => c.startingWeapons.includes(id)).map((c) => c.name) : []
+      const list = (or) => who.slice(0, 2).join(` ${or} `)
+      return [id, who.length ? { de: `${how.de} Startwaffe von ${list('und')}.`, en: `${how.en} Starting weapon of ${list('and')}.` } : how]
+    }),
+  ),
   // Passive items that don't take one of the 6 slots (for the level-up grades' slot check).
   noSlot: passives.filter((p) => p.noSlot).map((p) => p.id),
   // Character -> what its bonus does (boosts, uses, lacks, ignores, weapons), for the level-up

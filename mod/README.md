@@ -117,6 +117,14 @@ During a run the mod reads the character, weapons and passive items of every pla
   each other. It works for every character, also without recommendations. Only what a level-up can
   bring: nothing without a free slot, from a DLC you don't have, or the wiki advises against. Can be
   turned off with `NextSteps`.
+- **How to get what's missing:** weapons and items that your evolutions or the character's
+  recommendations need, but that this run's level-ups can't offer because they aren't unlocked yet,
+  are listed at the bottom with the way to get them ("Dark Rift, Icebrand: Buy it from the Master
+  Librarian ..."), at most three lines. The mod asks the game what its level-ups can offer. Such
+  weapons get no slot kept free and are not suggested under "Next up"; what level-ups do offer is
+  marked "from level-ups" there. If the game's answer can't be read, the list says "If still
+  locked:" instead. The conditions come from the wiki (`src/data/unlocks.json`). Can be turned off
+  with `UnlockHints`.
 - **Level-up grades:** while the level-up screen is open, the overlay lists its choices, best
   first, each with a grade from A+ to D and the main reasons. The ranking follows what decides a
   level-up in the game: evolutions are the biggest power spike, slots are scarce (6 weapons, 6
@@ -523,7 +531,8 @@ Plugin messages are written to `BepInEx/LogOutput.log`.
   position `X`/`Y` and `Width` as a fraction of the screen (the width grows by itself for long
   names, up to 0.26), `Opacity`, `FontScale`, `ShareCoopPassives`, `ShowTeammates` (co-op: also
   the other players' evolutions and grades, default off), `LevelUpGrades` (grades on the
-  level-up screen, default on), `NextSteps` (the "Next up" list, default on), `CheckForUpdates` (ask GitHub once per game start whether there is
+  level-up screen, default on), `NextSteps` (the "Next up" list, default on), `UnlockHints` (how to get what level-ups
+  don't offer, default on), `CheckForUpdates` (ask GitHub once per game start whether there is
   a newer version, default off; the request shows GitHub your IP address and when you play)
 - Section `Minimap`: `Enabled` (default on), `Size` (fraction of the screen height, default 0.24),
   position `X`/`Y` (fractions of the screen, default top right), `Range` (from you to the map's

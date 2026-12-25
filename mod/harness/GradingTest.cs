@@ -19,13 +19,16 @@ public static class GradingTest
     static bool ShowRows;
 
     /// <summary>Prints the overlay's "Next up" list.</summary>
-    static void Steps(string title, string character, List<ItemSnapshot> weapons, List<ItemSnapshot> passives)
+    static void Steps(string title, string character, List<ItemSnapshot> weapons, List<ItemSnapshot> passives, Func<string, PoolState> pool = null)
     {
         var snap = new RunSnapshot { InRun = true };
         snap.Players.Add(new PlayerSnapshot { Index = 0, Character = character, Weapons = weapons, Passives = passives });
         Console.WriteLine($"--- Next up: {title}");
         int n = 0;
-        foreach (var s in Plugin.Advisor.Build(snap, true, InGame)[0].Steps) Console.WriteLine($"  {++n}. {s.Text,-22} {s.Reason}");
+        var panel = Plugin.Advisor.Build(snap, true, InGame, pool: pool)[0];
+        foreach (var s in panel.Steps) Console.WriteLine($"  {++n}. {s.Text,-22} {s.Reason}");
+        if (panel.Unlocks.Count > 0) Console.WriteLine("  " + panel.UnlocksTitle);
+        foreach (var s in panel.Unlocks) Console.WriteLine($"  - {s.Text}: {s.Reason}");
     }
 
     static void Run(string title, string character, List<ItemSnapshot> weapons, List<ItemSnapshot> passives, params string[] offers)
@@ -209,6 +212,17 @@ public static class GradingTest
         Run("Silver Wind with the item for its second evolution, and without", "ANTONIO", new() { I("whip", 2) }, new() { I("torrona-s-box", 1) },
             "silver-wind", "knife");
         Run("Silver Wind without", "ANTONIO", new() { I("whip", 2) }, new(), "silver-wind", "knife");
+        // What level-ups can't offer: explained, not suggested, and no slots kept free for it.
+        Func<string, PoolState> Without(params string[] ids) => id => ids.Select(G).Contains(id) ? PoolState.Missing : PoolState.Available;
+        Steps("Red Death, Dark Rift locked", "NOSTRO", new() { I("death-spiral", 1) }, new(), Without("dark-rift"));
+        Steps("Red Death, everything unlocked", "NOSTRO", new() { I("death-spiral", 1) }, new(), Without());
+        Steps("Red Death, Dark Rift banished", "NOSTRO", new() { I("death-spiral", 1) }, new(),
+            id => id == G("dark-rift") ? PoolState.Banished : PoolState.Available);
+        Steps("Red Death, pool not readable", "NOSTRO", new() { I("death-spiral", 1) }, new(), _ => PoolState.Unknown);
+        Steps("King Bible and Death Spiral, Icebrand and Dark Rift locked: the same way, one line", "NOSTRO",
+            new() { I("death-spiral", 1), I("king-bible", 2) }, new(), Without("dark-rift", "icebrand"));
+        Steps("Knife, last weapon slot, Valmanway and Bracer locked", "ANTONIO",
+            new() { I("knife", 3), I("garlic", 2), I("axe", 2), I("cross", 2), I("king-bible", 2) }, new(), Without("valmanway", "bracer"));
         // Every character has next steps, also without recommendations; none is an evolved weapon
         // to pick up, and no list is longer than the overlay shows.
         int without = 0, evolvedSteps = 0, tooLong = 0;
@@ -237,6 +251,7 @@ public static class GradingTest
         Run("German", "TP_ALUCARD", new() { I("knife", 2), I("garlic", 2) }, new() { I("candelabrador", 1) },
             "whip", "duplicator", "axe");
         Steps("German: Red Death, start", "NOSTRO", new() { I("death-spiral", 1) }, new());
+        Steps("German: Red Death, Dark Rift locked", "NOSTRO", new() { I("death-spiral", 1) }, new(), Without("dark-rift", "duplicator"));
         Steps("German: Antonio, Bloody Tear ready", "ANTONIO", new() { I("whip", 8) }, new() { I("hollow-heart", 1) });
     }
 }

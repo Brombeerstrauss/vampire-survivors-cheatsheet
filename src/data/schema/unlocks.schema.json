@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "How to unlock weapons and passive items",
+  "description": "Weapons and items that are unlocked from the start, or whose condition is unclear, are left out.",
+  "type": "object",
+  "required": ["source", "unlocks"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "source": { "type": "string", "minLength": 1 },
+    "unlocks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "how"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "common.schema.json#/definitions/id", "description": "ID of a weapon or passive item." },
+          "how": {
+            "type": "object",
+            "required": ["de", "en"],
+            "additionalProperties": false,
+            "properties": { "de": { "type": "string", "minLength": 1 }, "en": { "type": "string", "minLength": 1 } }
+          },
+          "starters": { "const": true, "description": "The overlay also names characters who start with it." }
+        }
+      }
+    }
+  }
+}

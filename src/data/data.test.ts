@@ -4,6 +4,7 @@ import { checkIntegrity } from './integrity.ts'
 import { loadGameData, PACK_FILES } from './load.ts'
 import characterProfilesFile from './character-profiles.json'
 import communityTiersFile from './community-tiers.json'
+import unlocksFile from './unlocks.json'
 import { STAT_ITEMS } from './stats.ts'
 import packsFile from './packs.json'
 import type { CharacterProfiles, CommunityTiers, GameData, LocalizedText } from './types.ts'
@@ -81,6 +82,15 @@ describe('Weapon effects', () => {
 
 describe('Community tiers', () => {
   const tiers = communityTiersFile as CommunityTiers
+
+  it('unlocks.json matches its schema and names known weapons and items once', () => {
+    expect(schemaErrors('unlocks', unlocksFile)).toEqual([])
+    const { data } = loadGameData(packsFile, files)
+    const known = new Set([...data.weapons, ...data.passives].map((e) => e.id))
+    const ids = unlocksFile.unlocks.map((u) => u.id)
+    expect(ids.filter((id) => !known.has(id))).toEqual([])
+    expect(new Set(ids).size).toBe(ids.length)
+  })
 
   it('community-tiers.json matches its schema', () => {
     expect(schemaErrors('community-tiers', communityTiersFile)).toEqual([])

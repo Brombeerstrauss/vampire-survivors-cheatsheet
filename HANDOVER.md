@@ -60,6 +60,7 @@ was noch nicht ausdrücklich bestätigt ist, steht in Abschnitt 8.
 |---|---|
 | `src/data/packs/<pack>/*.json` | Spieldaten je Pack (base + 8 DLCs): characters, weapons, passives, evolutions, recommendations |
 | `src/data/packs.json` | Liste der Packs |
+| `src/data/unlocks.json` | wie man Waffen und Items freischaltet (Wiki-Spalte "Unlock Requirements", von Hand übersetzt); nur fürs Overlay. Fehlt absichtlich, was von Anfang an frei oder im Wiki unklar ist |
 | `src/data/community-tiers.json` | Stärke aus Community-Tierlisten (Tier 1–3), Quellen stehen in der Datei |
 | `src/data/stat-items.json` | Stat -> passives Item (z. B. might -> spinach) |
 | `src/data/character-profiles.json` | was der Bonus jedes Charakters bewirkt, von Hand aus dem Bonustext gelesen: erhöhte Stats (`boosts`), Stats für die Fähigkeit (`uses`), Malus (`lacks`), Stats ohne Wirkung (`ignores`), genannte Waffen (`weapons`). Eine Zeile je Charakter; die App zeigt es auf der Charakterseite ("Was zum Bonus passt", `src/data/profiles.ts`), der Mod nutzt es für die Level-up-Noten. Der Wiki-Import überschreibt die Datei nicht |
@@ -222,6 +223,12 @@ geben Punkte, ihre Slots bleiben frei (erst alle nächsten, dann zweite, dann dr
 passen), und neue Waffen zählen mit dem, was nach ihrer ersten Entwicklung noch möglich ist. Slots, die Unions aus
 vorhandenen Waffen frei machen, zählen dabei mit (`SlotsFreedByUnions`). Items gelten als dauerhaft belegt.
 
+**Was Level-ups nicht anbieten** (`LevelUpPool.cs`, `AddUnlocks`): fragt je Waffe
+`LevelUpFactory.DoesWeaponStoreContainWeaponType` und `IsBanished` ab (keine Il2Cpp-Listen mit Enum-Typ, die
+stürzten schon ab). Fehlt etwas im Pool, nennt das Overlay den Weg aus `unlocks.json`, hält keine Slots frei und
+schlägt es nicht vor. Ist keine Startwaffe bzw. kein Start-Item im Pool, gilt die Antwort als unbekannt.
+Logzeile `[LevelUpPool] …` einmal je Run. **Im Spiel ungetestet**, die Bedeutung der Methoden folgt nur aus ihren Namen.
+
 **Level-up-Noten** (`EvolutionAdvisor.GradeOffers`): Punkte je Karte aus
 - Entwicklung (3 bzw. 2) und Partner für eine Entwicklung (2 vorhanden, 1 geplant); nur Entwicklungen,
   für die die Slots noch reichen (eine Union braucht alle ihre Waffen gleichzeitig, Spellstrom drei;
@@ -332,7 +339,7 @@ steht eine empfohlene Karte vor einer nicht empfohlenen (Kern vor gut vor option
   seit 1.17 beim Start abstürzen (siehe Abschnitt 5, "Vorausgesetzt"). Erkennen ein altes BepInEx und ersetzen
   es nach Rückfrage. be.794 mit Mod 0.15.1 auf dem Steam Deck im Spiel getestet, Windows noch offen.
 - Mod **0.17.0**: Liste "Als Nächstes" im Overlay für jeden Charakter; Noten rechnen die zweite und dritte
-  Entwicklung samt Slots mit; Entwicklungen, die man schon hat, zählen
+  Entwicklung samt Slots mit; das Overlay sagt, wie man noch gesperrte Waffen bekommt; Entwicklungen, die man schon hat, zählen
   in den Noten nicht mehr für ihre Basiswaffe (Axt neben Todesspirale). Empfehlungen für Mask of the Red Death,
   Profile für 20 Charaktere, deren Bonustext nur ein Spruch ist (Werte aus "Passive bonuses" im Wiki,
   23. Dezember 2026; jetzt 129 mit Inhalt). Von JonasArtmeier, im Spiel ungetestet.

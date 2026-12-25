@@ -27,6 +27,10 @@ namespace VSCheatsheetBridge;
 //   [image] Name                        5/8
 //           [ingredient] [ingredient] -> [result]
 //           missing: Empty Tome
+//   ------------------------------------
+//   Not in level-ups, how to get them:       <- still locked (UnlockHints)
+//   [image] Dark Rift
+//           Buy it from the Master Librarian ...
 // Collapsed, only the title bar remains: "[+] Evolutions  2 ready  ::".
 //
 // Width: the configured width, wider for long names (up to MaxAutoWidth of the screen);
@@ -346,7 +350,7 @@ internal sealed class UiOverlay
             }
             else if (ShowSteps(panel))
             {
-                y = StepRows(panel.Steps, x, y, inner, f, gap, part, lineH, small, badge, nameWidth);
+                y = StepRows(panel.Steps, Plugin.Advisor.Text("Als Nächstes", "Next up"), true, x, y, inner, f, gap, part, lineH, small, badge, nameWidth);
                 y += gap * 0.5f;
                 Box(x, y, inner, 1f, new Color(1f, 1f, 1f, 0.15f));
                 y += gap * 1.5f;
@@ -454,6 +458,15 @@ internal sealed class UiOverlay
                 }
                 y += part;
             }
+
+            // How to get what level-ups don't offer (still locked), not while choosing.
+            if (Plugin.UnlockHints.Value && panel.Offers.Count == 0 && panel.Unlocks.Count > 0)
+            {
+                y += gap;
+                Box(x, y, inner, 1f, new Color(1f, 1f, 1f, 0.15f));
+                y += gap;
+                y = StepRows(panel.Unlocks, panel.UnlocksTitle, false, x, y, inner, f, gap, part, lineH, small, badge, nameWidth);
+            }
         }
         return y;
     }
@@ -464,15 +477,16 @@ internal sealed class UiOverlay
     // Wide enough for "3.".
     private static float StepWidth(float f) => Mathf.Round(f * 1.2f);
 
-    // What to go for next, numbered. The reason follows the name, or goes on the next line if it
+    // What to go for next, numbered, or how to get what is missing. The reason follows the name, or goes on the next line if it
     // doesn't fit.
-    private float StepRows(List<NextStep> steps, float x, float y, float inner, float f, float gap, float part,
+    private float StepRows(List<NextStep> steps, string title, bool numbered, float x, float y, float inner, float f, float gap, float part,
         float lineH, float small, float badge, System.Func<string, float> nameWidth)
     {
-        Text(x, y, inner, lineH, Plugin.Advisor.Text("Als Nächstes", "Next up"), small, Gold, TextAlignmentOptions.MidlineLeft);
-        y += lineH;
-        float numberW = StepWidth(f);
-        float nameX = x + numberW + gap + part + gap;
+        float titleH = Mathf.Max(lineH, MeasureText(title, small, false, inner).y);
+        Text(x, y, inner, titleH, title, small, Gold, TextAlignmentOptions.MidlineLeft, wrap: true);
+        y += titleH;
+        float iconX = numbered ? x + StepWidth(f) + gap : x;
+        float nameX = iconX + part + gap;
         float nameAvail = Mathf.Max(1f, x + inner - nameX);
         for (int i = 0; i < steps.Count; i++)
         {
@@ -481,8 +495,8 @@ internal sealed class UiOverlay
             bool wrap = nameW > nameAvail;
             float nameH = wrap ? Mathf.Max(MeasureText(step.Text, f, true, nameAvail).y, lineH) : lineH;
             float rowH = Mathf.Max(part, nameH);
-            Text(x, y + (rowH - lineH) / 2f, numberW, lineH, $"{i + 1}.", f, Gold, TextAlignmentOptions.MidlineLeft, bold: true);
-            IconAt(x + numberW + gap, y + (rowH - part) / 2f, part, step.Item, 1f, badge);
+            if (numbered) Text(x, y + (rowH - lineH) / 2f, StepWidth(f), lineH, $"{i + 1}.", f, Gold, TextAlignmentOptions.MidlineLeft, bold: true);
+            IconAt(iconX, y + (rowH - part) / 2f, part, step.Item, 1f, badge);
             Text(nameX, y + (rowH - nameH) / 2f, nameAvail, nameH, step.Text, f, Light, TextAlignmentOptions.MidlineLeft, bold: true, wrap: wrap);
             if (!string.IsNullOrEmpty(step.Reason))
             {
