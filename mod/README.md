@@ -135,9 +135,13 @@ During a run the mod reads the character, weapons and passive items of every pla
        Cut": Valmanway while you have the Knife, which first becomes Thousand Edge; "later for
        Argent Flow": Torrona's Box with Silver Wind), or for an evolved weapon your next
        evolution needs (Whip and Hollow Heart for Bloody Tear, which Fuwalafuwaloo needs next
-       to Vento Sacro): 2; a level such an evolution still needs for an item you have: 1. Items
+       to Vento Sacro): 2, for the third evolution 1.5; a level such an evolution still needs for an item you have: 1. Items
        for these evolutions also count as what "your build still wants" below. *Pairing:*
        evolves with items you have 2, with items your build still wants 1.
+     - *Later evolutions of a new weapon:* each evolution after its first, up to the third, that
+       fits into your slots next to what your other weapons need: 0.5, or 1 if you have its other
+       ingredients already ("possible later: Argent Flow" for Silver Wind with Torrona's Box); at
+       most 1.
      - *Character:* the app's recommendation, core/good/optional = 4/3/2, the strongest check after
        evolutions: a good recommendation alone is an A. A recommended evolved weapon counts for
        the weapons it comes from (Thousand Edge recommended: Knife counts as recommended), unless
@@ -169,7 +173,12 @@ During a run the mod reads the character, weapons and passive items of every pla
      - *Slots:* a new weapon or item that would leave no room for the weapons or items your
        weapons still need for their next evolution (e.g. Ebony Wings for Peachone's union; a
        partner that is an evolved weapon, like Bloody Tear, counts as its base weapon, and needs
-       no slot if you have that): -2 ("no room left for Hollow Heart"); a new weapon whose own evolution item would find
+       no slot if you have that, but the item it is made with does): -2 ("no room left for Hollow
+       Heart"); one that would leave no room for the second and third evolutions of your weapons
+       (the ones the overlay shows after "then:"): -1 ("later no room for Valmanway"). Next
+       evolutions get their slots first, then second, then third ones; what doesn't fit is not
+       kept free. Unions of weapons you already have free slots, which count for the later
+       evolutions. A new weapon whose own evolution item would find
        no room: -1; a new weapon that evolves only in unions whose other weapons would find no
        room: -1 ("no room for SpellStream, SpellStrike"); a new weapon or item that takes the
        last slot of its kind without being worth it (it brings no evolution closer, isn't a

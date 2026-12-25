@@ -194,6 +194,21 @@ public static class GradingTest
         Steps("all slots full: only levels", "ANTONIO",
             new() { I("whip", 8), I("knife", 2), I("garlic", 2), I("axe", 2), I("cross", 2), I("king-bible", 2) },
             new() { I("armor", 1), I("wings", 1), I("clover", 1), I("crown", 1), I("attractorb", 1), I("bracer", 1) });
+        // Second and third evolutions and their slots.
+        Run("Vento Sacro, one item slot: Fuwalafuwaloo needs Hollow Heart for its Bloody Tear", "ANTONIO",
+            new() { I("vento-sacro", 3), I("whip", 3) }, new() { I("spinach", 1), I("armor", 1), I("wings", 1), I("clover", 1), I("crown", 1) },
+            "hollow-heart", "candelabrador", "whip");
+        Run("Knife with Bracer, last weapon slot: Valmanway for Million Cut later", "ANTONIO",
+            new() { I("knife", 3), I("garlic", 2), I("axe", 2), I("cross", 2), I("king-bible", 2) }, new() { I("bracer", 1) },
+            "lightning-ring", "valmanway", "knife");
+        Run("the same, but Peachone + Ebony Wings will free a slot: room for Icebrand (King Bible) too", "ANTONIO",
+            new() { I("knife", 3), I("peachone", 2), I("ebony-wings", 2), I("king-bible", 2), I("garlic", 2) }, new() { I("bracer", 1) },
+            "lightning-ring", "valmanway");
+        Run("Bracelet: Kaiser Knuckle is for the third evolution", "ANTONIO", new() { I("bracelet", 2) }, new(),
+            "kaiser-knuckle", "garlic");
+        Run("Silver Wind with the item for its second evolution, and without", "ANTONIO", new() { I("whip", 2) }, new() { I("torrona-s-box", 1) },
+            "silver-wind", "knife");
+        Run("Silver Wind without", "ANTONIO", new() { I("whip", 2) }, new(), "silver-wind", "knife");
         // Every character has next steps, also without recommendations; none is an evolved weapon
         // to pick up, and no list is longer than the overlay shows.
         int without = 0, evolvedSteps = 0, tooLong = 0;

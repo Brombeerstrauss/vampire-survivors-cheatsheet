@@ -217,6 +217,11 @@ des Spiels (`steamapps/compatdata/1794680/pfx/user.reg`, setzt `build-linux.sh` 
 Level-up-Bildschirm zu ist. Erst bereite Entwicklungen, dann die Kandidaten (`Candidates`) mit den besten
 Level-up-Noten ab C. Eigene Regeln gibt es dafür nicht: Wer die Noten ändert, ändert auch diese Liste.
 
+**Zweite und dritte Entwicklung** (`LaterNeeds`, `LaterSlots`, `PotentialOf`): Zutaten für spätere Entwicklungen
+geben Punkte, ihre Slots bleiben frei (erst alle nächsten, dann zweite, dann dritte Entwicklungen, soweit sie
+passen), und neue Waffen zählen mit dem, was nach ihrer ersten Entwicklung noch möglich ist. Slots, die Unions aus
+vorhandenen Waffen frei machen, zählen dabei mit (`SlotsFreedByUnions`). Items gelten als dauerhaft belegt.
+
 **Level-up-Noten** (`EvolutionAdvisor.GradeOffers`): Punkte je Karte aus
 - Entwicklung (3 bzw. 2) und Partner für eine Entwicklung (2 vorhanden, 1 geplant); nur Entwicklungen,
   für die die Slots noch reichen (eine Union braucht alle ihre Waffen gleichzeitig, Spellstrom drei;
@@ -326,7 +331,8 @@ steht eine empfohlene Karte vor einer nicht empfohlenen (Kern vor gut vor option
 - Build-Skripte auf BepInEx **be.794** umgestellt (PR #25, Mod-Version bleibt 0.15.1): be.788 lässt das Spiel
   seit 1.17 beim Start abstürzen (siehe Abschnitt 5, "Vorausgesetzt"). Erkennen ein altes BepInEx und ersetzen
   es nach Rückfrage. be.794 mit Mod 0.15.1 auf dem Steam Deck im Spiel getestet, Windows noch offen.
-- Mod **0.17.0**: Liste "Als Nächstes" im Overlay für jeden Charakter; Entwicklungen, die man schon hat, zählen
+- Mod **0.17.0**: Liste "Als Nächstes" im Overlay für jeden Charakter; Noten rechnen die zweite und dritte
+  Entwicklung samt Slots mit; Entwicklungen, die man schon hat, zählen
   in den Noten nicht mehr für ihre Basiswaffe (Axt neben Todesspirale). Empfehlungen für Mask of the Red Death,
   Profile für 20 Charaktere, deren Bonustext nur ein Spruch ist (Werte aus "Passive bonuses" im Wiki,
   23. Dezember 2026; jetzt 129 mit Inhalt). Von JonasArtmeier, im Spiel ungetestet.
