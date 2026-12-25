@@ -200,4 +200,5 @@ AVOID = [
     ("babi-onna", "empty-tome", "Laut Wiki völlig wertlos: Babi-Onna ignoriert die Abklingzeit.", "Completely worthless per the wiki: Babi-Onna ignores Cooldown."),
     ("dommario", "vento-sacro", "Laut Wiki ungeeignet: braucht Bewegungsgeschwindigkeit, die Dommario fehlt.", "Not suitable per the wiki: needs Move Speed, which Dommario lacks."),
     ("gyoruntin", "troll-bomb", "Die Union Carnage Heart mit NO FUTURE zerstört dessen Skalierung mit dem Level.", "The union Carnage Heart with NO FUTURE breaks its level scaling."),
+    ("mask-of-the-red-death", "axe", "Lässt sich laut Wiki nicht entwickeln, weil du Todesspirale schon hast.", "Per the wiki it cannot evolve, because you already have Death Spiral."),
 ]

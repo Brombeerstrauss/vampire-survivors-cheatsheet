@@ -41,6 +41,8 @@ public class Plugin : BasePlugin
     internal static ConfigEntry<bool> ShowTeammates;
     internal static ConfigEntry<bool> Icons;
     internal static ConfigEntry<bool> LevelUpGrades;
+    internal static ConfigEntry<bool> NextSteps;
+    internal static ConfigEntry<bool> UnlockHints;
     internal static ConfigEntry<bool> CheckForUpdates;
     internal static ConfigEntry<bool> MinimapEnabled;
     internal static ConfigEntry<bool> MinimapVisible;
@@ -92,6 +94,10 @@ public class Plugin : BasePlugin
         LevelUpGrades = Config.Bind("Overlay", "LevelUpGrades", true,
             "On the level-up screen, grade the offered weapons and items from A+ (best fit) to D (no fit known) " +
             "for your character and your current weapons and items.");
+        NextSteps = Config.Bind("Overlay", "NextSteps", true,
+            "List the up to three weapons and items to go for next, with the reason (while the level-up screen is closed).");
+        UnlockHints = Config.Bind("Overlay", "UnlockHints", true,
+            "Say how to get weapons and items you still need that level-ups don't offer, e.g. because they are not unlocked yet.");
         CheckForUpdates = Config.Bind("Overlay", "CheckForUpdates", false,
             "Once per game start, ask GitHub whether there is a newer version of this mod and say so in the overlay. " +
             "Off by default: the request shows GitHub your IP address and when you play. Nothing is downloaded. " +
@@ -268,13 +274,13 @@ public class BridgeBehaviour : MonoBehaviour
             string key = snap.ContentKey();
             Plugin.Server.Publish(key, snap.ToJson(), snap.DebugJson);
             if (snap.InRun && !_inRun) _runStartedAt = now;
-            if (!snap.InRun && _inRun) { GameSprites.Reset(); MinimapReader.Reset(); RunReader.ResetOwn(); _iconsReady = false; _menuOpen = false; }
+            if (!snap.InRun && _inRun) { GameSprites.Reset(); MinimapReader.Reset(); RunReader.ResetOwn(); LevelUpPool.Reset(); _iconsReady = false; _menuOpen = false; }
             if (snap.InRun != _inRun) _dirty = true;
             _inRun = snap.InRun;
 
             // Only read the game's weapon data (images, stats for the level-up grades) once the
             // stage has surely finished loading.
-            if (_inRun && (Plugin.Icons.Value || Plugin.LevelUpGrades.Value) && !GameSprites.Ready && now - _runStartedAt > 3000)
+            if (_inRun && (Plugin.Icons.Value || Plugin.LevelUpGrades.Value || Plugin.NextSteps.Value) && !GameSprites.Ready && now - _runStartedAt > 3000)
                 GameSprites.LoadFrames();
             // With the game's data read, later evolution steps from DLCs that are not installed disappear.
             bool gameDataChanged = GameSprites.Ready != _iconsReady;
@@ -283,7 +289,8 @@ public class BridgeBehaviour : MonoBehaviour
             if (key != _key || gameDataChanged)
             {
                 _key = key;
-                _panels = Plugin.Advisor?.Build(snap, Plugin.ShareCoopPassives.Value, GameSprites.Knows, !Plugin.ShowTeammates.Value);
+                _panels = Plugin.Advisor?.Build(snap, Plugin.ShareCoopPassives.Value, GameSprites.Knows, !Plugin.ShowTeammates.Value,
+                    GameSprites.Ready ? LevelUpPool.Query() : null);
                 _dirty = true;
             }
             // If images were missing because the game is still loading the atlas: rebuild a few times later.

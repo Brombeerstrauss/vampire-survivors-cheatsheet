@@ -23,6 +23,7 @@ const evolutions = load('evolutions', 'evolutions')
 const recommendations = load('recommendations', 'recommendations')
 const statItems = read('src/data/stat-items.json')
 const { profiles } = read('src/data/character-profiles.json')
+const { unlocks } = read('src/data/unlocks.json')
 const { tiers: communityTiers } = read('src/data/community-tiers.json')
 
 const gameIdMap = (entries) => {
@@ -55,6 +56,14 @@ for (const r of recommendations) {
   for (const item of r.avoid ?? []) (avoid[r.character] ??= {})[item.id] = item.reason
 }
 
+// What an evolution needs besides weapons and items (a relic, a level, a Glimmer tech). Not the
+// notes that it needs no item: the overlay lists what is needed anyway.
+function conditionsOf({ conditions = [] }) {
+  const needed = conditions.filter((c) => !c.en.startsWith('No item needed'))
+  const text = (lang) => needed.map((c) => c[lang].replace(/\.$/, '')).join('; ')
+  return needed.length ? { conditions: { de: text('de'), en: text('en') } } : {}
+}
+
 const data = {
   characters: gameIdMap(characters),
   weapons: gameIdMap(weapons),
@@ -66,6 +75,7 @@ const data = {
     weapons: e.weapons.map((w) => ({ id: w.id, max: (w.level ?? 'max') === 'max' })),
     passives: e.passives.map((p) => ({ id: p.id, max: p.level === 'max' })),
     ...(e.characters ? { characters: e.characters } : {}),
+    ...conditionsOf(e),
   })),
   recommendations: recommended,
   avoid,
@@ -75,6 +85,17 @@ const data = {
   // raises: for the level-up grades (does an item boost your weapons?).
   scales: Object.fromEntries(weapons.filter((w) => w.affectedBy?.length).map((w) => [w.id, w.affectedBy])),
   itemStats: Object.fromEntries(Object.entries(statItems).map(([stat, item]) => [item, [stat]])),
+  // Weapon or item -> how to unlock it, in both languages. With the characters who start with it
+  // where that is another way to it (`starters`).
+  unlocks: Object.fromEntries(
+    unlocks.map(({ id, how, starters }) => {
+      const who = starters ? characters.filter((c) => c.startingWeapons.includes(id)).map((c) => c.name) : []
+      const list = (or) => who.slice(0, 2).join(` ${or} `)
+      return [id, who.length ? { de: `${how.de} Startwaffe von ${list('und')}.`, en: `${how.en} Starting weapon of ${list('and')}.` } : how]
+    }),
+  ),
+  // Items that never come up in level-ups but lie in the stage (rings and Metaglios).
+  stageFinds: unlocks.filter((u) => u.stage).map((u) => u.id),
   // Passive items that don't take one of the 6 slots (for the level-up grades' slot check).
   noSlot: passives.filter((p) => p.noSlot).map((p) => p.id),
   // Character -> what its bonus does (boosts, uses, lacks, ignores, weapons), for the level-up

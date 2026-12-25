@@ -143,7 +143,7 @@ Tech: Vite, React, TypeScript, Tailwind CSS, vite-plugin-pwa (service worker for
 
 ## State of the data
 
-Checked against the wiki on 6 December 2026 (no changes since the import: base data 14 November 2026, weapon effects and the wiki's character tips 18 November 2026; community tiers as of 18 November 2026). Included are the base game and all eight DLCs released by then: Legacy of the Moonspell, Tides of the Foscari, Emergency Meeting, Operation Guns, Ode to Castlevania, Emerald Diorama, Ante Chamber and Legacy of the Bloodmoon. Together that is 225 characters, 352 weapons, 36 passive items and 165 evolutions. The character profiles (`character-profiles.json`) were read from these bonus texts on 7 December 2026.
+Checked against the wiki on 6 December 2026 (no changes since the import: base data 14 November 2026, weapon effects and the wiki's character tips 18 November 2026; community tiers as of 18 November 2026). Included are the base game and all eight DLCs released by then: Legacy of the Moonspell, Tides of the Foscari, Emergency Meeting, Operation Guns, Ode to Castlevania, Emerald Diorama, Ante Chamber and Legacy of the Bloodmoon. The content of game version 1.17 (15 December 2026: three weapons with their evolutions, five Amimic gifts, four characters) was added from its wiki pages on 25 December 2026. Together that is 229 characters, 358 weapons, 41 passive items and 168 evolutions. The character profiles (`character-profiles.json`) were read from these bonus texts on 7 December 2026.
 
 Every evolution was checked automatically against three pages of the wiki (evolution list, weapon list, item list), and every starting weapon against the character page and the weapon list. Where this was not clear, the entry has `verified: false`:
 
@@ -160,7 +160,7 @@ More notes:
 - In addition, 186 recommendations for 75 characters come from the "Tips" sections of the character pages on the wiki, checked by hand: only explicit advice for a weapon or item, not advice that depends on an Arcana or a special setup (`tools/wiki-import/texts/wiki_tips.py`). Three clear warnings appear under "Better avoid" (e.g. Empty Tome for Babi-Onna, who ignores Cooldown).
 - English names and descriptions are the original texts from the game (according to the wiki). German descriptions are official texts where poncle's sheet has them, otherwise own translations.
 - Special weapons (e.g. the Arcana Gemini counterparts) and Arcanas are not included.
-- 339 of 352 weapons have an `effects` text and 281 an `affectedBy` list from the wiki. The German `effects` texts are own translations (`tools/wiki-import/texts/effects_de.py`).
+- 345 of 358 weapons have an `effects` text and 287 an `affectedBy` list from the wiki. The German `effects` texts are own translations (`tools/wiki-import/texts/effects_de.py`).
 - The community tiers cover 151 weapons and items (13 of them tier 1, 31 tier 2, 107 tier 3). Many character-specific DLC weapons are not rated by any of the tier lists.
 
 ## Sources and license

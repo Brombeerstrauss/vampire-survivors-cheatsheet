@@ -110,6 +110,28 @@ During a run the mod reads the character, weapons and passive items of every pla
   character your camera follows, on one screen player 1). `ShowTeammates = true` adds a block for
   each of them. Other players' passive items count toward your own
   evolutions and are then tagged with their origin ("P2"). Can be turned off with `ShareCoopPassives`.
+- **Next up:** while the level-up screen is closed, up to three things to go for, best first, each
+  with the main reason: "Dark Rift · for Legacy of Death: Soul River", "Whip to max · recommended".
+  Evolutions that are ready for the next chest come first, then the choices that would get the best
+  level-up grade (at least a C) if the game offered them now, so list and grades never contradict
+  each other. It works for every character, also without recommendations. Only what a level-up can
+  bring: nothing without a free slot, from a DLC you don't have, or the wiki advises against. Can be
+  turned off with `NextSteps`.
+- **Every evolution step in words:** below each weapon, the next evolution and up to two after
+  it, with what is still open: "1. Bloody Tear = Whip to max (3/8) + get Hollow Heart", "2.
+  Fuwalafuwaloo = Bloody Tear + get Vento Sacro and max it". If a step needs another evolved
+  weapon, it says from what; relics, levels and Glimmer techs it needs are named too.
+- **How to get what's missing:** weapons and items that your evolutions or the character's
+  recommendations need, but that this run's level-ups can't offer because they aren't unlocked yet,
+  are listed at the bottom with the way to get them ("Dark Rift, Icebrand: Buy it from the Master
+  Librarian ..."), at most three lines. The mod reads what is unlocked from
+  the game's own save backup (`AppData/LocalLow/poncle/Vampire Survivors/SaveBackups`); it only
+  reads that file, and nothing of it leaves your computer. Such
+  weapons get no slot kept free and are not suggested under "Next up"; what level-ups do offer is
+  marked "from level-ups" there. Rings and Metaglios, which never come
+  up in level-ups, are explained as well. If the save can't be read, the list says "If still
+  locked:" instead. The conditions come from the wiki (`src/data/unlocks.json`). Can be turned off
+  with `UnlockHints`.
 - **Level-up grades:** while the level-up screen is open, the overlay lists its choices, best
   first, each with a grade from A+ to D and the main reasons. The ranking follows what decides a
   level-up in the game: evolutions are the biggest power spike, slots are scarce (6 weapons, 6
@@ -128,12 +150,17 @@ During a run the mod reads the character, weapons and passive items of every pla
        Cut": Valmanway while you have the Knife, which first becomes Thousand Edge; "later for
        Argent Flow": Torrona's Box with Silver Wind), or for an evolved weapon your next
        evolution needs (Whip and Hollow Heart for Bloody Tear, which Fuwalafuwaloo needs next
-       to Vento Sacro): 2; a level such an evolution still needs for an item you have: 1. Items
+       to Vento Sacro): 2, for the third evolution 1.5; a level such an evolution still needs for an item you have: 1. Items
        for these evolutions also count as what "your build still wants" below. *Pairing:*
        evolves with items you have 2, with items your build still wants 1.
+     - *Later evolutions of a new weapon:* each evolution after its first, up to the third, that
+       fits into your slots next to what your other weapons need: 0.5, or 1 if you have its other
+       ingredients already ("possible later: Argent Flow" for Silver Wind with Torrona's Box); at
+       most 1.
      - *Character:* the app's recommendation, core/good/optional = 4/3/2, the strongest check after
        evolutions: a good recommendation alone is an A. A recommended evolved weapon counts for
-       the weapons it comes from (Thousand Edge recommended: Knife counts as recommended).
+       the weapons it comes from (Thousand Edge recommended: Knife counts as recommended), unless
+       you already have it (the Axe leads nowhere while you have Death Spiral).
      - *Bonus:* what the character's own bonus does, read by hand from its bonus text
        (`src/data/character-profiles.json`, one line per character). A weapon affected by a stat
        the bonus raises: 1 per stat, at most 2 ("bonus: Amount" for Gennaro's extra projectile;
@@ -161,7 +188,12 @@ During a run the mod reads the character, weapons and passive items of every pla
      - *Slots:* a new weapon or item that would leave no room for the weapons or items your
        weapons still need for their next evolution (e.g. Ebony Wings for Peachone's union; a
        partner that is an evolved weapon, like Bloody Tear, counts as its base weapon, and needs
-       no slot if you have that): -2 ("no room left for Hollow Heart"); a new weapon whose own evolution item would find
+       no slot if you have that, but the item it is made with does): -2 ("no room left for Hollow
+       Heart"); one that would leave no room for the second and third evolutions of your weapons
+       (the ones the overlay shows after "then:"): -1 ("later no room for Valmanway"). Next
+       evolutions get their slots first, then second, then third ones; what doesn't fit is not
+       kept free. Unions of weapons you already have free slots, which count for the later
+       evolutions. A new weapon whose own evolution item would find
        no room: -1; a new weapon that evolves only in unions whose other weapons would find no
        room: -1 ("no room for SpellStream, SpellStrike"); a new weapon or item that takes the
        last slot of its kind without being worth it (it brings no evolution closer, isn't a
@@ -455,7 +487,7 @@ curl http://127.0.0.1:47321/state
 Example for `/state`:
 
 ```json
-{"v":1,"plugin":"0.16.0","inRun":true,"time":1731600000000,
+{"v":1,"plugin":"0.17.0","inRun":true,"time":1731600000000,
  "players":[{"index":0,"character":"ANTONIO",
    "weapons":[{"type":"WHIP","level":3}],
    "passives":[{"type":"MAXHEALTH","level":1}]}]}
@@ -506,7 +538,8 @@ Plugin messages are written to `BepInEx/LogOutput.log`.
   position `X`/`Y` and `Width` as a fraction of the screen (the width grows by itself for long
   names, up to 0.26), `Opacity`, `FontScale`, `ShareCoopPassives`, `ShowTeammates` (co-op: also
   the other players' evolutions and grades, default off), `LevelUpGrades` (grades on the
-  level-up screen, default on), `CheckForUpdates` (ask GitHub once per game start whether there is
+  level-up screen, default on), `NextSteps` (the "Next up" list, default on), `UnlockHints` (how to get what level-ups
+  don't offer, default on), `CheckForUpdates` (ask GitHub once per game start whether there is
   a newer version, default off; the request shows GitHub your IP address and when you play)
 - Section `Minimap`: `Enabled` (default on), `Size` (fraction of the screen height, default 0.24),
   position `X`/`Y` (fractions of the screen, default top right), `Range` (from you to the map's

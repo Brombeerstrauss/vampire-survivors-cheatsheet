@@ -51,7 +51,7 @@ CHARACTERS = {
     "missingN▯": ("👾", "Startet zu 50 % mit Death Spiral statt Axe."),
     "Gains Boros": ("🐉", "Erhält pro Level +2 % Wachstum."),
     "Gyorunton": ("🌀", "Erhält pro Level +1 % Fluch; kann Entwicklungen in jeder Truhe finden."),
-    "Mask of the Red Death": ("🎭", "„Eine gotteslästerliche Verhöhnung.“"),
+    "Mask of the Red Death": ("🎭", "Startet mit +155 maximaler Gesundheit, +100 % Lauftempo und +20 % Macht."),
     "Bats Bats Bats": ("🦇", "Die Startwaffe wird mit jedem Level stärker; Wiederbelebungen erhöhen auch die Anzahl; erhält nach einer Wiederbelebung einen Begleiter."),
     "Rose De Infernas": ("🌹", "Erhöht die Zahl erscheinender Gegner um 100."),
     "Torino": ("🐂", "Verwandelt sich auf Level 16 in JoyaTauro und auf Level 36 in AccumulaTori; schlägt zurück."),
@@ -59,6 +59,10 @@ CHARACTERS = {
     "Gyoruntin": ("🌪️", "Die Startwaffe wird mit jedem Level stärker; +1 % Fluch pro Level; ignoriert Wände."),
     "Secretino Dagsson": ("🕵️", "Findet immer Survarots; Survarot-Multiplikator entspricht log10 der Golden Eggs (max. ×10)."),
     "Space Dette": ("👩‍🚀", "Die Startwaffe wird mit jedem Level stärker; gewinnt mehr Fans, wenn sie viele Gegner besiegt."),
+    "Amberborne": ("🟠", "+2 Rüstung, +50 % Laufgeschwindigkeit. Prallt überall ab und lässt berührte Gegner springen; mit Glück beginnt die Unverwundbarkeit nach ihrem Ende von vorn."),
+    "Cannone Ladonna": ("💥", "+1 % Goldrausch alle 3 Level. Startet mit Amimic Apollo. Sammelt bei Unverwundbarkeit Explosionen und löst sie zu jeder vollen Minute aus."),
+    "Real Trio": ("🎭", "Drei Figuren zur Wahl, die anderen beiden folgen: Sir Tristevere lädt einen Schwerthieb auf (Macht), Chest'Ello gewinnt Macht durch Münzen, Cicova hat im Stehen kürzere Abklingzeit (max. −20 %)."),
+    "Baron Husker": ("🌽", "Lichtquellen und besiegte Gegner können Mais fallen lassen, der einen zufälligen Bonus und Werte bringt. XP-Kristalle heilen, Essen nicht. Versteckte Ebenholzflügel und Pako Battiliar."),
 }
 
 # Starting weapons where the infobox is empty or ambiguous
@@ -169,6 +173,13 @@ WEAPONS = {
     # Gifts
     "Super Candybox II Turbo": ("🍭", "Geschenk von Candybox: lässt dich aus einer Auswahl bereits einmal erreichter Entwicklungen wählen."),
     "Sole Solution": ("☀️", "Geschenk von Victory Sword: wird stärker, je mehr Gegner besiegt werden."),
+    # Game version 1.17
+    "Garneton": ("💣", "Feuert eine Salve springender Kanonenkugeln."),
+    "Carnagon Heart": ("❤️‍🔥", "Entwicklung von Garneton: Kanonenkugeln durchdringen Gegner und explodieren."),
+    "Mart-Hello": ("🔨", "Kann mit Glück viele Projektile abfeuern und Gegner springen lassen; kritische Treffer hängen vom Glück ab."),
+    "Hammer-Dah": ("⚒️", "Entwicklung von Mart-Hello: Die Glückseffekte treten bei Unverwundbarkeit viel häufiger auf."),
+    "Vergamena": ("📜", "Feuert giftige Projektile; die Art hängt vom höchsten Grundwert des Charakters ab: Macht, Geschwindigkeit oder Dauer."),
+    "One Disserting Angel": ("👼", "Entwicklung von Vergamena: erzeugt furchterregende Schadenszonen."),
 }
 
 PASSIVES = {
@@ -195,6 +206,11 @@ PASSIVES = {
     "Gold Ring": ("🟡", "+5 % Fluch pro Stufe (max. +40 %). Mit Silver Ring auf Maximalstufe wird Clock Lancet zu Infinite Corridor."),
     "Metaglio Left": ("🌘", "+0,1 Regeneration und +5 % max. Gesundheit pro Stufe. Mit Metaglio Right auf Maximalstufe wird Laurel zu Crimson Shroud."),
     "Metaglio Right": ("🌒", "+5 % Fluch pro Stufe (max. +40 %). Mit Metaglio Left auf Maximalstufe wird Laurel zu Crimson Shroud."),
+    "Amimic": ("🧰", "Geschenk: freundliche Truhe; verhindert ab Stufe 2 Goldverlust durch Waffen und schaltet auf Stufe 3 die anderen Amimics beim Level-up frei."),
+    "Amimic Apollo": ("🏛️", "Geschenk: 50 % Rabatt bei Händlern; Truhen folgen dir, und im Goldrausch bist du unverwundbar."),
+    "Amimic Omega": ("🛡️", "Geschenk: bietet pro Stufe eine Auswahl zeitweiliger Schilde."),
+    "Amimic Valkyrie": ("🪖", "Geschenk: bis zu 3 zusätzliche Slots für passive Gegenstände, ab Stufe 2 durch gesammeltes Gold."),
+    "Amimic Hephaestus": ("🔥", "Geschenk: verdoppelt Schaden und Dauer von Nduja Fritta; Gegner lassen Goldmünzen fallen."),
 }
 
 # Rings and Metaglios are only found as pickups in stages, never on level-up.
@@ -463,4 +479,27 @@ RECOMMENDATIONS = {
         [("Empty Tome", "Partner für Photonstorm und Holy Wand.", 1),
          ("Duplicator", "Phas3r wächst stark mit der Anzahl.", 1),
          ("Clover", "Photonstorm vervielfacht Projektile je nach Glück.", 2)]),
+    "Mask of the Red Death": ("Sehr schnell und zäh, startet schon mit der entwickelten Todesspirale. Items, die ihre Sensen verstärken, bringen am meisten.",
+        [("Death Spiral", "Startwaffe, bereits entwickelt.", 1)],
+        [("Empty Tome", "Laut Wiki wirkt kürzere Abklingzeit bei Todesspirale besonders gut.", 1),
+         ("Duplicator", "Mehr Sensen je Wurf.", 1),
+         ("Candelabrador", "Größere Sensen.", 2),
+         ("Spinach", "Mehr Schaden, stapelt mit dem Macht-Bonus.", 2),
+         ("Bracer", "Schnellere Sensen.", 3)]),
+    "Amberborne": ("Lebt von Glück und Unverwundbarkeit: Beides stärkt ihre Startwaffe und ihre Fähigkeit.",
+        [("Mart-Hello", "Startwaffe; mit Parm Aegis wird sie zu Hammer-Dah.", 1)],
+        [("Parm Aegis", "Partner für Hammer-Dah, das bei Unverwundbarkeit am stärksten ist.", 1),
+         ("Clover", "Mehr Glück für kritische Treffer, Zusatzhämmer und erneute Unverwundbarkeit.", 1),
+         ("Duplicator", "Mehr Hämmer je Wurf.", 2)]),
+    "Cannone Ladonna": ("Startet mit der Kanone Garneton. Unverwundbarkeit lädt ihre Explosionen auf.",
+        [("Garneton", "Startwaffe; mit Spinat wird sie zu Carnagon Heart.", 1)],
+        [("Spinach", "Partner für Carnagon Heart, dazu mehr Schaden.", 1),
+         ("Duplicator", "Höhere Feuerrate; laut Wiki ist Anzahl bei Garneton besonders gut.", 1),
+         ("Spellbinder", "Kugeln und Kanone halten länger; laut Wiki ist Dauer bei Garneton besonders gut.", 1),
+         ("Parm Aegis", "Längere Unverwundbarkeit lädt mehr Explosionen auf.", 2)]),
+    "Real Trio": ("Laut Wiki am besten mit Chest'Ello als Hauptfigur: Münzen erhöhen die Macht ohne Obergrenze.",
+        [("Vergamena", "Startwaffe; mit dem Relikt Chaos Jet wird sie auf Level 80 zu One Disserting Angel.", 1)],
+        [("Stone Mask", "Mehr Gold, damit mehr Macht für Chest'Ello.", 1),
+         ("Empty Tome", "Kürzere Abklingzeit, stapelt mit dem Bonus von Cicova.", 1),
+         ("Karoma's Mana", "Mehr Gegner und längerer Goldrausch bringen mehr Münzen.", 2)]),
 }
