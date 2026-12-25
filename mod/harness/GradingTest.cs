@@ -31,6 +31,20 @@ public static class GradingTest
         foreach (var s in panel.Unlocks) Console.WriteLine($"  - {s.Text}: {s.Reason}");
     }
 
+    // Every weapon's way in words, as the overlay shows it.
+    static void Chain(string title, string character, List<ItemSnapshot> weapons, List<ItemSnapshot> passives, Func<string, PoolState> pool = null)
+    {
+        var snap = new RunSnapshot { InRun = true };
+        snap.Players.Add(new PlayerSnapshot { Index = 0, Character = character, Weapons = weapons, Passives = passives });
+        Console.WriteLine($"--- Steps: {title}");
+        foreach (var r in Plugin.Advisor.Build(snap, true, InGame, pool: pool)[0].Rows)
+        {
+            Console.WriteLine($"  {r.Weapon.Name} {r.Weapon.Level}/{r.Weapon.Max}{(r.Need == null ? ": " + r.StatusText : "")}");
+            if (r.Need != null) Console.WriteLine("    " + r.Need);
+            foreach (var s in r.Next) Console.WriteLine("    " + s.Need);
+        }
+    }
+
     static void Run(string title, string character, List<ItemSnapshot> weapons, List<ItemSnapshot> passives, params string[] offers)
     {
         var snap = new RunSnapshot { InRun = true };
@@ -223,6 +237,21 @@ public static class GradingTest
             new() { I("death-spiral", 1), I("king-bible", 2) }, new(), Without("dark-rift", "icebrand"));
         Steps("Knife, last weapon slot, Valmanway and Bracer locked", "ANTONIO",
             new() { I("knife", 3), I("garlic", 2), I("axe", 2), I("cross", 2), I("king-bible", 2) }, new(), Without("valmanway", "bracer"));
+        // The way over all steps in words.
+        Chain("Whip, start", "ANTONIO", new() { I("whip", 3) }, new());
+        Chain("Whip and Hollow Heart ready, Vento Sacro in hand", "ANTONIO", new() { I("whip", 8), I("vento-sacro", 2) }, new() { I("hollow-heart", 1) });
+        Chain("Bracelet: three steps", "ANTONIO", new() { I("bracelet", 2) }, new());
+        Chain("Red Death, Dark Rift locked", "NOSTRO", new() { I("death-spiral", 1), I("king-bible", 2) }, new(), Without("dark-rift", "icebrand"));
+        Chain("Clock Lancet: rings lie in the stage", "ANTONIO", new() { I("clock-lancet", 7) }, new() { I("gold-ring", 3) }, Without("silver-ring"));
+        Steps("Clock Lancet: rings are explained, not locked", "ANTONIO", new() { I("clock-lancet", 7) }, new(), Without("silver-ring", "gold-ring"));
+        Chain("Cannone Ladonna, start", "CANNONE", new() { I("garneton", 1) }, new() { I("amimic-apollo", 1) });
+        Run("Cannone Ladonna, start", "CANNONE", new() { I("garneton", 2) }, new() { I("amimic-apollo", 1) }, "spinach", "duplicator", "garlic", "garneton");
+        Chain("Real Trio: relic and level", "EX_SEFIROTTO", new() { I("vergamena", 4) }, new());
+        Chain("Amberborne", "AMBERBORNE", new() { I("mart-hello", 8) }, new() { I("parm-aegis", 1) });
+        // What the save says: unlocked, sealed, and one that can't be right.
+        LevelUpPool.Unlocked save = LevelUpPool.Parse("x{\"UnlockedWeapons\":[\"WHIP\",\"GARLIC\"],\"SealedWeapons\":[\"GARLIC\"]}");
+        Console.WriteLine($"--- Save: WHIP {LevelUpPool.StateOf(save, "WHIP")}, GARLIC {LevelUpPool.StateOf(save, "GARLIC")}, TP_DARKRIFT {LevelUpPool.StateOf(save, "TP_DARKRIFT")}; " +
+            $"without start weapons {(LevelUpPool.Parse("{\"UnlockedWeapons\":[]}") == null ? "unknown" : "read")}");
         // Every character has next steps, also without recommendations; none is an evolved weapon
         // to pick up, and no list is longer than the overlay shows.
         int without = 0, evolvedSteps = 0, tooLong = 0;
@@ -252,6 +281,7 @@ public static class GradingTest
             "whip", "duplicator", "axe");
         Steps("German: Red Death, start", "NOSTRO", new() { I("death-spiral", 1) }, new());
         Steps("German: Red Death, Dark Rift locked", "NOSTRO", new() { I("death-spiral", 1) }, new(), Without("dark-rift", "duplicator"));
+        Chain("German: Red Death", "NOSTRO", new() { I("death-spiral", 1), I("whip", 5), I("clock-lancet", 7) }, new() { I("gold-ring", 3) }, Without("dark-rift"));
         Steps("German: Antonio, Bloody Tear ready", "ANTONIO", new() { I("whip", 8) }, new() { I("hollow-heart", 1) });
     }
 }

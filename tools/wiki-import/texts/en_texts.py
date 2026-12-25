@@ -6,6 +6,7 @@
 BONUS_EN = {
     "Boon Marrabbio": "Starts with +20 Max Health, +30% Move Speed, +20% Might, -110% Speed, -80% Greed and +10% Curse.",
     "Leda": "Starts with +5 Armor, +100% Might, +10% Area and -10% Cooldown, but -20% Move Speed and -80% Greed.",
+    "Real Trio": "Three characters to choose from, the other two follow: Sir Tristevere charges a sword slash (Might), Chest'Ello gains Might from coins, Cicova gains Cooldown while standing still (max -20%).",
     "Mask of the Red Death": "Starts with +155 Max Health, +100% Move Speed and +20% Might.",
 }
 
@@ -346,5 +347,24 @@ RECOMMENDATIONS_EN = {
         "Candelabrador": "Larger scythes.",
         "Spinach": "More damage, stacks with the Might bonus.",
         "Bracer": "Faster scythes.",
+    }),
+    "Amberborne": ("Lives off Luck and invulnerability: both strengthen her starting weapon and her ability.", {
+        "Mart-Hello": "Starting weapon; becomes Hammer-Dah with Parm Aegis.",
+        "Parm Aegis": "Partner for Hammer-Dah, which is strongest while invulnerable.",
+        "Clover": "More Luck for critical hits, extra hammers and renewed invulnerability.",
+        "Duplicator": "More hammers per throw.",
+    }),
+    "Cannone Ladonna": ("Starts with the cannon Garneton. Invulnerability charges her explosions.", {
+        "Garneton": "Starting weapon; becomes Carnagon Heart with Spinach.",
+        "Spinach": "Partner for Carnagon Heart, plus more damage.",
+        "Duplicator": "Higher fire rate; per the wiki, Amount is among the best stats for Garneton.",
+        "Spellbinder": "Cannonballs and cannon last longer; per the wiki, Duration is among the best stats for Garneton.",
+        "Parm Aegis": "Longer invulnerability charges more explosions.",
+    }),
+    "Real Trio": ("Per the wiki best with Chest'Ello as the main character: coins raise Might without a limit.", {
+        "Vergamena": "Starting weapon; becomes One Disserting Angel at level 80 with the relic Chaos Jet.",
+        "Stone Mask": "More gold and thus more Might for Chest'Ello.",
+        "Empty Tome": "Shorter cooldown, stacks with Cicova's bonus.",
+        "Karoma's Mana": "More enemies and longer Gold Fever bring more coins.",
     }),
 }

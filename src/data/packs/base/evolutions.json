@@ -755,6 +755,67 @@
         }
       ],
       "verified": true
+    },
+    {
+      "id": "carnagon-heart",
+      "kind": "evolution",
+      "source": "base",
+      "result": "carnagon-heart",
+      "weapons": [
+        {
+          "id": "garneton"
+        }
+      ],
+      "passives": [
+        {
+          "id": "spinach"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "hammer-dah",
+      "kind": "evolution",
+      "source": "base",
+      "result": "hammer-dah",
+      "weapons": [
+        {
+          "id": "mart-hello"
+        }
+      ],
+      "passives": [
+        {
+          "id": "parm-aegis"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "one-disserting-angel",
+      "kind": "morph",
+      "source": "base",
+      "result": "one-disserting-angel",
+      "weapons": [
+        {
+          "id": "vergamena",
+          "level": "any"
+        }
+      ],
+      "passives": [],
+      "characters": [
+        "real-trio"
+      ],
+      "conditions": [
+        {
+          "de": "Relikt Chaos Jet besitzen.",
+          "en": "Have the relic Chaos Jet."
+        },
+        {
+          "de": "Charakter erreicht Level 80.",
+          "en": "Character reaches level 80."
+        }
+      ],
+      "verified": true
     }
   ]
 }

@@ -2482,6 +2482,180 @@
       "emoji": "☀️",
       "image": "https://vampire.survivors.wiki/images/Sprite-Sole_Solution.png",
       "verified": true
+    },
+    {
+      "id": "garneton",
+      "gameIds": [
+        "EX_CANNON1"
+      ],
+      "name": "Garneton",
+      "source": "base",
+      "kind": "base",
+      "description": {
+        "de": "Feuert eine Salve springender Kanonenkugeln.",
+        "en": "Fires a volley of bouncy cannonballs."
+      },
+      "effects": {
+        "de": "Garneton stellt eine Kanone neben den Charakter, die nach links oder rechts zeigt, je nach Blickrichtung, und mit ihm mitwandert. Ihre Kugeln fliegen im Bogen, prallen von Gegnern ab und explodieren am Ende ihrer Dauer. Durchdringung wird zuerst verbraucht, erst danach prallen sie ab.\n\nDauer verlängert den Flug der Kugeln und auch, wie lange die Kanone feuert. Anzahl erhöht die Feuerrate.",
+        "en": "Garneton places a cannon next to the character, pointing left or right with the faced direction and moving along with them. Its cannonballs fly in an arc, bounce off enemies and explode when their duration ends. Pierce is used up before they start bouncing.\n\nDuration extends both the cannonballs and how long the cannon keeps firing. Amount raises its fire rate."
+      },
+      "affectedBy": [
+        "might",
+        "area",
+        "speed",
+        "duration",
+        "amount",
+        "cooldown"
+      ],
+      "maxLevel": 8,
+      "emoji": "💣",
+      "image": "https://vampire.survivors.wiki/images/Sprite-Garneton.png",
+      "verified": true
+    },
+    {
+      "id": "carnagon-heart",
+      "gameIds": [
+        "EX_CANNON2"
+      ],
+      "name": "Carnagon Heart",
+      "source": "base",
+      "kind": "evolved",
+      "description": {
+        "de": "Entwicklung von Garneton: Kanonenkugeln durchdringen Gegner und explodieren.",
+        "en": "Evolved Garneton. Cannonballs pierce enemies and explode."
+      },
+      "effects": {
+        "de": "Carnagon Heart feuert wie Garneton Kugeln im Bogen, sie explodieren aber bei jedem Treffer statt nur am Ende. Grundschaden, Fläche, Durchdringung und Dauer sind höher.",
+        "en": "Carnagon Heart fires cannonballs in an arc like Garneton, but they explode on every hit instead of only at the end. Base damage, area, pierce and duration are higher."
+      },
+      "affectedBy": [
+        "might",
+        "area",
+        "speed",
+        "duration",
+        "amount",
+        "cooldown"
+      ],
+      "maxLevel": 1,
+      "emoji": "❤️‍🔥",
+      "image": "https://vampire.survivors.wiki/images/Sprite-Carnagon_Heart.png",
+      "verified": true
+    },
+    {
+      "id": "mart-hello",
+      "gameIds": [
+        "EX_HAMMER1"
+      ],
+      "name": "Mart-Hello",
+      "source": "base",
+      "kind": "base",
+      "description": {
+        "de": "Kann mit Glück viele Projektile abfeuern und Gegner springen lassen; kritische Treffer hängen vom Glück ab.",
+        "en": "Has a Luck-based chance to fire many projectiles and turn enemies bouncy. Can deal Luck-based critical damage."
+      },
+      "effects": {
+        "de": "Mart-Hello wirft einen bunten Hammer im Bogen auf den nächsten Gegner, der von Gegnern abprallt und dabei jedes Mal etwas Schaden verliert. Vom Glück hängt ab, ob zusätzliche Hämmer fliegen, ob ein Treffer kritisch ist und ob ein Gegner zu springen beginnt. Springende Gegner schaden anderen Gegnern, aber nicht dem Charakter.",
+        "en": "Mart-Hello throws a colorful hammer in an arc at the nearest enemy; it bounces off enemies and loses some damage each time. Luck decides whether extra hammers are thrown, whether a hit is critical and whether an enemy turns bouncy. Bouncy enemies hurt other enemies but not the character."
+      },
+      "affectedBy": [
+        "might",
+        "area",
+        "speed",
+        "amount",
+        "cooldown",
+        "luck"
+      ],
+      "maxLevel": 8,
+      "emoji": "🔨",
+      "image": "https://vampire.survivors.wiki/images/Sprite-Mart-Hello.png",
+      "verified": true
+    },
+    {
+      "id": "hammer-dah",
+      "gameIds": [
+        "EX_HAMMER2"
+      ],
+      "name": "Hammer-Dah",
+      "source": "base",
+      "kind": "evolved",
+      "description": {
+        "de": "Entwicklung von Mart-Hello: Die Glückseffekte treten bei Unverwundbarkeit viel häufiger auf.",
+        "en": "Evolved Mart-Hello. Chance of Luck-based effects are greatly increased while invulnerable."
+      },
+      "effects": {
+        "de": "Hammer-Dah wirft rot-goldene Hämmer, die wie bei Mart-Hello abprallen. Die Glückseffekte treten öfter auf, bei Unverwundbarkeit noch deutlich öfter. Grundschaden und Anzahl sind höher, die Abklingzeit ist kürzer.",
+        "en": "Hammer-Dah throws red and gold hammers that bounce like those of Mart-Hello. The Luck effects trigger more often, and far more often while invulnerable. Base damage and amount are higher and the cooldown is shorter."
+      },
+      "affectedBy": [
+        "might",
+        "area",
+        "speed",
+        "amount",
+        "cooldown",
+        "luck"
+      ],
+      "maxLevel": 1,
+      "emoji": "⚒️",
+      "image": "https://vampire.survivors.wiki/images/Sprite-Hammer-Dah.png",
+      "verified": true
+    },
+    {
+      "id": "vergamena",
+      "gameIds": [
+        "EX_VERGAMENA1"
+      ],
+      "name": "Vergamena",
+      "source": "base",
+      "kind": "base",
+      "description": {
+        "de": "Feuert giftige Projektile; die Art hängt vom höchsten Grundwert des Charakters ab: Macht, Geschwindigkeit oder Dauer.",
+        "en": "Fires venomous projectiles depending on the highest character's base stats between Might, Speed, or Duration."
+      },
+      "effects": {
+        "de": "Vergamena hat drei Angriffe und nutzt den zum höchsten Wert passenden: mit Macht einen Felsbrocken auf den nächsten Gegner, mit Geschwindigkeit eine Reihe springender Kugeln, mit Dauer eine ortsfeste Kugel, die mit dunklen Ranken um sich schlägt. Bei Gleichstand gewinnt Macht, dann Dauer.\n\nAnzahl wirkt auf Kugeln und Ranken, beim Felsbrocken anscheinend nicht.",
+        "en": "Vergamena has three attacks and uses the one for the highest stat: a boulder at the nearest enemy with Might, a series of bouncing orbs with Speed, a stationary orb lashing out with dark tendrils with Duration. In a tie Might wins, then Duration.\n\nAmount affects the orbs and tendrils, but apparently not the boulder."
+      },
+      "affectedBy": [
+        "might",
+        "area",
+        "speed",
+        "duration",
+        "amount",
+        "cooldown"
+      ],
+      "maxLevel": 8,
+      "emoji": "📜",
+      "image": "https://vampire.survivors.wiki/images/Sprite-Vergamena.png",
+      "verified": true
+    },
+    {
+      "id": "one-disserting-angel",
+      "gameIds": [
+        "EX_VERGAMENA2"
+      ],
+      "name": "One Disserting Angel",
+      "source": "base",
+      "kind": "evolved",
+      "description": {
+        "de": "Entwicklung von Vergamena: erzeugt furchterregende Schadenszonen.",
+        "en": "Evolved Vergamena. Generates absolutely terrifying damaging zones."
+      },
+      "effects": {
+        "de": "One Disserting Angel nutzt alle drei Angriffe von Vergamena gleichzeitig, unabhängig von den Werten: springende Kugeln, eine große Kugel auf den nächsten Gegner und eine ortsfeste Kugel mit goldenen Flügeln. Grundschaden, Dauer und Anzahl sind höher, die Abklingzeit ist aber länger.",
+        "en": "One Disserting Angel uses all three attacks of Vergamena at once, whatever the stats: bouncing orbs, a large orb at the nearest enemy and a stationary orb with golden wings. Base damage, duration and amount are higher, but the cooldown is longer."
+      },
+      "affectedBy": [
+        "might",
+        "area",
+        "speed",
+        "duration",
+        "amount",
+        "cooldown"
+      ],
+      "maxLevel": 1,
+      "emoji": "👼",
+      "image": "https://vampire.survivors.wiki/images/Sprite-One_Disserting_Angel.png",
+      "verified": true
     }
   ]
 }

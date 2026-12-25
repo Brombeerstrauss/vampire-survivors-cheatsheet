@@ -193,6 +193,17 @@
     { "id": "tirajisu", "how": {"de": "20 Minuten mit Krochi Freetto überleben.", "en": "Survive 20 minutes with Krochi Freetto."} },
     { "id": "torrona-s-box", "how": {"de": "6 verschiedene entwickelte Waffen gleichzeitig besitzen.", "en": "Have 6 different weapon evolutions simultaneously."} },
     { "id": "parm-aegis", "how": {"de": "Parm Aegis in The Coop finden.", "en": "Find a Parm Aegis in The Coop."} },
-    { "id": "karoma-s-mana", "how": {"de": "Karoma's Mana in Westwoods finden.", "en": "Find a Karoma's Mana in Westwoods."} }
+    { "id": "karoma-s-mana", "how": {"de": "Karoma's Mana in Westwoods finden.", "en": "Find a Karoma's Mana in Westwoods."} },
+    { "id": "garneton", "how": {"de": "1.999 Gegner besiegen, die sich selbst zerstören (z. B. Sig.ra Rossi).", "en": "Defeat 1,999 self-destructing enemies (e.g. Sig.ra Rossi)."} },
+    { "id": "mart-hello", "how": {"de": "Mart-Hello auf Stufe 7 bringen.", "en": "Get Mart-Hello to level 7."}, "starters": true },
+    { "id": "amimic", "how": {"de": "In Biggus Discus von Chest'Ello fallen lassen und einsammeln.", "en": "Collect it in Biggus Discus as a drop from Chest'Ello."} },
+    { "id": "amimic-apollo", "how": {"de": "Amimic im selben Lauf auf Stufe 3 bringen.", "en": "Get Amimic to level 3 in the same run."} },
+    { "id": "amimic-omega", "how": {"de": "Amimic im selben Lauf auf Stufe 3 bringen.", "en": "Get Amimic to level 3 in the same run."} },
+    { "id": "amimic-valkyrie", "how": {"de": "Amimic im selben Lauf auf Stufe 3 bringen.", "en": "Get Amimic to level 3 in the same run."} },
+    { "id": "amimic-hephaestus", "how": {"de": "Amimic im selben Lauf auf Stufe 3 bringen.", "en": "Get Amimic to level 3 in the same run."} },
+    { "id": "silver-ring", "how": {"de": "In der Stage holen: meist nördlich vom Start, bewacht von Moon Atlantean. Erst mit dem Relikt Yellow Sign (Holy Forbidden).", "en": "Pick it up in the stage: usually north of the start, guarded by a Moon Atlantean. Only with the relic Yellow Sign (Holy Forbidden)."}, "stage": true },
+    { "id": "gold-ring", "how": {"de": "In der Stage holen: meist südlich vom Start, bewacht von Sun Atlantean. Erst mit dem Relikt Yellow Sign (Holy Forbidden).", "en": "Pick it up in the stage: usually south of the start, guarded by a Sun Atlantean. Only with the relic Yellow Sign (Holy Forbidden)."}, "stage": true },
+    { "id": "metaglio-left", "how": {"de": "In der Stage holen: meist westlich vom Start, bewacht von City Atlantean. Erst mit dem Relikt Yellow Sign (Holy Forbidden).", "en": "Pick it up in the stage: usually west of the start, guarded by a City Atlantean. Only with the relic Yellow Sign (Holy Forbidden)."}, "stage": true },
+    { "id": "metaglio-right", "how": {"de": "In der Stage holen: meist östlich vom Start, bewacht von Volcano Atlantean. Erst mit dem Relikt Yellow Sign (Holy Forbidden).", "en": "Pick it up in the stage: usually east of the start, guarded by a Volcano Atlantean. Only with the relic Yellow Sign (Holy Forbidden)."}, "stage": true }
   ]
 }

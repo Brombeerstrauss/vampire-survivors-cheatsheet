@@ -31,6 +31,8 @@ internal sealed class CheatsheetData
     public Dictionary<string, CharacterProfile> Profiles { get; set; } = new();
     /// <summary>Weapon or item -> how to unlock it, in German and English (src/data/unlocks.json).</summary>
     public Dictionary<string, Dictionary<string, string>> Unlocks { get; set; } = new();
+    /// <summary>Items that never come up in level-ups but lie in the stage (rings and Metaglios).</summary>
+    public List<string> StageFinds { get; set; } = new();
 
     public static CheatsheetData Load(string path)
     {
@@ -55,6 +57,8 @@ internal sealed class EvolutionEntry
     public List<Ingredient> Weapons { get; set; } = new();
     public List<Ingredient> Passives { get; set; } = new();
     public List<string> Characters { get; set; }
+    /// <summary>What it needs besides weapons and items (a relic, a level), in German and English; may be null.</summary>
+    public Dictionary<string, string> Conditions { get; set; }
 }
 
 internal sealed class Ingredient
@@ -108,6 +112,8 @@ internal sealed class WeaponRow
     /// <summary>The recipe of the next evolution; null if there is none.</summary>
     public EvolutionEntry Evolution;
     public string StatusText;
+    /// <summary>What the next evolution still needs, in words; null if there is none.</summary>
+    public string Need;
     /// <summary>Further steps after the next evolution, e.g. a union with the evolved weapon.</summary>
     public List<EvolutionStep> Next = new();
 }
@@ -118,6 +124,8 @@ internal sealed class EvolutionStep
     public List<Icon> Parts = new();
     public Icon Result;
     public EvolutionEntry Evolution;
+    /// <summary>What it needs, in words, e.g. "2. Tri-Bracelet = Bi-Bracelet to max".</summary>
+    public string Need;
 }
 
 /// <summary>A choice on the level-up screen with its grade.</summary>
@@ -334,6 +342,7 @@ internal sealed class EvolutionAdvisor
             row.Result = MakeIcon(best.Evolution.Result, 0);
             row.Weapon.NeedsMax = best.WeaponNeedsMax;
             row.Next = FollowUps(weapon, best.Evolution.Result, me, team, inGame);
+            row.Need = Need(1, best, weapon, me, inGame);
             if (best.Missing > 0)
             {
                 row.Status = RowStatus.Missing;
@@ -360,6 +369,44 @@ internal sealed class EvolutionAdvisor
         return panel;
     }
 
+    // One step of a weapon's way in words: "1. Bloody Tear = Whip to max (3/8) + get Hollow Heart".
+    // Names what is still open; what you have already is left out.
+    private string Need(int step, CheckResult r, string from, PlayerItems me, Func<string, bool> inGame)
+    {
+        var open = new List<string>();
+        // The weapon itself; in a later step it is the result of the step before.
+        bool fromMax = r.Evolution.Weapons.Any(w => w.Id == from && w.Max);
+        if (r.WeaponNeedsMax) open.Add(ToMax(Name(from), me.Levels["w:" + from], MaxLevel(from)));
+        else if (step > 1) open.Add(fromMax && MaxLevel(from) > 1 ? Name(from) + T(" auf Max", " to max") : Name(from));
+        foreach (Icon part in r.Parts)
+        {
+            if (part.Owned)
+            {
+                if (part.NeedsMax) open.Add(ToMax(part.Name + (part.From != null ? $" ({part.From})" : ""), part.Level, part.Max));
+                continue;
+            }
+            bool max = part.Max > 1 && r.Evolution.Weapons.Concat(r.Evolution.Passives).Any(x => x.Id == part.Id && x.Max);
+            // An evolved weapon has to be made first: say from what.
+            EvolutionEntry origin = _data.Weapons.ContainsValue(part.Id)
+                ? _data.Evolutions.FirstOrDefault(e => e.Result == part.Id && InGame(e, inGame)
+                    && (e.Characters == null || (me.Character != null && e.Characters.Contains(me.Character)))) : null;
+            string text = origin != null
+                ? $"{part.Name} ({T("aus ", "from ")}{string.Join(" + ", origin.Weapons.Concat(origin.Passives).Select(x => Name(x.Id)))})"
+                : _data.StageFinds.Contains(part.Id) ? T($"{part.Name} in der Stage holen", $"get {part.Name} in the stage")
+                : T($"{part.Name} holen", $"get {part.Name}");
+            if (max) text += T(" und auf Max bringen", " and max it");
+            if (origin == null && _pool != null && !_data.StageFinds.Contains(part.Id) && StateOf(part.Id) == PoolState.Missing)
+                text += T(" (noch gesperrt)", " (still locked)");
+            open.Add(text);
+        }
+        if (r.Evolution.Conditions != null && r.Evolution.Conditions.TryGetValue(_german ? "de" : "en", out string conditions)) open.Add(conditions);
+        string what = open.Count > 0 ? string.Join(" + ", open)
+            : r.Evolution.Kind == "morph" ? T("bereit", "ready") : T("bereit, nächste Truhe öffnen", "ready, open the next chest");
+        return $"{step}. {Name(r.Evolution.Result)} = {what}";
+    }
+
+    private string ToMax(string name, int level, int max) => name + T(" auf Max", " to max") + $" ({level}/{max})";
+
     // ---- What level-ups can't offer -------------------------------------------------------
 
     private Func<string, PoolState> _pool;
@@ -370,7 +417,8 @@ internal sealed class EvolutionAdvisor
     // The state of a weapon or item you don't have. Only for those the wiki names a condition for:
     // evolved weapons, stage finds and gifts are never in the level-up pool.
     private PoolState StateOf(string id) =>
-        _pool == null || GameId(id) is not string gameId || !_data.Unlocks.ContainsKey(id) ? PoolState.Available : _pool(gameId);
+        // Stage finds: never in level-ups, but you can still get them in this run.
+        _data.StageFinds.Contains(id) ? PoolState.Available : _pool == null || GameId(id) is not string gameId || !_data.Unlocks.ContainsKey(id) ? PoolState.Available : _pool(gameId);
 
     // Can you still get it in this run through level-ups? If unknown: yes.
     private bool Obtainable(string id, PlayerItems me) =>
@@ -397,7 +445,7 @@ internal sealed class EvolutionAdvisor
         List<string> open = wanted.Distinct()
             .Where(x => !me.Weapons.Contains(x) && !me.Passives.Contains(x) && _data.Unlocks.ContainsKey(x)
                 && (inGame == null || GameId(x) == null || inGame(GameId(x)))).ToList();
-        List<string> missing = open.Where(x => StateOf(x) == PoolState.Missing).ToList();
+        List<string> missing = open.Where(x => _data.StageFinds.Contains(x) || StateOf(x) == PoolState.Missing).ToList();
         panel.UnlocksTitle = T("Nicht beim Level-up, so bekommst du sie:", "Not in level-ups, how to get them:");
         if (missing.Count == 0)
         {
@@ -1179,7 +1227,11 @@ internal sealed class EvolutionAdvisor
                 .OrderBy(r => r.Missing * 10 + r.NotMax)
                 .FirstOrDefault();
             if (next == null) break;
-            steps.Add(new EvolutionStep { Evolution = next.Evolution, Parts = next.Parts, Result = MakeIcon(next.Evolution.Result, 0) });
+            steps.Add(new EvolutionStep
+            {
+                Evolution = next.Evolution, Parts = next.Parts, Result = MakeIcon(next.Evolution.Result, 0),
+                Need = Need(i + 2, next, from, me, inGame),
+            });
             current = next.Evolution.Result;
             visited.Add(current);
         }

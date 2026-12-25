@@ -283,8 +283,54 @@
   Not in level-ups, how to get them:
   - Bracer: Get King Bible to Level 4.
   - Valmanway: Buy it from the Master Librarian (merchant in the stage Ode to Castlevania, needs a free weapon slot). In level-ups only once you have bought all 16 of his weapons.
+--- Steps: Whip, start
+  Whip 3/8
+    1. Bloody Tear = Whip to max (3/8) + get Hollow Heart
+    2. Fuwalafuwaloo = Bloody Tear + get Vento Sacro and max it
+--- Steps: Whip and Hollow Heart ready, Vento Sacro in hand
+  Whip 8/8
+    1. Bloody Tear = ready, open the next chest
+    2. Fuwalafuwaloo = Bloody Tear + Vento Sacro to max (2/8)
+  Vento Sacro 2/8
+    1. Fuwalafuwaloo = Vento Sacro to max (2/8) + Bloody Tear (from Whip + Hollow Heart)
+--- Steps: Bracelet: three steps
+  Bracelet 2/6
+    1. Bi-Bracelet = Bracelet to max (2/6)
+    2. Tri-Bracelet = Bi-Bracelet to max
+    3. Lapiste Tepisto = Tri-Bracelet to max + get Kaiser Knuckle and max it
+--- Steps: Red Death, Dark Rift locked
+  Death Spiral 1/1
+    1. Legacy of Death: Soul River = get Dark Rift and max it (still locked)
+  King Bible 2/8
+    1. Unholy Vespers = King Bible to max (2/8) + get Spellbinder
+    2. Ninth Circle = Unholy Vespers + get Icebrand and max it (still locked)
+--- Steps: Clock Lancet: rings lie in the stage
+  Clock Lancet 7/7
+    1. Infinite Corridor = get Silver Ring in the stage and max it + Gold Ring to max (3/9)
+--- Next up: Clock Lancet: rings are explained, not locked
+  1. Silver Ring            for Infinite Corridor
+  2. Gold Ring              for Infinite Corridor
+  3. Spinach                recommended · from level-ups
+  Not in level-ups, how to get them:
+  - Silver Ring: Pick it up in the stage: usually north of the start, guarded by a Moon Atlantean. Only with the relic Yellow Sign (Holy Forbidden).
+  - Gold Ring: Pick it up in the stage: usually south of the start, guarded by a Sun Atlantean. Only with the relic Yellow Sign (Holy Forbidden).
+--- Steps: Cannone Ladonna, start
+  Garneton 1/8
+    1. Carnagon Heart = Garneton to max (1/8) + get Spinach
+--- Cannone Ladonna, start
+  A+   10  Spinach                recommended · for Carnagon Heart
+  A  8.25  Garneton               recommended · max for Carnagon Heart
+  A     7  Duplicator             recommended · community
+  C  1.75  Garlic                 community: Soul Eater · possible later: Dark Frogamorphosis
+--- Steps: Real Trio: relic and level
+  Vergamena 4/8
+    1. One Disserting Angel = Have the relic Chaos Jet; Character reaches level 80
+--- Steps: Amberborne
+  Mart-Hello 8/8
+    1. Hammer-Dah = ready, open the next chest
+--- Save: WHIP Available, GARLIC Banished, TP_DARKRIFT Missing; without start weapons unknown
 --- Next up for every character: 0 without steps, 0 too long, 0 evolved weapons
---- Every character (225 game IDs): 1350 choices graded
+--- Every character (229 game IDs): 1374 choices graded
 [Info] [Language] setting de, game unknown -> overlay de, names from the app's data
 --- German
   A+    4  Axt                    passt zu Kandelabrador · nutzt Kandelabrador
@@ -301,6 +347,14 @@
   Nicht beim Level-up, so bekommst du sie:
   - Dunkler Riss: Beim Händler Master Librarian kaufen (Stage Ode to Castlevania, freier Waffen-Slot nötig). Beim Level-up erst, wenn du alle 16 seiner Waffen gekauft hast.
   - Verdoppler: Zauberstab auf Stufe 7 bringen.
+--- Steps: German: Red Death
+  Todesspirale 1/1
+    1. Vermächtnis des Todes: Seelenfluss = Dunkler Riss holen und auf Max bringen (noch gesperrt)
+  Peitsche 5/8
+    1. Blutige Träne = Peitsche auf Max (5/8) + Hohlherz holen
+    2. Fuwalafuwaloo = Blutige Träne + Vento Sacro holen und auf Max bringen
+  Uhr-Lanzette 7/7
+    1. Infinite Corridor = Silver Ring in der Stage holen und auf Max bringen + Gold Ring auf Max (3/9)
 --- Next up: German: Antonio, Bloody Tear ready
   1. Blutige Träne          BEREIT - nächste Truhe
   2. Spinat                 empfohlen

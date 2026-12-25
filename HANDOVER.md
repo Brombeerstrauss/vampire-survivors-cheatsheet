@@ -223,11 +223,19 @@ geben Punkte, ihre Slots bleiben frei (erst alle nächsten, dann zweite, dann dr
 passen), und neue Waffen zählen mit dem, was nach ihrer ersten Entwicklung noch möglich ist. Slots, die Unions aus
 vorhandenen Waffen frei machen, zählen dabei mit (`SlotsFreedByUnions`). Items gelten als dauerhaft belegt.
 
-**Was Level-ups nicht anbieten** (`LevelUpPool.cs`, `AddUnlocks`): fragt je Waffe
-`LevelUpFactory.DoesWeaponStoreContainWeaponType` und `IsBanished` ab (keine Il2Cpp-Listen mit Enum-Typ, die
-stürzten schon ab). Fehlt etwas im Pool, nennt das Overlay den Weg aus `unlocks.json`, hält keine Slots frei und
-schlägt es nicht vor. Ist keine Startwaffe bzw. kein Start-Item im Pool, gilt die Antwort als unbekannt.
-Logzeile `[LevelUpPool] …` einmal je Run. **Im Spiel ungetestet**, die Bedeutung der Methoden folgt nur aus ihren Namen.
+**Was Level-ups nicht anbieten** (`LevelUpPool.cs`, `AddUnlocks`): liest `UnlockedWeapons` und `SealedWeapons`
+aus der Sicherungskopie des Spielstands (`AppData/LocalLow/poncle/Vampire Survivors/SaveBackups/<Steam-ID>/SaveData.bak.sav`,
+JSON; nur lesend, höchstens alle 10 s, die neueste Datei). Nicht aus dem laufenden Spiel: Die Listen dort sind
+Il2Cpp-Generics über `WeaponType` (Absturzgefahr), und `LevelUpFactory.DoesWeaponStoreContainWeaponType` sagt auch bei
+gesperrten Waffen Ja (25.12.2026 im Spiel geprüft: Dunkler Riss "Available", im Spielstand nicht freigeschaltet).
+Fehlt etwas, nennt das Overlay den Weg aus `unlocks.json`, hält keine Slots frei und schlägt es nicht vor.
+`stage: true` in `unlocks.json` (Ringe, Metaglios): kommt nie beim Level-up, ist im Lauf aber zu holen, zählt also
+weiter für die Noten. Ohne lesbaren Spielstand gilt alles als unbekannt. Als Koop-Gast zählt der eigene
+Spielstand, nicht der des Hosts. Logzeile `[LevelUpPool] …` einmal je Run.
+
+**Entwicklungsschritte in Worten** (`EvolutionAdvisor.Need`): je Waffe die nächste Entwicklung und bis zu zwei
+danach, nur mit dem, was noch offen ist. `conditions` der Entwicklungen (Relikt, Level, Glimmer-Technik) kommen
+über den Export mit, außer "Kein Gegenstand nötig".
 
 **Level-up-Noten** (`EvolutionAdvisor.GradeOffers`): Punkte je Karte aus
 - Entwicklung (3 bzw. 2) und Partner für eine Entwicklung (2 vorhanden, 1 geplant); nur Entwicklungen,
@@ -339,14 +347,17 @@ steht eine empfohlene Karte vor einer nicht empfohlenen (Kern vor gut vor option
   seit 1.17 beim Start abstürzen (siehe Abschnitt 5, "Vorausgesetzt"). Erkennen ein altes BepInEx und ersetzen
   es nach Rückfrage. be.794 mit Mod 0.15.1 auf dem Steam Deck im Spiel getestet, Windows noch offen.
 - Mod **0.17.0**: Liste "Als Nächstes" im Overlay für jeden Charakter; Noten rechnen die zweite und dritte
-  Entwicklung samt Slots mit; das Overlay sagt, wie man noch gesperrte Waffen bekommt; Entwicklungen, die man schon hat, zählen
+  Entwicklung samt Slots mit; das Overlay sagt, wie man noch gesperrte Waffen bekommt, und nennt jeden Entwicklungsschritt in Worten; Entwicklungen, die man schon hat, zählen
   in den Noten nicht mehr für ihre Basiswaffe (Axt neben Todesspirale). Empfehlungen für Mask of the Red Death,
   Profile für 20 Charaktere, deren Bonustext nur ein Spruch ist (Werte aus "Passive bonuses" im Wiki,
   23. Dezember 2026; jetzt 129 mit Inhalt). Von JonasArtmeier, im Spiel ungetestet.
-  Noch offen: 17 Charaktere ohne Empfehlungen (Exdash, Random, Boon Marrabbio, Minnah Mannarah, missingN▯,
+  Noch offen: 18 Charaktere ohne Empfehlungen (Exdash, Random, Boon Marrabbio, Minnah Mannarah, missingN▯,
   Torino, Space Dette, Megalo Menya, Megalo Impostor Rina, Carmilla, Fleaman, Astarte, Malphas,
-  Lolo Hiss Meow and Purr, Kina, Imakoo, Nameless Saint); Inhalte aus Spielversion 1.17 (Amberborne, Cannone
-  Ladonna, Mart-Hello, Garneton, Vergamena und ihre Entwicklungen, Amimic-Geschenke) fehlen in den Daten.
+  Lolo Hiss Meow and Purr, Kina, Imakoo, Nameless Saint, Baron Husker); Waffen, die es nur über Arcana I - Gemini gibt,
+  fehlen in den Daten.
+- Inhalte aus Spielversion **1.17** (15.12.2026) aus den Wiki-Seiten vom 25. Dezember 2026 ergänzt: Garneton, Mart-Hello,
+  Vergamena und ihre Entwicklungen, fünf Amimic-Geschenke, Cannone Ladonna, Amberborne, Real Trio, Baron Husker.
+  Texte auch in `tools/wiki-import/texts/`. Die Arcana-Änderungen von 1.17 sind nicht geprüft.
 - Mod **0.16.0**: Overlay und Level-up-Noten im Koop nur noch für die eigene Figur; `ShowTeammates = true`
   zeigt wieder alle. Items der Mitspieler zählen weiter für die eigenen Entwicklungen (`ShareCoopPassives`).
   PR #26, im Spiel ungetestet.
@@ -374,9 +385,9 @@ steht eine empfohlene Karte vor einer nicht empfohlenen (Kern vor gut vor option
 (`SoftwareApplication`); `index.html` der App mit Beschreibung, JSON-LD (`WebApplication`) und einem
 lesbaren Grundtext in `#root`, den React beim Start ersetzt. `scripts/build-static-pages.mjs` schreibt
 bei `npm run build` die Entwicklungstabelle aus den Spieldaten als statische Seiten (`dist/evolutions/`,
-`dist/evolutions/de/`, alle 165 Rezepte je Pack), je Charakter eine Seite (`dist/characters/<id>/`,
-`dist/characters/de/<id>/`, 225 je Sprache, plus Übersicht) und die Sitemap (`dist/sitemap.xml`,
-457 Adressen, mit `lastmod`). Der Service Worker beantwortet `/mod/`, `/evolutions/`, `/characters/` und
+`dist/evolutions/de/`, alle 168 Rezepte je Pack), je Charakter eine Seite (`dist/characters/<id>/`,
+`dist/characters/de/<id>/`, 229 je Sprache, plus Übersicht) und die Sitemap (`dist/sitemap.xml`,
+465 Adressen, mit `lastmod`). Der Service Worker beantwortet `/mod/`, `/evolutions/`, `/characters/` und
 die Sitemap nicht mit der App (`navigateFallbackDenylist` in `vite.config.ts`).
 Eine `robots.txt` wirkt nur im Wurzelverzeichnis der Domain (`brombeerstrauss.github.io/`), nicht im
 Projektpfad, deshalb gibt es keine.

@@ -117,12 +117,19 @@ During a run the mod reads the character, weapons and passive items of every pla
   each other. It works for every character, also without recommendations. Only what a level-up can
   bring: nothing without a free slot, from a DLC you don't have, or the wiki advises against. Can be
   turned off with `NextSteps`.
+- **Every evolution step in words:** below each weapon, the next evolution and up to two after
+  it, with what is still open: "1. Bloody Tear = Whip to max (3/8) + get Hollow Heart", "2.
+  Fuwalafuwaloo = Bloody Tear + get Vento Sacro and max it". If a step needs another evolved
+  weapon, it says from what; relics, levels and Glimmer techs it needs are named too.
 - **How to get what's missing:** weapons and items that your evolutions or the character's
   recommendations need, but that this run's level-ups can't offer because they aren't unlocked yet,
   are listed at the bottom with the way to get them ("Dark Rift, Icebrand: Buy it from the Master
-  Librarian ..."), at most three lines. The mod asks the game what its level-ups can offer. Such
+  Librarian ..."), at most three lines. The mod reads what is unlocked from
+  the game's own save backup (`AppData/LocalLow/poncle/Vampire Survivors/SaveBackups`); it only
+  reads that file, and nothing of it leaves your computer. Such
   weapons get no slot kept free and are not suggested under "Next up"; what level-ups do offer is
-  marked "from level-ups" there. If the game's answer can't be read, the list says "If still
+  marked "from level-ups" there. Rings and Metaglios, which never come
+  up in level-ups, are explained as well. If the save can't be read, the list says "If still
   locked:" instead. The conditions come from the wiki (`src/data/unlocks.json`). Can be turned off
   with `UnlockHints`.
 - **Level-up grades:** while the level-up screen is open, the overlay lists its choices, best

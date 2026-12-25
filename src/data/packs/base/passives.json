@@ -386,6 +386,91 @@
       "emoji": "🌒",
       "image": "https://vampire.survivors.wiki/images/Sprite-Metaglio_Right.png",
       "verified": true
+    },
+    {
+      "id": "amimic",
+      "gameIds": [
+        "EX_AMIMIC1"
+      ],
+      "name": "Amimic",
+      "source": "base",
+      "description": {
+        "de": "Geschenk: freundliche Truhe; verhindert ab Stufe 2 Goldverlust durch Waffen und schaltet auf Stufe 3 die anderen Amimics beim Level-up frei.",
+        "en": "[Gift] Friendly treasure chest mimic provides moral support. Prevents loss of gold from level 2 and unlocks the other Amimics in level-ups at level 3."
+      },
+      "maxLevel": 3,
+      "noSlot": true,
+      "emoji": "🧰",
+      "image": "https://vampire.survivors.wiki/images/Sprite-Amimic.png",
+      "verified": true
+    },
+    {
+      "id": "amimic-apollo",
+      "gameIds": [
+        "EX_AMIMIC2"
+      ],
+      "name": "Amimic Apollo",
+      "source": "base",
+      "description": {
+        "de": "Geschenk: 50 % Rabatt bei Händlern; Truhen folgen dir, und im Goldrausch bist du unverwundbar.",
+        "en": "[Gift] 50% discount at merchants. Treasure chests follow you, and you are invulnerable during Gold Fever."
+      },
+      "maxLevel": 3,
+      "noSlot": true,
+      "emoji": "🏛️",
+      "image": "https://vampire.survivors.wiki/images/Sprite-Amimic_Apollo.png",
+      "verified": true
+    },
+    {
+      "id": "amimic-omega",
+      "gameIds": [
+        "EX_AMIMIC3"
+      ],
+      "name": "Amimic Omega",
+      "source": "base",
+      "description": {
+        "de": "Geschenk: bietet pro Stufe eine Auswahl zeitweiliger Schilde.",
+        "en": "[Gift] Its vigilance grants a selection of temporary shields."
+      },
+      "maxLevel": 3,
+      "noSlot": true,
+      "emoji": "🛡️",
+      "image": "https://vampire.survivors.wiki/images/Sprite-Amimic_Omega.png",
+      "verified": true
+    },
+    {
+      "id": "amimic-valkyrie",
+      "gameIds": [
+        "EX_AMIMIC4"
+      ],
+      "name": "Amimic Valkyrie",
+      "source": "base",
+      "description": {
+        "de": "Geschenk: bis zu 3 zusätzliche Slots für passive Gegenstände, ab Stufe 2 durch gesammeltes Gold.",
+        "en": "[Gift] Up to 3 extra passive item slots, from level 2 on by earning gold."
+      },
+      "maxLevel": 3,
+      "noSlot": true,
+      "emoji": "🪖",
+      "image": "https://vampire.survivors.wiki/images/Sprite-Amimic_Valkyrie.png",
+      "verified": true
+    },
+    {
+      "id": "amimic-hephaestus",
+      "gameIds": [
+        "EX_AMIMIC5"
+      ],
+      "name": "Amimic Hephaestus",
+      "source": "base",
+      "description": {
+        "de": "Geschenk: verdoppelt Schaden und Dauer von Nduja Fritta; Gegner lassen Goldmünzen fallen.",
+        "en": "[Gift] Doubles the damage and duration of Nduja Fritta. Defeated enemies may drop gold coins."
+      },
+      "maxLevel": 3,
+      "noSlot": true,
+      "emoji": "🔥",
+      "image": "https://vampire.survivors.wiki/images/Sprite-Amimic_Hephaestus.png",
+      "verified": true
     }
   ]
 }

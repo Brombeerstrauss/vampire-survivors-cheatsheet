@@ -1083,6 +1083,84 @@
       "emoji": "👩‍🚀",
       "image": "https://vampire.survivors.wiki/images/Select-Space_Dette.png",
       "verified": true
+    },
+    {
+      "id": "amberborne",
+      "gameIds": [
+        "AMBERBORNE"
+      ],
+      "name": "Amberborne",
+      "source": "base",
+      "startingWeapons": [
+        "mart-hello"
+      ],
+      "bonus": {
+        "de": "+2 Rüstung, +50 % Laufgeschwindigkeit. Prallt überall ab und lässt berührte Gegner springen; mit Glück beginnt die Unverwundbarkeit nach ihrem Ende von vorn.",
+        "en": "Bumps into everything. When moving, can retaliate by turning enemies bouncy. Vincible: has a luck-based chance to re-trigger the invulnerability window."
+      },
+      "secret": false,
+      "emoji": "🟠",
+      "image": "https://vampire.survivors.wiki/images/Select-Amberborne.png",
+      "verified": true
+    },
+    {
+      "id": "cannone-ladonna",
+      "gameIds": [
+        "CANNONE"
+      ],
+      "name": "Cannone Ladonna",
+      "source": "base",
+      "startingWeapons": [
+        "garneton"
+      ],
+      "bonus": {
+        "de": "+1 % Goldrausch alle 3 Level. Startet mit Amimic Apollo. Sammelt bei Unverwundbarkeit Explosionen und löst sie zu jeder vollen Minute aus.",
+        "en": "Gains +1% Fever every 3 levels. Starts with Amimic Apollo. Accumulates explosions while invulnerable and releases them every time the clock strikes a minute."
+      },
+      "secret": false,
+      "emoji": "💥",
+      "image": "https://vampire.survivors.wiki/images/Select-Cannone_Ladonna.png",
+      "verified": true
+    },
+    {
+      "id": "real-trio",
+      "gameIds": [
+        "EX_SEFIROTTO"
+      ],
+      "name": "Real Trio",
+      "source": "base",
+      "startingWeapons": [
+        "vergamena"
+      ],
+      "bonus": {
+        "de": "Drei Figuren zur Wahl, die anderen beiden folgen: Sir Tristevere lädt einen Schwerthieb auf (Macht), Chest'Ello gewinnt Macht durch Münzen, Cicova hat im Stehen kürzere Abklingzeit (max. −20 %).",
+        "en": "Three characters to choose from, the other two follow: Sir Tristevere charges a sword slash (Might), Chest'Ello gains Might from coins, Cicova gains Cooldown while standing still (max -20%)."
+      },
+      "secret": true,
+      "emoji": "🎭",
+      "image": "https://vampire.survivors.wiki/images/Select-Sir_Tristevere.png",
+      "verified": true
+    },
+    {
+      "id": "baron-husker",
+      "gameIds": [
+        "EX_BARONHUSKER"
+      ],
+      "name": "Baron Husker",
+      "source": "base",
+      "startingWeapons": [],
+      "bonus": {
+        "de": "Lichtquellen und besiegte Gegner können Mais fallen lassen, der einen zufälligen Bonus und Werte bringt. XP-Kristalle heilen, Essen nicht. Versteckte Ebenholzflügel und Pako Battiliar.",
+        "en": "Corn might drop from light sources and defeated enemies. Consuming Corn triggers a random pickup bonus and a stat bonus. XP Crystals heal when injured. Cannot recover HP from food. Has hidden Ebony Wings and Pako Battiliar."
+      },
+      "secret": true,
+      "emoji": "🌽",
+      "image": "https://vampire.survivors.wiki/images/Select-Baron_Husker.png",
+      "verified": true,
+      "note": {
+        "de": "Hat keine sichtbare Startwaffe, nur versteckte Waffen.",
+        "en": "Has no visible starting weapon, only hidden weapons."
+      }
     }
   ]
 }

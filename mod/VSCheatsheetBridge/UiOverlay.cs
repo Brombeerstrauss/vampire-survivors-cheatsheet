@@ -26,7 +26,8 @@ namespace VSCheatsheetBridge;
 //   ------------------------------------
 //   [image] Name                        5/8
 //           [ingredient] [ingredient] -> [result]
-//           missing: Empty Tome
+//           1. Holy Wand = Magic Wand to max (5/8) + get Empty Tome
+//           [result] 2. ...                 <- what it can become after that, step by step
 //   ------------------------------------
 //   Not in level-ups, how to get them:       <- still locked (UnlockHints)
 //   [image] Dark Rift
@@ -390,35 +391,11 @@ internal sealed class UiOverlay
                     y += part + gap * 0.5f;
                 }
 
-                if (row.Status == RowStatus.NeedsMax)
-                {
-                    // Only what is still missing for the evolution: image with "current/required".
-                    var needed = new List<Icon>();
-                    if (row.Weapon.NeedsMax) needed.Add(row.Weapon);
-                    foreach (Icon ing in row.Parts) if (ing.NeedsMax) needed.Add(ing);
-                    string label = Plugin.Advisor.Text("Für Entwicklung:", "Needed to evolve:");
-                    TextMeshProUGUI t = Text(indent, y, lineWidth, part, label, small, Gold, TextAlignmentOptions.MidlineLeft);
-                    float cx = indent + t.GetPreferredValues(label, lineWidth, 0f).x + gap * 2;
-                    foreach (Icon ing in needed)
-                    {
-                        if (cx + part * 1.4f > indent + lineWidth) { cx = indent; y += part + gap * 0.5f; }
-                        IconAt(cx, y, part, ing, 1f, badge, showTarget: true);
-                        cx += part * 1.4f + gap;
-                    }
-                    y += part + gap * 0.5f;
-                }
-
-                // What the evolved weapon can become next (e.g. a union with it), faded as an outlook.
+                // In words what the next evolution still needs, then each further step with the image of
+                // its result (a second evolution, a union).
+                if (row.Need != null) y = NeedLine(row.Need, null, indent, y, lineWidth, part, gap, small, badge, row.Status == RowStatus.Ready ? Green : Light);
                 foreach (EvolutionStep step in row.Next)
-                {
-                    string label = Plugin.Advisor.Text("danach:", "then:");
-                    TextMeshProUGUI t = Text(indent, y, lineWidth, part, label, small, Grey, TextAlignmentOptions.MidlineLeft);
-                    float lx = indent + t.GetPreferredValues(label, lineWidth, 0f).x + gap * 2;
-                    float stepWidth = step.Parts.Count * (part + gap) + (step.Parts.Count > 0 ? f * 1.4f : 0f) + part;
-                    if (lx + stepWidth > indent + lineWidth) { lx = indent + gap * 2; y += part + gap * 0.5f; }
-                    EvolutionLine(lx, y, part, gap, f, badge, step.Parts, step.Result, false, 0.7f);
-                    y += part + gap * 0.5f;
-                }
+                    y = NeedLine(step.Need, step.Result, indent, y, lineWidth, part, gap, small, badge, Grey);
                 y += gap;
             }
 
@@ -469,6 +446,18 @@ internal sealed class UiOverlay
             }
         }
         return y;
+    }
+
+    // One evolution step in words, wrapped; with the image of its result in front if given.
+    private float NeedLine(string text, Icon result, float x, float y, float width, float part, float gap, float small, float badge, Color color)
+    {
+        float textX = result != null ? x + part + gap : x;
+        float avail = Mathf.Max(1f, x + width - textX);
+        float textH = Mathf.Max(MeasureText(text, small, false, avail).y, small * 1.3f);
+        float rowH = result != null ? Mathf.Max(part, textH) : textH;
+        if (result != null) IconAt(x, y + (rowH - part) / 2f, part, result, 0.7f, badge);
+        Text(textX, y + (rowH - textH) / 2f, avail, textH, text, small, color, TextAlignmentOptions.MidlineLeft, wrap: true);
+        return y + rowH + gap * 0.5f;
     }
 
     // While the level-up screen is open, the grades take the place of the next steps.

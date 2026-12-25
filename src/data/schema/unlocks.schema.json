@@ -22,7 +22,8 @@
             "additionalProperties": false,
             "properties": { "de": { "type": "string", "minLength": 1 }, "en": { "type": "string", "minLength": 1 } }
           },
-          "starters": { "const": true, "description": "The overlay also names characters who start with it." }
+          "starters": { "const": true, "description": "The overlay also names characters who start with it." },
+          "stage": { "const": true, "description": "Never in level-ups: lies in the stage." }
         }
       }
     }
